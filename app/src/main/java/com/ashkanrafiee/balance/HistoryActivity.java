@@ -1495,34 +1495,38 @@ public final class HistoryActivity extends Activity {
         filterBar.removeAllViews();
         filterBar.addView(directionSegment());
 
-        LinearLayout dateRow = new LinearLayout(this);
-        dateRow.setOrientation(LinearLayout.HORIZONTAL);
-        addFilterChip(dateRow, getString(R.string.history_total), RANGE_ALL, true,
+        android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(this);
+        scroller.setHorizontalScrollBarEnabled(false);
+        LinearLayout chipRow = new LinearLayout(this);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.setGravity(Gravity.CENTER_VERTICAL);
+        addFilterChip(chipRow, getString(R.string.history_total), RANGE_ALL, false,
             () -> applyRange(RANGE_ALL));
-        addFilterChip(dateRow, getString(R.string.history_today), RANGE_TODAY, true,
+        addFilterChip(chipRow, getString(R.string.history_today), RANGE_TODAY, false,
             () -> applyRange(RANGE_TODAY));
-        addFilterChip(dateRow, getString(R.string.history_this_month), RANGE_MONTH, true,
+        addFilterChip(chipRow, getString(R.string.history_this_month), RANGE_MONTH, false,
             () -> applyRange(RANGE_MONTH));
-        addFilterChip(dateRow, getString(R.string.history_this_year), RANGE_YEAR, true,
+        addFilterChip(chipRow, getString(R.string.history_this_year), RANGE_YEAR, false,
             () -> applyRange(RANGE_YEAR));
-        addFilterChip(dateRow, getString(R.string.history_filter_custom), RANGE_CUSTOM, true,
+        addFilterChip(chipRow, getString(R.string.history_filter_custom), RANGE_CUSTOM, false,
             this::customRangeDialog);
-        LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(-1, -2);
-        dateLp.topMargin = dp(8);
-        filterBar.addView(dateRow, dateLp);
-
-        // Share the row width so every scope filter stays one tap away.
-        LinearLayout scopeRow = new LinearLayout(this);
-        scopeRow.setOrientation(LinearLayout.HORIZONTAL);
-        addTagFilterChip(scopeRow);
-        addBankFilterChip(scopeRow);
-        addAccountFilterChip(scopeRow);
+        View dividerView = new View(this);
+        dividerView.setBackgroundColor(divider);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(dp(1), dp(24));
+        divLp.setMarginStart(dp(8));
+        divLp.setMarginEnd(dp(8));
+        chipRow.addView(dividerView, divLp);
+        addTagFilterChip(chipRow);
+        addBankFilterChip(chipRow);
+        addAccountFilterChip(chipRow);
         if (CashStore.isEnabled(this)) {
-            addScopeChip(scopeRow, getString(R.string.cash_label), isCashScope(), this::toggleCashScope);
+            addScopeChip(chipRow, getString(R.string.cash_label), isCashScope(), null,
+                this::toggleCashScope, false);
         }
-        LinearLayout.LayoutParams scopeLp = new LinearLayout.LayoutParams(-1, -2);
-        scopeLp.topMargin = dp(8);
-        filterBar.addView(scopeRow, scopeLp);
+        scroller.addView(chipRow, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams scrollerLp = new LinearLayout.LayoutParams(-1, -2);
+        scrollerLp.topMargin = dp(10);
+        filterBar.addView(scroller, scrollerLp);
 
         if (filter.rangePreset == RANGE_CUSTOM && (filter.from != null || filter.to != null)) {
             TextView summary = text(customRangeSummary(), 12, muted);
@@ -1536,27 +1540,10 @@ public final class HistoryActivity extends Activity {
      *  permanent filter bar while still showing how many exact tags narrow the list. Shares its
      *  row with the bank/account chips, so it takes a third of the width like its siblings. */
     private void addTagFilterChip(LinearLayout host) {
-        String label = selectedTags.isEmpty()
-            ? getString(R.string.history_filter_tags)
+        boolean empty = selectedTags.isEmpty();
+        String label = empty ? getString(R.string.history_filter_tags)
             : getString(R.string.history_filter_tags_count, selectedTags.size());
-        TextView chip = text(label, 12, selectedTags.isEmpty() ? fg
-            : ExpressiveUi.color(this, R.color.expressive_on_primary), medium());
-        chip.setGravity(Gravity.CENTER);
-        chip.setSingleLine(true);
-        chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        chip.setPadding(dp(4), dp(7), dp(4), dp(7));
-        chip.setMinimumHeight(dp(40));
-        chip.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, selectedTags.isEmpty() ? chipBg : accent,
-                ExpressiveUi.RADIUS_PILL)));
-        chip.setContentDescription(getString(R.string.history_filter_tags_accessibility, label));
-        chip.setClickable(true);
-        chip.setFocusable(true);
-        chip.setOnClickListener(v -> tagFilterDialog());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-        lp.setMarginStart(dp(2));
-        lp.setMarginEnd(dp(2));
-        host.addView(chip, lp);
+        addScopeChip(host, label, !empty, ProtoIcons.Icon.TAG, this::tagFilterDialog, false);
     }
 
     /** The bank scope chip: plain "Banks" with no selection, "Banks (N)" once narrowed. */
@@ -1564,7 +1551,7 @@ public final class HistoryActivity extends Activity {
         boolean active = !selectedBanks.isEmpty() && !isCashScope();
         String label = active ? getString(R.string.history_filter_banks_count, selectedBanks.size())
             : getString(R.string.history_filter_banks);
-        addScopeChip(host, label, active, this::bankFilterDialog);
+        addScopeChip(host, label, active, ProtoIcons.Icon.BANK, this::bankFilterDialog, false);
     }
 
     private void toggleCashScope() {
@@ -1583,19 +1570,33 @@ public final class HistoryActivity extends Activity {
         String label = selectedAccounts.isEmpty()
             ? getString(R.string.history_filter_accounts)
             : getString(R.string.history_filter_accounts_count, selectedAccounts.size());
-        addScopeChip(host, label, !selectedAccounts.isEmpty(), this::accountFilterDialog);
+        addScopeChip(host, label, !selectedAccounts.isEmpty(), ProtoIcons.Icon.KEY, this::accountFilterDialog, false);
     }
 
     /** A weighted chip sharing the row width with its siblings, so
      *  all labels stay on-screen at any font scale. */
     private void addScopeChip(LinearLayout host, String label, boolean active, Runnable action) {
+        addScopeChip(host, label, active, null, action, true);
+    }
+
+    private void addScopeChip(LinearLayout host, String label, boolean active,
+                              ProtoIcons.Icon icon, Runnable action, boolean weighted) {
         TextView chip = text(label, 12, active
             ? ExpressiveUi.color(this, R.color.expressive_on_primary) : fg, medium());
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        chip.setPadding(dp(4), dp(7), dp(4), dp(7));
+        chip.setPadding(dp(12), dp(7), dp(12), dp(7));
         chip.setMinimumHeight(dp(40));
+        if (icon != null) {
+            android.graphics.drawable.Drawable iconDrawable = active
+                ? ProtoIcons.onSolid(this, icon, ExpressiveUi.color(this, R.color.expressive_on_primary))
+                : ProtoIcons.of(this, icon, fg);
+            int iconSize = dp(16);
+            iconDrawable.setBounds(0, 0, iconSize, iconSize);
+            chip.setCompoundDrawablesRelative(iconDrawable, null, null, null);
+            chip.setCompoundDrawablePadding(dp(6));
+        }
         chip.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, active ? accent : chipBg, ExpressiveUi.RADIUS_PILL)));
         chip.setContentDescription(getString(R.string.history_filter_tags_accessibility, label));
@@ -1603,7 +1604,8 @@ public final class HistoryActivity extends Activity {
         chip.setFocusable(true);
         chip.setSelected(active);
         chip.setOnClickListener(v -> action.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(weighted ? 0 : -2, -2,
+            weighted ? 1 : 0);
         lp.setMarginStart(dp(2));
         lp.setMarginEnd(dp(2));
         host.addView(chip, lp);
@@ -1969,7 +1971,7 @@ public final class HistoryActivity extends Activity {
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        chip.setPadding(dp(4), dp(7), dp(4), dp(7));
+        chip.setPadding(dp(12), dp(7), dp(12), dp(7));
         chip.setMinimumHeight(dp(40));
         chip.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, selected ? accent : chipBg, ExpressiveUi.RADIUS_PILL)));
@@ -2158,12 +2160,20 @@ public final class HistoryActivity extends Activity {
             }
             return false;
         });
-        bar.addView(searchInput, new LinearLayout.LayoutParams(0, -2, 1));
+        ImageView searchIcon = new ImageView(this);
+        searchIcon.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.SEARCH, muted));
+        searchIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams searchIconLp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        searchIconLp.setMarginStart(dp(20));
+        bar.addView(searchIcon, searchIconLp);
+        LinearLayout.LayoutParams searchInputLp = new LinearLayout.LayoutParams(0, -2, 1);
+        searchInputLp.setMarginStart(dp(10));
+        bar.addView(searchInput, searchInputLp);
 
         searchClear = text("\u00D7", 18, muted, medium());
         searchClear.setGravity(Gravity.CENTER);
         searchClear.setContentDescription(getString(R.string.history_search_clear));
-        searchClear.setBackground(ripple(rounded(chipBg, 12)));
+        searchClear.setBackground(ripple(rounded(android.graphics.Color.TRANSPARENT, 12)));
         searchClear.setClickable(true);
         searchClear.setFocusable(true);
         searchClear.setOnClickListener(v -> {
@@ -3022,7 +3032,7 @@ public final class HistoryActivity extends Activity {
                     // The swap the user sees is the same single frame as before.
                     body.setVisibility(View.GONE);
                     body.removeAllViews();
-                    if (!lists.years.isEmpty()) body.addView(heroCard(lists), margin(0, 0, 0, 6));
+                    if (!lists.years.isEmpty()) body.addView(heroCard(lists), margin(0, 0, 0, 12));
                     if (!savedZaminNotes.isEmpty())
                         body.addView(savedZaminNotesCard(savedZaminNotes), margin(0, 0, 0, 6));
                     if (lists.years.isEmpty()) {
@@ -3043,6 +3053,11 @@ public final class HistoryActivity extends Activity {
                     if (resetScrollForScope) {
                         cancelPendingScroll();
                         scrollView.scrollTo(0, 0);
+                    }
+                    if (canAddCashTransaction()) {
+                        LinearLayout.LayoutParams fabLp = margin(0, 16, 0, 8);
+                        fabLp.gravity = Gravity.END;
+                        body.addView(addCashFab(), fabLp);
                     }
                     restoreScrollAfterLayout(gen, uiGen);
                     finishAutomaticRefreshForRender(gen);
@@ -3355,91 +3370,75 @@ public final class HistoryActivity extends Activity {
      *  would show the same number four times). Under a deposits/withdrawals direction filter
      *  the hero collapses to that side only, where the second column would always read zero. */
     private LinearLayout heroCard(Lists lists) {
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
+        int onPrimary = ExpressiveUi.color(this, R.color.expressive_on_primary);
+        LinearLayout hero = ExpressiveUi.column(this);
+        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
         hero.setBackground(ExpressiveUi.heroBackground(this, 30));
-        hero.setPadding(dp(20), dp(18), dp(20), dp(16));
-        hero.addView(historyHeading(scopeLabel(), 17), new LinearLayout.LayoutParams(-1, -2));
 
-        BigInteger dep = lists.totalDep;
-        BigInteger wit = lists.totalWit;
-        BigInteger net = lists.total;
-        if (filter.direction == DIR_DEPOSIT) {
-            hero.addView(heroGrossCell(getString(R.string.history_filter_deposits), dep, depFg, depBg,
-                28, lists.totalHasCash), margin(0, 10, 0, 0));
-        } else if (filter.direction == DIR_WITHDRAWAL) {
-            hero.addView(heroGrossCell(getString(R.string.history_filter_withdrawals), wit.negate(),
-                witFg, witBg, 28, lists.totalHasCash), margin(0, 10, 0, 0));
-        } else {
-            // Gross in/out side by side; the net stays as the secondary line below.
-            LinearLayout row = new LinearLayout(this);
-            boolean stacked = useStackedAmounts();
-            row.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-            row.addView(heroGrossCell(getString(R.string.history_filter_deposits), dep, depFg, depBg,
-                24, lists.totalHasCash), stacked ? new LinearLayout.LayoutParams(-1, -2)
-                    : new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout.LayoutParams withdrawal = stacked ? margin(0, 8, 0, 0)
-                : new LinearLayout.LayoutParams(0, -2, 1);
-            if (!stacked) withdrawal.setMarginStart(dp(8));
-            row.addView(heroGrossCell(getString(R.string.history_filter_withdrawals), wit.negate(),
-                witFg, witBg, 24, lists.totalHasCash), withdrawal);
-            hero.addView(row, margin(0, 10, 0, 0));
+        boolean filtered = filter.direction != DIR_ALL || !searchQuery.trim().isEmpty()
+            || filter.from != null || filter.to != null
+            || !selectedBanks.isEmpty() || !selectedAccounts.isEmpty() || !selectedTags.isEmpty();
+        String label = getString(R.string.history_net)
+            + (filtered ? " (" + getString(R.string.history_filtered) + ")" : "");
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        topRow.addView(text(label, 12.5f, onPrimary), new LinearLayout.LayoutParams(0, -2, 1));
+        long totalN = 0;
+        for (YearGroup y : lists.years) totalN += y.n;
+        TextView count = text(getResources().getQuantityString(
+            R.plurals.history_n_tx, quantity(totalN), totalN), 12.5f, onPrimary);
+        count.setAlpha(0.85f);
+        topRow.addView(count);
+        hero.addView(topRow, new LinearLayout.LayoutParams(-1, -2));
 
-            LinearLayout netRow = new LinearLayout(this);
-            netRow.setOrientation(LinearLayout.HORIZONTAL);
-            netRow.setGravity(Gravity.CENTER_VERTICAL);
-            netRow.addView(text(getString(R.string.history_net), 14, muted, medium()));
-            TextView netValue = bold(signedAmount(net, lists.totalHasCash), 16,
-                valueColor(net.signum()));
-            netValue.setGravity(Gravity.END);
-            fitToWidth(netValue, 16, 11, 0);
-            LinearLayout.LayoutParams netValueParams = new LinearLayout.LayoutParams(0, -2, 1);
-            netValueParams.setMarginStart(dp(12));
-            netRow.addView(netValue, netValueParams);
-            hero.addView(netRow, margin(0, 8, 0, 0));
+        TextView netView = bold(signedAmount(lists.total, lists.totalHasCash), 30, onPrimary);
+        LinearLayout.LayoutParams netLp = new LinearLayout.LayoutParams(-1, -2);
+        netLp.topMargin = dp(6);
+        hero.addView(netView, netLp);
 
-            View track = depWitTrack(dep, wit);
-            if (track != null) {
-                LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(-1, dp(10));
-                trackParams.topMargin = dp(8);
-                hero.addView(track, trackParams);
-            }
+        View track = depWitTrack(lists.totalDep, lists.totalWit);
+        if (track != null) {
+            LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(-1, dp(10));
+            trackLp.topMargin = dp(16);
+            hero.addView(track, trackLp);
         }
 
-        // Period stats row, at All-time scope only (see the method javadoc).
-        if (filter.rangePreset == RANGE_ALL) {
-            // Hairline divider.
-            View hair = new View(this);
-            hair.setBackgroundColor(divider);
-            LinearLayout.LayoutParams hairParams = new LinearLayout.LayoutParams(-1, dp(1));
-            hairParams.topMargin = dp(12);
-            hairParams.bottomMargin = dp(12);
-            hero.addView(hair, hairParams);
-
-            // Period stats row.
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(periodCell(getString(R.string.history_today), lists.todayDep,
-                lists.todayWit, todayColor, lists.todayHasCash),
-                new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout.LayoutParams todayDividerParams = new LinearLayout.LayoutParams(
-                dp(1), dp(50));
-            todayDividerParams.setMargins(dp(10), dp(6), dp(10), dp(6));
-            row.addView(hairDivider(), todayDividerParams);
-            row.addView(periodCell(getString(R.string.history_this_month), lists.monthDep,
-                lists.monthWit, monthColor, lists.monthHasCash),
-                new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout.LayoutParams monthDividerParams = new LinearLayout.LayoutParams(
-                dp(1), dp(50));
-            monthDividerParams.setMargins(dp(10), dp(6), dp(10), dp(6));
-            row.addView(hairDivider(), monthDividerParams);
-            row.addView(periodCell(getString(R.string.history_this_year), lists.yearDep,
-                lists.yearWit, yearColor, lists.yearHasCash),
-                new LinearLayout.LayoutParams(0, -2, 1));
-            hero.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        if (lists.totalDep.signum() > 0 || lists.totalWit.signum() < 0) {
+            LinearLayout pills = new LinearLayout(this);
+            pills.setGravity(Gravity.CENTER_VERTICAL);
+            if (lists.totalDep.signum() > 0) pills.addView(depWitPill(true, lists.totalDep, lists.totalHasCash));
+            if (lists.totalWit.signum() < 0) pills.addView(depWitPill(false, lists.totalWit.negate(), lists.totalHasCash));
+            LinearLayout.LayoutParams pillsLp = new LinearLayout.LayoutParams(-1, -2);
+            pillsLp.topMargin = dp(14);
+            hero.addView(pills, pillsLp);
         }
         return hero;
+    }
+
+    /** One deposit/withdrawal amount as the prototype's tinted pill: small tinted icon + amount. */
+    private LinearLayout depWitPill(boolean deposit, BigInteger amount, boolean hasCash) {
+        int bg = deposit ? depBg : witBg;
+        int fgColor = deposit ? depFg : witFg;
+        String amountText = historyAmount(amount, hasCash);
+        LinearLayout pill = new LinearLayout(this);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(12), dp(5), dp(12), dp(6));
+        pill.setBackground(rounded(bg, 50));
+        ImageView pillIcon = new ImageView(this);
+        pillIcon.setImageDrawable(ProtoIcons.onSolid(this,
+            deposit ? ProtoIcons.Icon.DEPOSIT : ProtoIcons.Icon.WITHDRAW, fgColor));
+        pill.addView(pillIcon, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        TextView amountView = bold(amountText, 12.5f, fgColor);
+        LinearLayout.LayoutParams amountLp = new LinearLayout.LayoutParams(-2, -2);
+        amountLp.setMarginStart(dp(5));
+        pill.addView(amountView, amountLp);
+        pill.setContentDescription(getString(deposit ? R.string.history_deposit
+            : R.string.history_withdrawal) + " " + amountText);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginEnd(dp(8));
+        pill.setLayoutParams(lp);
+        return pill;
     }
 
     /** The hero's scope label follows the active range, so the big figure is never misread as a
@@ -3560,6 +3559,29 @@ public final class HistoryActivity extends Activity {
     }
 
     /** The breakdown heading; scoped history can summarize its unaccounted entries. */
+    private LinearLayout addCashFab() {
+        int onPrimary = ExpressiveUi.color(this, R.color.expressive_on_primary);
+        LinearLayout fab = new LinearLayout(this);
+        fab.setOrientation(LinearLayout.HORIZONTAL);
+        fab.setGravity(Gravity.CENTER_VERTICAL);
+        fab.setPadding(dp(20), dp(16), dp(24), dp(16));
+        fab.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.shape(this, accent, 20)));
+        fab.setElevation(dp(6));
+        fab.setClickable(true);
+        fab.setFocusable(true);
+        ImageView plus = new ImageView(this);
+        plus.setImageDrawable(ProtoIcons.onSolid(this, ProtoIcons.Icon.PLUS, onPrimary));
+        plus.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        fab.addView(plus, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView label = text(getString(R.string.history_add_tx), 16, onPrimary, medium());
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-2, -2);
+        labelLp.setMarginStart(dp(8));
+        fab.addView(label, labelLp);
+        fab.setContentDescription(getString(R.string.cash_history_add));
+        fab.setOnClickListener(v -> showCashEditor());
+        return fab;
+    }
+
     private LinearLayout breakdownHeading(long shown) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -3567,24 +3589,7 @@ public final class HistoryActivity extends Activity {
         row.addView(historyHeading(getString(R.string.history_breakdown), 18),
             new LinearLayout.LayoutParams(0, -2, 1));
 
-        // How much history is on screen. Without it the size of an account is a guess, and the cost
-        // of the breakdown below grows with it.
-        TextView count = text(getResources().getQuantityString(
-            R.plurals.history_n_tx, quantity(shown), shown), 12, muted, medium());
-        count.setPaddingRelative(dp(8), 0, 0, 0);
-        row.addView(count);
 
-        if (canAddCashTransaction()) {
-            TextView add = text("+", 22, accent, medium());
-            add.setGravity(Gravity.CENTER);
-            add.setContentDescription(getString(R.string.cash_history_add));
-            add.setBackground(ripple(rounded(chipBg, 11)));
-            add.setFocusable(true);
-            add.setOnClickListener(v -> showCashEditor());
-            LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(dp(48), dp(48));
-            addParams.setMarginStart(dp(8));
-            row.addView(add, addParams);
-        }
 
         if (residualCount == 0 || (selectedBanks.isEmpty() && selectedAccounts.isEmpty())) return row;
 
@@ -3820,73 +3825,56 @@ public final class HistoryActivity extends Activity {
      *  deposit/withdrawal chips and a proportion track. Months drop into a soft inset sheet. */
     private LinearLayout yearCard(YearGroup y) {
         boolean open = expandedYears.contains(y.key());
-        int cornerRadius = 30;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(2), dp(2), dp(2), dp(2));
-        box.setBackground(roundedStroke(card, cornerRadius, divider));
 
-        // Header (tap target with ripple).
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClickable(true);
         head.setFocusable(true);
-        // The ripple and the months sheet can have the same color, but each owns its bounds.
-        head.setBackground(ripple(freshRounded(card, cornerRadius)));
-        head.setPaddingRelative(dp(8), open ? dp(10) : dp(12), dp(8), open ? dp(8) : dp(12));
+        head.setPaddingRelative(dp(4), dp(10), dp(4), dp(10));
         head.setOnClickListener(v -> {
             if (open) expandedYears.remove(y.key()); else expandedYears.add(y.key());
             renderYears((LinearLayout) box.getParent(), allYears);
         });
-        head.addView(caret(open, 16), new LinearLayout.LayoutParams(dp(26), -2));
+        ImageView chevron = new ImageView(this);
+        chevron.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.CHEVRON_DOWN, fg));
+        chevron.setPadding(dp(10), dp(10), dp(10), dp(10));
+        chevron.setBackground(rounded(chipBg, 50));
+        chevron.setRotation(open ? 0f : -90f);
+        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        head.addView(chevron, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         String yTitle = LocaleHelper.isPersian(this)
             ? faDigits(y.year) : String.valueOf(y.year);
-        TextView title = bold(yTitle, 18, fg);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(-2, -2);
-        titleLp.setMarginStart(dp(6));
-        head.addView(title, titleLp);
+        LinearLayout labels = ExpressiveUi.column(this);
+        labels.addView(bold(yTitle, 19, fg));
+        TextView count = text(getResources().getQuantityString(
+            R.plurals.history_n_tx, quantity(y.n), y.n), 12.5f, muted);
+        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-2, -2);
+        countLp.topMargin = dp(2);
+        labels.addView(count, countLp);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1);
+        labelParams.setMarginStart(dp(12));
+        head.addView(labels, labelParams);
 
-        LinearLayout.LayoutParams spacer = new LinearLayout.LayoutParams(0, 0, 1);
-        head.addView(new View(this), spacer);
-
-        LinearLayout.LayoutParams chipsOnHead = new LinearLayout.LayoutParams(-2, -2);
-        head.addView(countChip(y.n), chipsOnHead);
-        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(0, -2, 1);
         sumParams.setMarginStart(dp(10));
         String amount = signedAmount(y.sum, y.hasCash);
-        TextView sum = bold(amount, 16, valueColor(y.sum.signum()));
-        fitToWidth(sum, 16, 11, 0);
+        TextView sum = bold(amount, 17, valueColor(y.sum.signum()));
+        sum.setGravity(Gravity.END);
+        fitToWidth(sum, 17, 11, 0);
         head.addView(sum, sumParams);
-        head.setContentDescription(state(yTitle, amount, open));
+        head.setContentDescription(count.getText() + ". " + state(yTitle, amount, open));
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
-
-        if (y.dep.signum() > 0 || y.wit.signum() < 0) {
-            LinearLayout chips = chipsRow(y.dep, y.wit, y.hasCash);
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-            cp.setMarginStart(dp(30));
-            box.addView(chips, cp);
-
-            View track = depWitTrack(y.dep, y.wit);
-            if (track != null) {
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(10));
-                tp.setMarginStart(dp(30));
-                tp.setMarginEnd(dp(30));
-                tp.bottomMargin = dp(10);
-                tp.topMargin = dp(6);
-                box.addView(track, tp);
-            }
-        }
 
         if (open) {
             LinearLayout monthsHost = new LinearLayout(this);
             monthsHost.setOrientation(LinearLayout.VERTICAL);
-            monthsHost.setPadding(dp(4), dp(6), dp(4), dp(2));
-            // Match the header curve so the inset fill stays clear of the border at the bottom.
-            monthsHost.setBackground(freshRounded(openBg, cornerRadius));
+            monthsHost.setPadding(0, dp(6), 0, dp(4));
             renderMonths(monthsHost, y.months);
             LinearLayout.LayoutParams monthsParams = new LinearLayout.LayoutParams(-1, -2);
-            monthsParams.topMargin = dp(8);
+            monthsParams.topMargin = dp(4);
             box.addView(monthsHost, monthsParams);
         }
         return box;
@@ -3915,59 +3903,68 @@ public final class HistoryActivity extends Activity {
         boolean open = expandedMonths.contains(m.key());
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(4), dp(2), dp(4), dp(2));
+        box.setPadding(dp(16), dp(16), dp(16), dp(16));
+        box.setBackground(roundedStroke(card, 30, divider));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClickable(true);
         head.setFocusable(true);
-        head.setPaddingRelative(dp(2), dp(6), dp(2), dp(6));
         head.setOnClickListener(v -> {
             if (open) expandedMonths.remove(m.key()); else expandedMonths.add(m.key());
             renderMonths(monthsHost, months);
         });
-        TextView disclosure = caret(open, 16);
-        disclosure.setTextColor(fg);
-        disclosure.setGravity(Gravity.CENTER);
-        disclosure.setBackground(rounded(chipBg, 50));
-        head.addView(disclosure, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        ImageView chevron = new ImageView(this);
+        chevron.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.CHEVRON_DOWN, fg));
+        chevron.setPadding(dp(10), dp(10), dp(10), dp(10));
+        chevron.setBackground(rounded(chipBg, 50));
+        chevron.setRotation(open ? 0f : -90f);
+        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        head.addView(chevron, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
-        String title = monthName(m.month);
+        String monthTitle = monthName(m.month);
+        String yearText = LocaleHelper.isPersian(this) ? faDigits(m.year) : String.valueOf(m.year);
         LinearLayout labels = ExpressiveUi.column(this);
-        TextView month = historyHeading(title, 19);
-        month.setTextColor(fg);
-        labels.addView(month);
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.addView(historyHeading(monthTitle, 19));
+        TextView yearView = text(yearText, 13, warnFg);
+        LinearLayout.LayoutParams yearLp = new LinearLayout.LayoutParams(-2, -2);
+        yearLp.setMarginStart(dp(6));
+        titleRow.addView(yearView, yearLp);
+        labels.addView(titleRow);
         TextView count = text(getResources().getQuantityString(
             R.plurals.history_n_tx, quantity(m.n), m.n), 12.5f, muted);
-        labels.addView(count);
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 3);
-        labelParams.setMarginStart(dp(8));
+        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-2, -2);
+        countLp.topMargin = dp(2);
+        labels.addView(count, countLp);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1);
+        labelParams.setMarginStart(dp(12));
         head.addView(labels, labelParams);
-        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(0, -2, 2);
+
+        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(0, -2, 1);
         sumParams.setMarginStart(dp(10));
         String amount = signedAmount(m.sum, m.hasCash);
         TextView sum = bold(amount, 17, valueColor(m.sum.signum()));
         sum.setGravity(Gravity.END);
-        fitToWidth(sum, 16, 11, 0);
+        fitToWidth(sum, 17, 11, 0);
         head.addView(sum, sumParams);
-        head.setContentDescription(count.getText() + ". " + state(title, amount, open));
+        head.setContentDescription(count.getText() + ". " + state(monthTitle + " " + yearText, amount, open));
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         if (m.dep.signum() > 0 || m.wit.signum() < 0) {
             LinearLayout chips = chipsRow(m.dep, m.wit, m.hasCash);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-            cp.setMarginStart(dp(44));
-            cp.topMargin = dp(2);
+            cp.topMargin = dp(12);
             box.addView(chips, cp);
         }
 
         if (open) {
             LinearLayout inner = new LinearLayout(this);
             inner.setOrientation(LinearLayout.VERTICAL);
-            inner.setPaddingRelative(dp(10), 0, 0, 0);
             renderDays(inner, m.days);
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
-            ip.topMargin = dp(8);
+            ip.topMargin = dp(16);
             box.addView(inner, ip);
         }
         return box;
@@ -3995,7 +3992,7 @@ public final class HistoryActivity extends Activity {
             LinearLayout card = dayCard(days.get(i), daysHost, days);
             card.setTag(DAY_TAG);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = dp(i > 0 ? 4 : 0);
+            lp.topMargin = dp(i > 0 ? 16 : 0);
             daysHost.addView(card, lp);
         }
     }
@@ -4009,15 +4006,14 @@ public final class HistoryActivity extends Activity {
         HistoryReader.DayRows page = loadedDayPages.get(g.key());
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPaddingRelative(dp(2), dp(2), dp(2), dp(2));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClickable(true);
         head.setFocusable(true);
         head.setBackground(ripple(rounded(bg, 18)));
-        head.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
-        head.setPaddingRelative(dp(8), dp(7), dp(10), dp(7));
+        head.setMinimumHeight(dp(40));
+        head.setPaddingRelative(dp(4), dp(6), dp(4), dp(6));
         head.setOnClickListener(v -> {
             if (open) {
                 expandedDays.remove(g.key());
@@ -4026,68 +4022,50 @@ public final class HistoryActivity extends Activity {
                 expandedDays.add(g.key());
                 renderDays(daysHost, days);
             } else {
-                // Opening a day loads it: the arrival marks it expanded, so a day is
-                // never left open with no rows and no way to load them.
                 loadDayPage(g.key(), null, false);
             }
         });
-        head.addView(caret(open, 13), new LinearLayout.LayoutParams(dp(22), -2));
 
-        LinearLayout dateWrap = new LinearLayout(this);
-        dateWrap.setGravity(Gravity.CENTER_VERTICAL);
-        boolean stacked = useStackedAmounts();
-        dateWrap.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        boolean pill = false;
         if (g.date.sameDay(today)) {
-            TextView tag = text(getString(R.string.history_today), 11, badgeFg, medium());
-            tag.setPadding(dp(8), dp(2), dp(8), dp(3));
+            TextView tag = text(getString(R.string.history_today), 12, badgeFg, medium());
+            tag.setPadding(dp(10), dp(3), dp(10), dp(4));
             tag.setBackground(rounded(badgeBg, 50));
-            dateWrap.addView(tag, new LinearLayout.LayoutParams(-2, -2));
+            head.addView(tag, new LinearLayout.LayoutParams(-2, -2));
+            pill = true;
         } else if (g.date.sameDay(yesterday)) {
-            TextView tag = text(getString(R.string.history_yesterday), 11, muted, medium());
-            tag.setPadding(dp(8), dp(2), dp(8), dp(3));
+            TextView tag = text(getString(R.string.history_yesterday), 12, muted, medium());
+            tag.setPadding(dp(10), dp(3), dp(10), dp(4));
             tag.setBackground(rounded(chipBg, 50));
-            dateWrap.addView(tag, new LinearLayout.LayoutParams(-2, -2));
+            head.addView(tag, new LinearLayout.LayoutParams(-2, -2));
+            pill = true;
         }
         String dayLabel = dateText(g.date);
-        TextView date = text(dayLabel, 14, fg, medium());
-        LinearLayout.LayoutParams dateParams = new LinearLayout.LayoutParams(-2, -2);
-        if (stacked) dateParams.topMargin = dp(2);
-        else dateParams.setMarginStart(dp(6));
-        dateWrap.addView(date, dateParams);
-        LinearLayout dateColumn = ExpressiveUi.column(this);
-        dateColumn.addView(dateWrap, new LinearLayout.LayoutParams(-1, -2));
-        TextView count = text(getResources().getQuantityString(
-            R.plurals.history_n_tx, quantity(g.n), g.n), 12, muted);
-        count.setPaddingRelative(dp(6), 0, 0, 0);
-        dateColumn.addView(count);
-        LinearLayout.LayoutParams dateColumnParams = new LinearLayout.LayoutParams(0, -2, 3);
-        dateColumnParams.setMarginStart(dp(4));
-        head.addView(dateColumn, dateColumnParams);
-        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(0, -2, 2);
+        TextView date = text(dayLabel, 13.5f, fg, medium());
+        LinearLayout.LayoutParams dateParams = new LinearLayout.LayoutParams(0, -2, 1);
+        if (pill) dateParams.setMarginStart(dp(8));
+        head.addView(date, dateParams);
+
+        String countText = getResources().getQuantityString(
+            R.plurals.history_n_tx, quantity(g.n), g.n);
+        TextView count = text("\u00B7 " + countText, 12.5f, muted);
+        head.addView(count);
+
+        LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(-2, -2);
         sumParams.setMarginStart(dp(10));
         String amount = signedAmount(g.sum, g.hasCash);
-        TextView sum = bold(amount, 14, valueColor(g.sum.signum()));
+        TextView sum = bold(amount, 15, valueColor(g.sum.signum()));
         sum.setGravity(Gravity.END);
-        fitToWidth(sum, 14, 10, 0);
+        fitToWidth(sum, 15, 10, 0);
         head.addView(sum, sumParams);
-        head.setContentDescription(count.getText() + ". " + state(dayLabel, amount, open));
+        head.setContentDescription(countText + ". " + state(dayLabel, amount, open));
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
-
-        // Gross in/out below the header, but only where the net hides something: on a mixed
-        // day the net alone reads as quiet while real volume moved. A single-sided day shows
-        // no chips because its net already is that side's gross.
-        if (g.dep.signum() > 0 && g.wit.signum() < 0) {
-            LinearLayout chips = chipsRow(g.dep, g.wit, g.hasCash);
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-            cp.setMarginStart(dp(26));
-            cp.topMargin = dp(2);
-            box.addView(chips, cp);
-        }
 
         if (open && page != null) {
             LinearLayout rows = new LinearLayout(this);
             rows.setOrientation(LinearLayout.VERTICAL);
-            rows.setPaddingRelative(0, dp(4), 0, 0);
+            rows.setPadding(0, dp(4), 0, dp(4));
+            rows.setBackground(rounded(chipBg, 16));
             List<Line> lines = dayLines(g);
             for (int i = 0; i < lines.size(); i++) {
                 if (i > 0) {
@@ -4095,15 +4073,17 @@ public final class HistoryActivity extends Activity {
                     sep.setBackgroundColor(divider);
                     sep.setAlpha(0.35f);
                     LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, dp(1));
-                    slp.setMarginStart(dp(8));
-                    slp.setMarginEnd(dp(8));
+                    slp.setMarginStart(dp(12));
+                    slp.setMarginEnd(dp(12));
                     rows.addView(sep, slp);
                 }
                 Line line = lines.get(i);
                 rows.addView(line.residual != null ? residualRow(line.residual) : txRow(line.tx, dayLabel),
                     new LinearLayout.LayoutParams(-1, -2));
             }
-            box.addView(rows, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams rowsLp = new LinearLayout.LayoutParams(-1, -2);
+            rowsLp.topMargin = dp(12);
+            box.addView(rows, rowsLp);
             box.addView(pageControls(g, page), margin(0, 4, 0, 2));
         }
         return box;
@@ -4195,7 +4175,7 @@ public final class HistoryActivity extends Activity {
     private LinearLayout residualRow(final Residual r) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
-        cell.setPaddingRelative(dp(4), dp(3), dp(4), dp(3));
+        cell.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
         cell.setBackground(rounded(warnBg, 10));
         cell.setClickable(true);
         cell.setFocusable(true);
@@ -4203,7 +4183,7 @@ public final class HistoryActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPaddingRelative(dp(4), dp(3), dp(4), dp(3));
+        row.setPaddingRelative(0, 0, 0, 0);
 
         // A question mark, not a bank badge: there is no sender to attribute this to, and showing a
         // bank icon there would imply a message we never received.
@@ -4646,7 +4626,7 @@ public final class HistoryActivity extends Activity {
     private LinearLayout txRow(final Transaction t, String dayLabel) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
-        cell.setPaddingRelative(dp(8), dp(8), dp(8), dp(8));
+        cell.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
         cell.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
         cell.setBackground(new RippleDrawable(
             ColorStateList.valueOf((accent & 0x00FFFFFF) | 0x2E000000), null,
@@ -4665,7 +4645,16 @@ public final class HistoryActivity extends Activity {
 
         boolean perBank = headerBank() != null;
         if (!perBank) {
-            View badge = bankBadge(t.bank);
+            int bankIcon = BankIcon.iconFor(t.bank);
+            View badge;
+            if (bankIcon != 0) {
+                ImageView logo = new ImageView(this);
+                logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
+                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                badge = logo;
+            } else {
+                badge = bankBadge(t.bank);
+            }
             row.addView(badge, new LinearLayout.LayoutParams(dp(40), dp(40)));
         }
 
@@ -4677,20 +4666,15 @@ public final class HistoryActivity extends Activity {
             col.addView(name, new LinearLayout.LayoutParams(-2, -2));
         }
         String clock = timeText(t.date);
-        TextView time = text(clock, perBank ? 15 : 12, perBank ? fg : muted);
+        String accountText = t.account == null ? "" : getString(R.string.account_label) + " "
+            + digits(t.account);
+        String sub = clock + (t.account != null ? " \u00B7 " + accountText : "");
+        TextView time = text(sub, perBank ? 15 : 12.5f, perBank ? fg : muted);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         if (!perBank) tp.topMargin = dp(2);
         col.addView(time, tp);
-        String accountText = t.account == null ? "" : getString(R.string.account_label) + " "
-            + digits(t.account);
-        if (t.account != null) {
-            TextView account = text(accountText, 12, muted);
-            LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-2, -2);
-            ap.topMargin = dp(1);
-            col.addView(account, ap);
-        }
         LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, -2, 3);
-        if (!perBank) colLp.setMarginStart(dp(10));
+        if (!perBank) colLp.setMarginStart(dp(12));
         row.addView(col, colLp);
 
         String amountText = cash ? signedCashAmount(t.amount) : signedAmount(t.amount);
@@ -4706,10 +4690,7 @@ public final class HistoryActivity extends Activity {
         cell.addView(row, new LinearLayout.LayoutParams(-1, -2));
         if (stacked) cell.addView(amt, margin(0, 4, 0, 0));
 
-        // What the bank said about this movement, above what the user wrote about it: three separate
-        // facts, so all of them are shown. The reason and the channel are quiet and uneditable — they
-        // are the bank's own words, read out of the message, not a note anyone can change here.
-        int inset = perBank ? 0 : 42;
+        int inset = perBank ? 0 : 52;
         String key = BalanceData.noteKey(t);
         HistoryReader.Metadata metadata = pageMetadata.get(key);
         String caption = BankRules.reasonCaption(this, metadata == null ? null : metadata.reason);
@@ -4724,12 +4705,6 @@ public final class HistoryActivity extends Activity {
         if (note != null) addNotePreview(cell, note, true, inset);
         List<String> tagValues = metadata == null ? null : metadata.tags;
         if (tagValues != null && !tagValues.isEmpty()) tagFlow(cell, tagValues, inset);
-        // The row is a single clickable node, so a screen reader announces this description and never
-        // reaches the chips below it. Everything the row says therefore belongs here rather than on a
-        // chip of its own: a row carrying only a channel would otherwise be heard as nothing but the
-        // invitation to add a note, and a note — the user's own words, the one thing here that no
-        // rescan can bring back — would never be heard at all. Each clause is a whole sentence, so they
-        // read in order in either language rather than running into each other.
         List<String> said = new ArrayList<>(6);
         said.add(getString(R.string.history_row_identity, bankName, accountText, dayLabel, clock));
         said.add(getString(R.string.history_row_amount,
@@ -4743,7 +4718,6 @@ public final class HistoryActivity extends Activity {
             said.add(getString(R.string.row_fact_tags,
                 android.text.TextUtils.join(", ", tagValues)));
         }
-        // Explain the actual tap destination, including the still-available annotation editor.
         said.add(getString(cash ? R.string.cash_history_row_hint : R.string.figure_row_hint));
         cell.setContentDescription(android.text.TextUtils.join(" ", said));
         return cell;
@@ -5221,16 +5195,8 @@ public final class HistoryActivity extends Activity {
     private LinearLayout chipsRow(BigInteger deposits, BigInteger withdrawals, boolean hasCash) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        if (deposits.signum() > 0) {
-            String amountText = historyAmount(deposits, hasCash);
-            row.addView(chip("\u2191 " + amountText, depBg, depFg,
-                getString(R.string.history_deposit) + " " + amountText));
-        }
-        if (withdrawals.signum() < 0) {
-            String amountText = historyAmount(withdrawals.negate(), hasCash);
-            row.addView(chip("\u2193 " + amountText, witBg, witFg,
-                getString(R.string.history_withdrawal) + " " + amountText));
-        }
+        if (deposits.signum() > 0) row.addView(depWitPill(true, deposits, hasCash));
+        if (withdrawals.signum() < 0) row.addView(depWitPill(false, withdrawals.negate(), hasCash));
         return row;
     }
 
@@ -5255,8 +5221,7 @@ public final class HistoryActivity extends Activity {
         float w = (float) (-withdrawals.doubleValue() / total);
         LinearLayout track = new LinearLayout(this);
         track.setOrientation(LinearLayout.HORIZONTAL);
-        track.setBackground(rounded(color(R.color.outline), 10));
-        track.setAlpha(0.7f);
+        track.setBackground(rounded(android.graphics.Color.argb(26, 0, 0, 0), 10));
         if (d > 0) {
             View seg = new View(this);
             seg.setBackground(rounded(depFg, 10));
@@ -5272,9 +5237,18 @@ public final class HistoryActivity extends Activity {
         return track;
     }
 
-    /** The prototype's BankMark tile (gradient + glyph), mirroring the main screen; the bank
-     *  name stays its accessibility description. */
+    /** The bank's real logo when the app ships one; the BankMark tile only for banks without
+     *  artwork. The bank name stays the accessibility description either way. */
     private View bankBadge(String canonicalName) {
+        int bankIcon = BankIcon.iconFor(canonicalName);
+        if (bankIcon != 0) {
+            ImageView logo = new ImageView(this);
+            logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setContentDescription(BankRules.displayName(this, canonicalName));
+            logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            return logo;
+        }
         BankMarkView mark = new BankMarkView(this, canonicalName);
         mark.setContentDescription(BankRules.displayName(this, canonicalName));
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);

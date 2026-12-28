@@ -402,6 +402,7 @@
     <string name="history_this_year">امسال</string>
     <string name="history_total">همه‌ی زمان‌ها</string>
     <string name="history_net">خالص تغییرات</string>
+    <string name="history_filtered">فیلتر‌شده</string>
     <string name="history_row_identity">%1$s · %2$s · %3$s در ساعت %4$s.</string>
     <string name="history_row_amount">%1$s %2$s.</string>
     <string name="history_breakdown">بر اساس سال</string>
