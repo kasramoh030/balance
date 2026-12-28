@@ -47,4 +47,6 @@
     <color name="expressive_secondary_container">#34484D</color>
     <color name="expressive_tertiary_container">#5A4300</color>
     <color name="expressive_on_tertiary_container">#FFE088</color>
+    <color name="ui_panel2">#1C292D</color>
+    <color name="ui_panel3">#263438</color>
 </resources>

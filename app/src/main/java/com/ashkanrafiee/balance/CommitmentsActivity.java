@@ -686,7 +686,7 @@ public final class CommitmentsActivity extends Activity {
         back.setOnClickListener(v -> finish());
         titleBar.addView(back, new LinearLayout.LayoutParams(
             dp(ExpressiveUi.MIN_TOUCH_DP), dp(ExpressiveUi.MIN_TOUCH_DP)));
-        TextView title = heading(getString(R.string.commitments_title), 27);
+        TextView title = heading(getString(R.string.commitments_title), 28);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, -2, 1);
         titleParams.setMarginStart(dp(12));
         titleBar.addView(title, titleParams);
@@ -809,14 +809,33 @@ public final class CommitmentsActivity extends Activity {
 
     private void heroCard(Summary summary) {
         LinearLayout hero = ExpressiveUi.column(this);
-        hero.setBackground(ExpressiveUi.outline(this, card, ExpressiveUi.RADIUS_CARD,
-            color(R.color.section_outline)));
-        hero.setPadding(dp(16), dp(16), dp(16), dp(16));
+        hero.setBackground(ExpressiveUi.heroBackground(this));
+        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
         hero.addView(heading(getString(R.string.commitments_total), 19));
         hero.addView(text(getString(R.string.commitments_window_this_month), 13, muted),
             margin(0, 4, 0, 0));
         hero.addView(amountPair(summary.remainingPay(), summary.remainingReceive(), true),
             margin(0, 14, 0, 0));
+        if (summary.overdueCount > 0) {
+            String countText = persian ? faDigits(String.valueOf(summary.overdueCount))
+                : String.valueOf(summary.overdueCount);
+            TextView overdue = text(getResources().getQuantityString(
+                R.plurals.commitments_overdue_count, (int) summary.overdueCount, countText),
+                12, color(R.color.warn), medium());
+            overdue.setPadding(dp(10), dp(3), dp(10), dp(4));
+            overdue.setBackground(ExpressiveUi.shape(this, color(R.color.warn_bg),
+                ExpressiveUi.RADIUS_PILL));
+            android.graphics.drawable.Drawable alertIcon = getDrawable(R.drawable.ic_alert);
+            if (alertIcon != null) {
+                alertIcon = alertIcon.mutate();
+                alertIcon.setTint(color(R.color.warn));
+                int iconSize = dp(14);
+                alertIcon.setBounds(0, 0, iconSize, iconSize);
+                overdue.setCompoundDrawablesRelative(alertIcon, null, null, null);
+                overdue.setCompoundDrawablePadding(dp(4));
+            }
+            hero.addView(overdue, margin(0, 10, 0, 0));
+        }
         root.addView(hero, margin(0, 0, 0, 12));
     }
 
@@ -848,7 +867,6 @@ public final class CommitmentsActivity extends Activity {
 
     private LinearLayout amountTile(int label, BigInteger value, int fill, int ink, boolean overview) {
         LinearLayout tile = ExpressiveUi.column(this);
-        tile.setBackground(ExpressiveUi.shape(this, color(fill), ExpressiveUi.RADIUS_CONTROL));
         tile.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
         tile.addView(text(getString(label), 13, color(ink), medium()));
         TextView amount = bold(signedAmount(value), overview ? 22 : 16, color(ink));
@@ -1054,11 +1072,9 @@ public final class CommitmentsActivity extends Activity {
             color(R.color.section_outline)));
         box.setPadding(dp(14), dp(12), dp(14), dp(12));
         String month = CalDate.monthName(group.month, iran, persian);
-        TextView head = heading(month, 17);
-        head.setTextColor(color(R.color.expressive_on_primary_container));
-        head.setBackground(ExpressiveUi.shape(this, color(R.color.expressive_primary_container),
-            ExpressiveUi.RADIUS_CONTROL));
-        head.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
+        TextView head = heading(month, 18);
+        head.setTextColor(color(R.color.fg));
+        head.setPaddingRelative(dp(12), dp(6), dp(12), dp(6));
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
         box.addView(amountPair(group.pay, group.receive, false), margin(0, 8, 0, 8));
         addOccurrences(box, group.rows);

@@ -12,6 +12,16 @@
     <string name="accessibility_total_masked">مخفی است</string>
     <string name="accessibility_total_balance">مجموع موجودی: %1$s.</string>
     <string name="dashboard_overview_label">وضعیت مالی شما در یک نگاه</string>
+    <string name="dashboard_trend_last_30_days">۳۰ روز گذشته</string>
+    <string name="dashboard_trend_description">روند ۳۰روزه‌ی موجودی، تغییر %1$s</string>
+    <string name="about_feature_offline_title">بدون دسترسی به اینترنت</string>
+    <string name="about_feature_offline_text">داده‌ها فقط روی دستگاه شما پردازش می‌شوند.</string>
+    <string name="about_feature_privacy_title">بدون ثبت‌نام، تبلیغ و ردیابی</string>
+    <string name="about_feature_privacy_text">هیچ تحلیل‌گر یا شناسه‌ای جمع‌آوری نمی‌شود.</string>
+    <string name="about_feature_lock_title">قفل و پنهان‌کردن موجودی</string>
+    <string name="about_feature_lock_text">با رمز و حالت پنهان‌سازی از مبلغ‌ها محافظت کنید.</string>
+    <string name="about_feature_transparency_title">شفافیت در موجودی</string>
+    <string name="about_feature_transparency_text">تغییرهای بی‌توضیح موجودی هرگز به‌عنوان پرداخت ساختگی ثبت نمی‌شوند.</string>
     <string name="dashboard_refresh">به‌روزرسانی موجودی‌ها</string>
     <string name="dashboard_open_history">دیدن تاریخچه‌ی تراکنش‌ها</string>
     <string name="dashboard_open_commitments">دیدن تعهدات</string>
@@ -259,6 +269,10 @@
     <string name="commitments_add">افزودن تعهد</string>
     <string name="commitments_empty_hint">هنوز تعهدی ثبت نشده است. وام، بدهی، اشتراک یا هر پرداخت و دریافتی دیگری را با نام دلخواه ثبت کنید.</string>
     <string name="commitments_overdue">معوقه</string>
+    <plurals name="commitments_overdue_count">
+        <item quantity="one">%1$s مورد معوق</item>
+        <item quantity="other">%1$s مورد معوق</item>
+    </plurals>
     <string name="commitments_older">%1$d مورد قدیمی‌تر دیگر</string>
     <string name="commitments_total">باقی‌مانده</string>
     <string name="commitments_payable">پرداختنی</string>

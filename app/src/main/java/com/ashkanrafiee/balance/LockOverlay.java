@@ -183,7 +183,7 @@ public final class LockOverlay extends FrameLayout {
         passwordInput.setTextColor(fg);
         passwordInput.setHintTextColor(muted);
         passwordInput.setTextSize(17);
-        passwordInput.setBackground(rounded(panel, 16));
+        passwordInput.setBackground(rounded(res(R.color.ui_panel2), 24));
         passwordInput.setPadding(dp(20), dp(16), dp(20), dp(16));
         passwordInput.setSingleLine(true);
         passwordInput.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
@@ -198,7 +198,7 @@ public final class LockOverlay extends FrameLayout {
         // The unlock button doubles as a busy indicator: while the code is checked, its label is
         // swapped for a small spinner so the page never appears frozen.
         FrameLayout unlock = new FrameLayout(ctx);
-        unlock.setBackground(rounded(accent, 16));
+        unlock.setBackground(rounded(accent, 50));
         unlock.setMinimumHeight(dp(52));
         unlock.setOnClickListener(v -> submit());
         unlockLabel = text(getString(R.string.lock_action_unlock), 16,
@@ -218,8 +218,9 @@ public final class LockOverlay extends FrameLayout {
         padCard = new LinearLayout(ctx);
         padCard.setOrientation(LinearLayout.VERTICAL);
         padCard.setGravity(Gravity.CENTER_HORIZONTAL);
-        padCard.setPadding(dp(20), dp(14), dp(20), dp(14));
-        padCard.setBackground(rounded(panel, 28));
+        padCard.setPadding(dp(20), dp(6), dp(20), dp(6));
+        // No card behind the pad in the redesign: the keys themselves are the surface.
+        padCard.setBackground(null);
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.setMargins(dp(20), dp(20), dp(20), 0);
         column.addView(padCard, cardLp);
@@ -237,7 +238,7 @@ public final class LockOverlay extends FrameLayout {
         fpRow.setCompoundDrawablesRelativeWithIntrinsicBounds(fpIcon, null, null, null);
         fpRow.setPadding(dp(16), dp(14), dp(16), dp(14));
         fpRow.setMinHeight(dp(52));
-        fpRow.setBackground(rounded(hero, 18));
+        fpRow.setBackground(rounded(hero, 50));
         fpRow.setOnClickListener(v -> startFingerprint());
         LinearLayout.LayoutParams fpLp = new LinearLayout.LayoutParams(-1, -2);
         fpLp.setMargins(dp(48), dp(18), dp(48), 0);
@@ -747,7 +748,11 @@ public final class LockOverlay extends FrameLayout {
             for (char k : row) {
                 final char key = k;
                 View b = key == '\u2713' ? buildCheckKey() : buildTextKey(String.valueOf(k));
-                if (key == '\u232B') b.setContentDescription(getString(R.string.lock_key_delete));
+                if (key == '\u232B') {
+                    // Delete stays bare, as in the redesign's keypad; digits sit in circles.
+                    b.setBackground(rippleMask());
+                    b.setContentDescription(getString(R.string.lock_key_delete));
+                }
                 else if (key == '\u2713') b.setContentDescription(getString(R.string.lock_key_confirm));
                 b.setOnClickListener(v -> padTapped(key));
                 line.addView(b, new LinearLayout.LayoutParams(0, dp(58), 1f));
@@ -763,7 +768,7 @@ public final class LockOverlay extends FrameLayout {
         k.setGravity(Gravity.CENTER);
         k.setTextColor(fg);
         k.setTypeface(Fonts.text(k.getContext()), Typeface.NORMAL);
-        k.setBackground(rippleMask());
+        k.setBackground(ovalRipple(res(R.color.ui_panel2)));
         return k;
     }
 
@@ -842,6 +847,13 @@ public final class LockOverlay extends FrameLayout {
         g.setShape(GradientDrawable.OVAL);
         g.setColor(color);
         return g;
+    }
+
+    /** A filled circle with a soft ripple, for the redesign's circular digit keys. */
+    private RippleDrawable ovalRipple(int color) {
+        GradientDrawable fill = oval(color);
+        int tint = (accent & 0x00FFFFFF) | 0x1A000000;
+        return new RippleDrawable(ColorStateList.valueOf(tint), fill, fill);
     }
 
     /** A soft rounded ripple for the keypad keys, which themselves stay background-free. */

@@ -62,6 +62,36 @@ final class ExpressiveUi {
         return outline(view.getContext(), fill, radius, stroke);
     }
 
+    /** Linear blend of two opaque colors ({@code t} is the weight of {@code to}). */
+    static int blend(int from, int to, float t) {
+        int r = Math.round(Color.red(from) + (Color.red(to) - Color.red(from)) * t);
+        int g = Math.round(Color.green(from) + (Color.green(to) - Color.green(from)) * t);
+        int b = Math.round(Color.blue(from) + (Color.blue(to) - Color.blue(from)) * t);
+        return Color.rgb(r, g, b);
+    }
+
+    /**
+     * The redesign hero surface: the palette's primary container washed diagonally with the
+     * primary at one corner and the violet accent at the other, approximating the web
+     * prototype's two radial glows with a single linear gradient. Palette-aware because every
+     * role goes through {@link ThemeColorHelper}.
+     */
+    static GradientDrawable heroBackground(Context context) {
+        int container = color(context, R.color.expressive_primary_container);
+        int primary = color(context, R.color.expressive_primary);
+        int violet = color(context, R.color.purple);
+        GradientDrawable drawable = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{blend(container, primary, .22f), container,
+                blend(container, violet, .18f)});
+        drawable.setCornerRadius(dp(context, RADIUS_HERO));
+        return drawable;
+    }
+
+    static GradientDrawable heroBackground(View view) {
+        return heroBackground(view.getContext());
+    }
+
     static RippleDrawable ripple(Context context, Drawable content) {
         int pressed = ThemeHelper.isDark(context) ? 0x40FFFFFF : 0x30000000;
         return new RippleDrawable(ColorStateList.valueOf(pressed), content, content);
@@ -100,14 +130,15 @@ final class ExpressiveUi {
         int onPrimary = color(context, R.color.expressive_on_primary);
         int surface = color(context, R.color.expressive_surface_container_high);
         int fg = color(context, R.color.fg);
-        TextView view = label(context, value, 14, filled ? onPrimary : fg);
+        TextView view = label(context, value, 15, filled ? onPrimary : fg);
         view.setGravity(Gravity.CENTER);
         view.setMinHeight(dp(context, MIN_TOUCH_DP));
-        view.setPadding(dp(context, 18), dp(context, 11), dp(context, 18), dp(context, 11));
+        view.setPadding(dp(context, 20), dp(context, 11), dp(context, 20), dp(context, 11));
         view.setTypeface(Fonts.medium(context));
         view.setAllCaps(false);
+        // The redesign's buttons are full pills (48dp tall), not rounded rectangles.
         view.setBackground(ripple(context, shape(context, filled ? primary : surface,
-            RADIUS_CONTROL)));
+            RADIUS_PILL)));
         view.setClickable(true);
         view.setFocusable(true);
         return view;

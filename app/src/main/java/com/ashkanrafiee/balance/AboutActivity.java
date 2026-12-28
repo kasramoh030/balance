@@ -166,7 +166,7 @@ public final class AboutActivity extends Activity {
             dp(ExpressiveUi.MIN_TOUCH_DP), dp(ExpressiveUi.MIN_TOUCH_DP)));
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-2, -2);
         titleParams.setMarginStart(dp(10));
-        TextView aboutTitle = text(getString(R.string.about_title), 27, fg);
+        TextView aboutTitle = text(getString(R.string.about_title), 28, fg);
         aboutTitle.setTypeface(Fonts.medium(this));
         bar.addView(aboutTitle, titleParams);
         root.addView(bar, margin(0, 0, 0, 16));
@@ -182,6 +182,7 @@ public final class AboutActivity extends Activity {
         body.addView(actionRow(rtl, R.string.about_show_intro_label, R.string.about_show_intro_value,
             v -> startActivity(new Intent(this, OnboardingActivity.class))), margin(0, 0, 0, 16));
         body.addView(section(getString(R.string.about_section_heading), getString(R.string.about_section_body)), margin(0, 0, 0, 10));
+        body.addView(featureList(), margin(0, 0, 0, 10));
         body.addView(info(getString(R.string.about_created_by_label), "Ashkan Rafiee", "https://AshkanRafiee.com/"), margin(0, 0, 0, 8));
         body.addView(info(getString(R.string.about_license_label), "GNU General Public License v3.0",
             "https://github.com/AshkanRafiee/balance/blob/main/LICENSE"), margin(0, 0, 0, 8));
@@ -219,17 +220,15 @@ public final class AboutActivity extends Activity {
         hero.setId(R.id.about_hero);
         hero.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         hero.setGravity(stacked ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
-        hero.setPadding(dp(20), dp(22), dp(20), dp(22));
-        hero.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, color(R.color.expressive_surface_container_high),
-                ExpressiveUi.RADIUS_CARD)));
+        hero.setPadding(dp(24), dp(24), dp(24), dp(24));
+        hero.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.heroBackground(this)));
         hero.setFocusable(true);
         hero.setOnClickListener(v -> showReleaseNotes());
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
         logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        hero.addView(logo, new LinearLayout.LayoutParams(dp(68), dp(68)));
+        hero.addView(logo, new LinearLayout.LayoutParams(dp(72), dp(72)));
 
         int alignment = stacked ? Gravity.CENTER_HORIZONTAL : Gravity.START;
         LinearLayout labels = ExpressiveUi.column(this);
@@ -265,7 +264,7 @@ public final class AboutActivity extends Activity {
         row.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
         row.setPaddingRelative(dp(CONTENT_INSET_DP), dp(13), dp(CONTENT_INSET_DP), dp(13));
         row.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, card, ExpressiveUi.RADIUS_CONTROL)));
+            ExpressiveUi.shape(this, card, 20)));
         row.setFocusable(true);
         row.setContentDescription(title + "\n" + subtitle);
         row.setOnClickListener(onClick);
@@ -415,9 +414,48 @@ public final class AboutActivity extends Activity {
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
+    /** The redesign's about feature list: four icon-tiled rows (offline, privacy, lock,
+     *  transparency) grouped in one card under the about section. */
+    private View featureList() {
+        LinearLayout list = ExpressiveUi.column(this);
+        list.setPadding(dp(16), dp(16), dp(16), dp(16));
+        list.setBackground(ExpressiveUi.shape(this, card, ExpressiveUi.RADIUS_CARD));
+        int[][] features = {
+            {R.drawable.ic_offline, R.string.about_feature_offline_title, R.string.about_feature_offline_text},
+            {R.drawable.ic_shield, R.string.about_feature_privacy_title, R.string.about_feature_privacy_text},
+            {R.drawable.ic_lock, R.string.about_feature_lock_title, R.string.about_feature_lock_text},
+            {R.drawable.ic_scale, R.string.about_feature_transparency_title, R.string.about_feature_transparency_text},
+        };
+        for (int i = 0; i < features.length; i++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout tile = new FrameLayout(this);
+            tile.setBackground(ExpressiveUi.shape(this,
+                color(R.color.ui_panel2), 12));
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(features[i][0]);
+            icon.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            tile.addView(icon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+            row.addView(tile, new LinearLayout.LayoutParams(dp(40), dp(40)));
+            LinearLayout labels = ExpressiveUi.column(this);
+            labels.addView(ExpressiveUi.heading(this, getString(features[i][1]), 15));
+            TextView desc = text(getString(features[i][2]), 13, muted);
+            desc.setLineSpacing(dp(2), 1.05f);
+            labels.addView(desc, margin(0, 2, 0, 0));
+            LinearLayout.LayoutParams labelsLp = new LinearLayout.LayoutParams(0, -2, 1);
+            labelsLp.setMarginStart(dp(12));
+            row.addView(labels, labelsLp);
+            row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            list.addView(row, i == 0 ? margin(0, 0, 0, 0) : margin(0, 14, 0, 0));
+        }
+        return list;
+    }
+
     private View section(String title, String body) {
         LinearLayout section = ExpressiveUi.column(this);
-        section.setPaddingRelative(dp(CONTENT_INSET_DP), 0, dp(CONTENT_INSET_DP), 0);
+        section.setPaddingRelative(dp(CONTENT_INSET_DP), dp(16), dp(CONTENT_INSET_DP), dp(16));
+        section.setBackground(ExpressiveUi.shape(this, card, ExpressiveUi.RADIUS_CARD));
         TextView heading = ExpressiveUi.heading(this, title, 16);
         if (Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
         section.addView(heading, new LinearLayout.LayoutParams(-1, -2));
@@ -454,7 +492,7 @@ public final class AboutActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPaddingRelative(dp(CONTENT_INSET_DP), dp(13), dp(CONTENT_INSET_DP), dp(13));
         box.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, card, ExpressiveUi.RADIUS_CONTROL)));
+            ExpressiveUi.shape(this, card, 20)));
         box.addView(text(h, 12, muted));
         TextView v = text(value, 14, onClick != null ? link : fg);
         v.setPadding(0, dp(5), 0, 0);

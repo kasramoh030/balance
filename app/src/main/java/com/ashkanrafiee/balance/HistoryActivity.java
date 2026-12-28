@@ -871,7 +871,7 @@ public final class HistoryActivity extends Activity {
             LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(dp(32), dp(32));
             badgeLp.setMarginStart(dp(4));
             bar.addView(badge, badgeLp);
-            TextView title = text(BankRules.displayName(this, oneBank), 26, fg, medium());
+            TextView title = text(BankRules.displayName(this, oneBank), 28, fg, medium());
             title.setMaxLines(1);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             bar.addView(title, titleParams);
@@ -920,7 +920,7 @@ public final class HistoryActivity extends Activity {
         } else if (!selectedBanks.isEmpty() || !selectedAccounts.isEmpty()) {
             // A multi-bank or cross-bank account selection: the plain title plus a quiet scope
             // summary, since no single badge can identify whose history this is.
-            TextView title = text(getString(R.string.history_title), 26, fg, medium());
+            TextView title = text(getString(R.string.history_title), 28, fg, medium());
             bar.addView(title, titleParams);
             TextView chip = text(scopeSummary(), 11, badgeFg, medium());
             chip.setMaxLines(1);
@@ -931,7 +931,7 @@ public final class HistoryActivity extends Activity {
             chipParams.setMarginStart(dp(8));
             bar.addView(chip, chipParams);
         } else {
-            TextView title = text(getString(R.string.history_title), 26, fg, medium());
+            TextView title = text(getString(R.string.history_title), 28, fg, medium());
             bar.addView(title, titleParams);
             // With nothing else before the action, keep the title apart from the export button with
             // a flex spacer so the button still sits at the far end of the bar.
@@ -1533,9 +1533,10 @@ public final class HistoryActivity extends Activity {
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(4), dp(7), dp(4), dp(7));
+        chip.setMinimumHeight(dp(40));
         chip.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, selectedTags.isEmpty() ? chipBg : accent,
-                ExpressiveUi.RADIUS_CONTROL)));
+                ExpressiveUi.RADIUS_PILL)));
         chip.setContentDescription(getString(R.string.history_filter_tags_accessibility, label));
         chip.setClickable(true);
         chip.setFocusable(true);
@@ -1582,8 +1583,9 @@ public final class HistoryActivity extends Activity {
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(4), dp(7), dp(4), dp(7));
+        chip.setMinimumHeight(dp(40));
         chip.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, active ? accent : chipBg, ExpressiveUi.RADIUS_CONTROL)));
+            ExpressiveUi.shape(this, active ? accent : chipBg, ExpressiveUi.RADIUS_PILL)));
         chip.setContentDescription(getString(R.string.history_filter_tags_accessibility, label));
         chip.setClickable(true);
         chip.setFocusable(true);
@@ -1906,8 +1908,8 @@ public final class HistoryActivity extends Activity {
      *  as an accent pill inside a quiet strip. */
     private LinearLayout directionSegment() {
         LinearLayout seg = new LinearLayout(this);
-        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
-        seg.setBackground(ExpressiveUi.shape(this, chipBg, ExpressiveUi.RADIUS_CONTROL));
+        seg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        seg.setBackground(ExpressiveUi.shape(this, chipBg, ExpressiveUi.RADIUS_PILL));
         addSegmentChip(seg, getString(R.string.history_filter_all), DIR_ALL, () -> applyDirection(DIR_ALL));
         addSegmentChip(seg, getString(R.string.history_filter_deposits), DIR_DEPOSIT,
             () -> applyDirection(DIR_DEPOSIT));
@@ -1925,7 +1927,8 @@ public final class HistoryActivity extends Activity {
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(6), dp(8), dp(6), dp(8));
         chip.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, selected ? accent : chipBg, ExpressiveUi.RADIUS_CONTROL)));
+            ExpressiveUi.shape(this, selected ? accent : android.graphics.Color.TRANSPARENT,
+                ExpressiveUi.RADIUS_PILL)));
         chip.setContentDescription(label);
         chip.setClickable(true);
         chip.setFocusable(true);
@@ -1943,8 +1946,9 @@ public final class HistoryActivity extends Activity {
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(4), dp(7), dp(4), dp(7));
+        chip.setMinimumHeight(dp(40));
         chip.setBackground(ExpressiveUi.ripple(this,
-            ExpressiveUi.shape(this, selected ? accent : chipBg, ExpressiveUi.RADIUS_CONTROL)));
+            ExpressiveUi.shape(this, selected ? accent : chipBg, ExpressiveUi.RADIUS_PILL)));
         chip.setContentDescription(label);
         if (action != null) {
             chip.setClickable(true);
@@ -2073,7 +2077,7 @@ public final class HistoryActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackground(ExpressiveUi.shape(this, chipBg, ExpressiveUi.RADIUS_CONTROL));
+        bar.setBackground(ExpressiveUi.shape(this, chipBg, 24));
         bar.setMinimumHeight(dp(56));
         bar.setPadding(dp(4), dp(4), dp(4), dp(4));
         bar.setClipToOutline(true);
@@ -3330,8 +3334,8 @@ public final class HistoryActivity extends Activity {
     private LinearLayout heroCard(Lists lists) {
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setBackground(ExpressiveUi.shape(this, openBg, ExpressiveUi.RADIUS_CARD));
-        hero.setPadding(dp(16), dp(16), dp(16), dp(14));
+        hero.setBackground(ExpressiveUi.heroBackground(this));
+        hero.setPadding(dp(20), dp(18), dp(20), dp(16));
         hero.addView(historyHeading(scopeLabel(), 17), new LinearLayout.LayoutParams(-1, -2));
 
         BigInteger dep = lists.totalDep;
@@ -3373,7 +3377,7 @@ public final class HistoryActivity extends Activity {
 
             View track = depWitTrack(dep, wit);
             if (track != null) {
-                LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(-1, dp(6));
+                LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(-1, dp(10));
                 trackParams.topMargin = dp(8);
                 hero.addView(track, trackParams);
             }
@@ -3446,7 +3450,7 @@ public final class HistoryActivity extends Activity {
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.START);
         cell.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
-        cell.setBackground(ExpressiveUi.shape(this, fill, ExpressiveUi.RADIUS_CONTROL));
+        cell.setBackground(ExpressiveUi.shape(this, fill, 20));
         String amountText = historyAmount(absAmount, hasCash);
         TextView l = text(labelText, 13, color, medium());
         l.setGravity(Gravity.START);
@@ -3793,7 +3797,7 @@ public final class HistoryActivity extends Activity {
      *  deposit/withdrawal chips and a proportion track. Months drop into a soft inset sheet. */
     private LinearLayout yearCard(YearGroup y) {
         boolean open = expandedYears.contains(y.key());
-        int cornerRadius = 20;
+        int cornerRadius = 28;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(2), dp(2), dp(2), dp(2));
@@ -3842,7 +3846,7 @@ public final class HistoryActivity extends Activity {
 
             View track = depWitTrack(y.dep, y.wit);
             if (track != null) {
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(6));
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(10));
                 tp.setMarginStart(dp(30));
                 tp.setMarginEnd(dp(30));
                 tp.bottomMargin = dp(10);
@@ -3895,7 +3899,7 @@ public final class HistoryActivity extends Activity {
         head.setClickable(true);
         head.setFocusable(true);
         int monthInk = color(R.color.expressive_on_primary_container);
-        head.setBackground(ripple(rounded(color(R.color.expressive_primary_container), 16)));
+        head.setBackground(ripple(rounded(color(R.color.expressive_primary_container), 50)));
         head.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
         head.setPaddingRelative(dp(10), dp(8), dp(12), dp(8));
         head.setOnClickListener(v -> {
@@ -3990,7 +3994,7 @@ public final class HistoryActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClickable(true);
         head.setFocusable(true);
-        head.setBackground(ripple(rounded(bg, 12)));
+        head.setBackground(ripple(rounded(bg, 18)));
         head.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
         head.setPaddingRelative(dp(8), dp(7), dp(10), dp(7));
         head.setOnClickListener(v -> {
@@ -4014,13 +4018,13 @@ public final class HistoryActivity extends Activity {
         dateWrap.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         if (g.date.sameDay(today)) {
             TextView tag = text(getString(R.string.history_today), 11, badgeFg, medium());
-            tag.setPadding(dp(6), dp(2), dp(6), dp(2));
-            tag.setBackground(rounded(badgeBg, 8));
+            tag.setPadding(dp(8), dp(2), dp(8), dp(3));
+            tag.setBackground(rounded(badgeBg, 50));
             dateWrap.addView(tag, new LinearLayout.LayoutParams(-2, -2));
         } else if (g.date.sameDay(yesterday)) {
             TextView tag = text(getString(R.string.history_yesterday), 11, muted, medium());
-            tag.setPadding(dp(6), dp(2), dp(6), dp(2));
-            tag.setBackground(rounded(chipBg, 8));
+            tag.setPadding(dp(8), dp(2), dp(8), dp(3));
+            tag.setBackground(rounded(chipBg, 50));
             dateWrap.addView(tag, new LinearLayout.LayoutParams(-2, -2));
         }
         String dayLabel = dateText(g.date);
@@ -4625,7 +4629,7 @@ public final class HistoryActivity extends Activity {
         cell.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
         cell.setBackground(new RippleDrawable(
             ColorStateList.valueOf((accent & 0x00FFFFFF) | 0x2E000000), null,
-            freshRounded(Color.WHITE, 12)));
+            freshRounded(Color.WHITE, 16)));
         cell.setClickable(true);
         cell.setFocusable(true);
         boolean cash = CashStore.isCash(t);
@@ -4641,14 +4645,14 @@ public final class HistoryActivity extends Activity {
         boolean perBank = headerBank() != null;
         if (!perBank) {
             View badge = bankBadge(t.bank);
-            row.addView(badge, new LinearLayout.LayoutParams(dp(32), dp(32)));
+            row.addView(badge, new LinearLayout.LayoutParams(dp(40), dp(40)));
         }
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         String bankName = BankRules.displayName(this, t.bank);
         if (!perBank) {
-            TextView name = text(bankName, 15, fg, medium());
+            TextView name = text(bankName, 16, fg, medium());
             col.addView(name, new LinearLayout.LayoutParams(-2, -2));
         }
         String clock = timeText(t.date);
@@ -4725,10 +4729,14 @@ public final class HistoryActivity extends Activity {
     }
 
     private void addBankFact(LinearLayout cell, String label, int inset) {
-        TextView fact = text(label, 13, muted);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        TextView fact = text(label, 12, muted, medium());
+        fact.setPadding(dp(10), dp(3), dp(10), dp(4));
+        fact.setSingleLine(true);
+        fact.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        fact.setBackground(rounded(chipBg, 50));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.setMarginStart(dp(inset));
-        lp.topMargin = dp(2);
+        lp.topMargin = dp(4);
         cell.addView(fact, lp);
     }
 
@@ -4762,8 +4770,8 @@ public final class HistoryActivity extends Activity {
         flow.setPaddingRelative(dp(inset), dp(3), dp(4), dp(3));
         for (String value : values) {
             TextView chip = text("#" + value, 11, muted, medium());
-            chip.setPadding(dp(9), dp(6), dp(9), dp(6));
-            chip.setBackground(rounded(chipBg, 10));
+            chip.setPadding(dp(10), dp(5), dp(10), dp(6));
+            chip.setBackground(rounded(chipBg, 50));
             chip.setMaxLines(2);
             chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
             chip.setContentDescription(value);
@@ -5206,9 +5214,9 @@ public final class HistoryActivity extends Activity {
     }
 
     private TextView chip(String s, int bgColor, int fgColor, String desc) {
-        TextView t = text(s, 11, fgColor, medium());
-        t.setBackground(rounded(bgColor, 9));
-        t.setPadding(dp(9), dp(4), dp(9), dp(4));
+        TextView t = text(s, 12, fgColor, medium());
+        t.setBackground(rounded(bgColor, 50));
+        t.setPadding(dp(10), dp(4), dp(10), dp(5));
         t.setContentDescription(desc);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.setMarginEnd(dp(8));
@@ -5226,18 +5234,18 @@ public final class HistoryActivity extends Activity {
         float w = (float) (-withdrawals.doubleValue() / total);
         LinearLayout track = new LinearLayout(this);
         track.setOrientation(LinearLayout.HORIZONTAL);
-        track.setBackground(rounded(color(R.color.outline), 2));
+        track.setBackground(rounded(color(R.color.outline), 10));
         track.setAlpha(0.7f);
         if (d > 0) {
             View seg = new View(this);
-            seg.setBackground(rounded(depFg, 2));
+            seg.setBackground(rounded(depFg, 10));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, d);
             lp.setMarginEnd(dp(2));
             track.addView(seg, lp);
         }
         if (w > 0) {
             View seg = new View(this);
-            seg.setBackground(rounded(witFg, 2));
+            seg.setBackground(rounded(witFg, 10));
             track.addView(seg, new LinearLayout.LayoutParams(0, -1, w));
         }
         return track;
@@ -5251,10 +5259,12 @@ public final class HistoryActivity extends Activity {
             ImageView iv = new ImageView(this);
             iv.setImageResource(iconRes);
             iv.setContentDescription(BankRules.displayName(this, canonicalName));
+            iv.setBackground(rounded(chipBg, 16));
+            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
             return iv;
         }
         int color = BankBadge.colorFor(canonicalName);
-        GradientDrawable bg = rounded(color, 10);
+        GradientDrawable bg = rounded(color, 16);
         LinearLayout sq = new LinearLayout(this);
         sq.setOrientation(LinearLayout.VERTICAL);
         sq.setGravity(Gravity.CENTER);

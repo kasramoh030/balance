@@ -12,6 +12,16 @@
     <string name="accessibility_total_masked">hidden</string>
     <string name="accessibility_total_balance">Total balance %1$s.</string>
     <string name="dashboard_overview_label">Your money at a glance</string>
+    <string name="dashboard_trend_last_30_days">Last 30 days</string>
+    <string name="dashboard_trend_description">30-day balance trend, change %1$s</string>
+    <string name="about_feature_offline_title">No internet access</string>
+    <string name="about_feature_offline_text">Your data is processed only on your device.</string>
+    <string name="about_feature_privacy_title">No sign-up, ads or tracking</string>
+    <string name="about_feature_privacy_text">No analytics or identifiers are collected.</string>
+    <string name="about_feature_lock_title">Lock and hide balances</string>
+    <string name="about_feature_lock_text">Protect amounts with a PIN or password, and hide balances from view.</string>
+    <string name="about_feature_transparency_title">Honest balances</string>
+    <string name="about_feature_transparency_text">Unexplained balance changes are never recorded as invented payments.</string>
     <string name="dashboard_refresh">Refresh balances</string>
     <string name="dashboard_open_history">View transaction history</string>
     <string name="dashboard_open_commitments">View commitments</string>
@@ -259,6 +269,10 @@
     <string name="commitments_add">Add commitment</string>
     <string name="commitments_empty_hint">Nothing tracked yet — loans, debts, subscriptions and anything you pay or receive, in your own words.</string>
     <string name="commitments_overdue">Overdue</string>
+    <plurals name="commitments_overdue_count">
+        <item quantity="one">%1$s overdue</item>
+        <item quantity="other">%1$s overdue</item>
+    </plurals>
     <string name="commitments_older">+%1$d older</string>
     <string name="commitments_total">Remaining</string>
     <string name="commitments_payable">Payable</string>

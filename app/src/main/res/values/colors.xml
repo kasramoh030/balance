@@ -48,4 +48,9 @@
     <color name="expressive_secondary_container">#D2E6EB</color>
     <color name="expressive_tertiary_container">#FFE088</color>
     <color name="expressive_on_tertiary_container">#261A00</color>
+    <!-- Redesign surface steps (panel2/panel3 in the web prototype): soft fills for chips,
+         segmented tracks, tiles and the floating navigation pill. panel2 is the default soft
+         surface; panel3 is its pressed/one-step-deeper sibling. -->
+    <color name="ui_panel2">#EEF1F5</color>
+    <color name="ui_panel3">#E4E9EF</color>
 </resources>
