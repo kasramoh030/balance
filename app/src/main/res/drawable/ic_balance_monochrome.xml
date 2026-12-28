@@ -1,5 +1,18 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,16A38,38 0,1 0,54 92A38,38 0,1 0,54 16M54,25A29,29 0,1 1,54 83A29,29 0,1 1,54 25" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M36,52 L72,52 L69,74 Q68,80 61,80 L47,80 Q40,80 39,74 Z" />
-    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M66,34A9,9 0,1 0,66 52A9,9 0,1 0,66 34ZM66,39A4,4 0,1 0,66 47A4,4 0,1 0,66 39Z" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon monochrome silhouette of the launcher foreground: merged
+     head+pocket outline with bar-eye and mouth cutouts (evenOdd). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:rotation="-16"
+        android:pivotX="54"
+        android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M20 85 C19 58 25 22 53 22 C79 22 87 54 87 72 C92 58 97 44 100 36 C104 58 100 86 86 99 C76 107 56 107 40 102 C23 98 11 95 6 90 C11 88 16 86 20 85 Z M32.8 43.3 Q32.8 40 36 40 Q39.3 40 39.3 43.3 L39.3 53.7 Q39.3 57 36 57 Q32.8 57 32.8 53.7 Z M66.8 43.3 Q66.8 40 70 40 Q73.3 40 73.3 43.3 L73.3 53.7 Q73.3 57 70 57 Q66.8 57 66.8 53.7 Z M47 58 Q50 61 53 58.8 Q56 61 59 58 L59 60.4 Q56 62.8 53 60.6 Q50 62.8 47 60.4 Z" />
+    </group>
 </vector>

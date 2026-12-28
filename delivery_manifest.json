@@ -1,133 +1,83 @@
 {
-  "_instructions": "Created BEFORE coding for this task. Previous task manifest archived at doc/manifests/2026-12-28_compensation_manifest.json (its on-device visual criterion remains unverified: no /dev/kvm in sandbox). Downloaded icon sources go to /tmp/bank_src and are DELETED at the end (user instruction) — proof via ls in final verification. Only converted bank_*.xml vectors enter the repo.",
-  "task": "Fix navigation bar; replace bank icons with downloaded original high-quality official artwork where demonstrably better (then delete downloads); answer feature roadmap question",
+  "_instructions": "Created BEFORE coding this task. Previous manifest archived at doc/manifests/2026-12-28_nav_icons_manifest.json. Reference image: user upload Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (yellow character head in black pocket, gray stitching). Icon is modeled after it (composition/colors), drawn as original vector paths.",
+  "task": "Remodel installed (launcher) icon after the user-provided reference image: yellow tilted character head with bar eyes and small mouth, black pocket with gray stitch dashes overlapping it",
   "surfaces_changed": [
-    "navigation",
-    "logo-assets",
-    "dashboard",
-    "history",
-    "widget"
+    "launcher-icon"
   ],
   "files_read": [
-    "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-    "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-    "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
-    "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
-    "app/src/main/java/com/ashkanrafiee/balance/CommitmentsActivity.java",
-    "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
-    "tools/render_bank_logos.py",
-    "/var/tmp/balance-ui-src/src/app/globals.css",
-    "/var/tmp/balance-ui-src/src/components/shell.tsx",
-    "tools/svg_to_bank_vector.py",
-    "app/src/main/res/drawable/bank_blu.xml",
-    "app/src/main/res/drawable/bank_melli.xml",
-    "app/src/main/res/drawable/bank_saderat.xml"
+    "app/src/main/res/drawable/ic_balance_foreground.xml",
+    "app/src/main/res/drawable/ic_balance_monochrome.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "app/src/main/res/values/icon_colors.xml",
+    "app/src/main/AndroidManifest.xml",
+    "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png"
   ],
   "files_edited": [
-    "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-    "app/src/main/res/drawable/bank_blu.xml",
-    "app/src/main/res/drawable/bank_melli.xml",
-    "app/src/main/res/drawable/bank_saderat.xml",
-    "tools/svg_to_bank_vector.py"
+    "app/src/main/res/drawable/ic_balance_foreground.xml",
+    "app/src/main/res/drawable/ic_balance_monochrome.xml",
+    "app/src/main/res/values/icon_colors.xml"
   ],
   "deleted_files": [],
   "criteria": [
     {
-      "text": "Navigation bar entrance is a single 12dp rise (no bar+item double animation)",
-      "metric": "BottomNav.create animates the bar once with ANIM_RISE; no per-item animateIn/overshoot-pop loop remains (grep); item travel equals bar travel = 12dp per prototype .anim-rise",
+      "text": "Foreground icon matches the reference composition: tilted yellow dome head (upper area) with gray offset shadow, two black bar eyes and small mouth, black pocket sweeping across the lower-right and overlapping the head, orange rim along the pocket edge over the yellow, and gray stitch dashes on the pocket",
+      "metric": "Rendered at 432px (tools/render_bank_logos.py render_drawable on the 108 viewport) and compared side-by-side with the reference in doc/evidence/icon_compare.png; visually inspected by agent; tilt approx -16 degrees matching the reference slant of eyes/pocket edge",
       "status": "pass"
     },
     {
-      "text": "Every nav item shows press feedback, and switching tabs does not play a release animation on the finishing activity",
-      "metric": "Inactive items get a transparent-fill ripple pill background (code); click handler plays scale-down 150ms ease then navigates immediately when tab changes, down+up only on re-tap of active tab; press scale 0.96 per prototype .press",
+      "text": "Adaptive icon correctness: 108dp viewport, background/foreground/monochrome wired in ic_launcher and ic_launcher_round, face features inside the center safe zone",
+      "metric": "Both mipmap-anydpi-v26 XMLs reference the new foreground+monochrome; renderer bbox stats show eyes/mouth/head within x/y 21..87 (66-unit safe zone); background color changed #0B1220 -> white #FFFFFF in values/icon_colors.xml (only used by adaptive icons, verified by grep; splash uses launch_window separately)",
       "status": "pass"
     },
     {
-      "text": "Nav labels stay readable at large system font scales instead of truncating",
-      "metric": "Nav label TextViews use auto-size text (9sp..11.5sp uniform config) like other single-line labels in the app",
+      "text": "Monochrome (themed) icon remains recognizable as a single-color silhouette with eye/mouth cutouts",
+      "metric": "Monochrome vector renders as merged head+pocket silhouette with evenOdd eye/mouth holes; inspected in the same render pass at small size (48px)",
       "status": "pass"
     },
     {
-      "text": "Bank icons replaced only by downloaded original artwork that renders demonstrably cleaner/more complete than the current traced asset",
-      "metric": "Per-bank decision table in _icon_decisions (source URL, replaced|kept + reason); every candidate rendered and visually compared against current render (before sheets in doc/evidence/before/); final contact sheets re-inspected; no candidate with <text> elements, missing strokes, or worse likeness is adopted",
+      "text": "No other assets or brand strings changed; no official asset deleted",
+      "metric": "git diff --name-status vs 1c1ad45e: only ic_balance_foreground.xml, ic_balance_monochrome.xml, values/icon_colors.xml modified (M), zero deletions; app_name Jeyb/جیب untouched",
       "status": "pass"
     },
     {
-      "text": "All downloaded source files are deleted after conversion; repo contains no downloaded icon files",
-      "metric": "rm -rf /tmp/bank_src /tmp/karafarin verified by ls (No such file); git status shows zero .svg/.png additions under app/src/main/res (only bank_*.xml vector modifications)",
-      "status": "pass"
-    },
-    {
-      "text": "No official asset deleted in this task",
-      "metric": "git diff --name-status f46e0c29: zero D entries for bank_*.xml, BankIcon.java, launcher icons (icon replacements are content modifications, M)",
-      "status": "pass"
-    },
-    {
-      "text": "Debug APK builds with nav fixes and new icons",
-      "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK size+SHA-256 reported; APK contains 40 bank drawables (39 logos + tile)",
-      "status": "pass",
-      "_result": "CI run 52398949655 success on 74094a61; APK sha256 228c0bacf360aa0e7b0b87b6a61fda0f5e8050b9d745dfbe50b73daf2e76e327 (code-identical rebuild follows for manifest commit); downloads deleted verified by ls"
-    },
-    {
-      "text": "On-device visual check of navigation bar and bank icons in app surfaces",
-      "metric": "Emulator/device screenshots (dashboard/history/widget/nav) in doc/evidence/*_after.png. Sandbox has no /dev/kvm: expected UNVERIFIED and gate BLOCKED on this item — reported, not faked",
+      "text": "Debug APK builds with the new icon and contains the icon resources",
+      "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK zip contains ic_balance_foreground and ic_balance_monochrome entries; size+SHA-256 reported",
       "status": "unverified"
     },
     {
-      "text": "Feature roadmap question answered in the delivery message",
-      "metric": "Final Persian message lists >=8 concrete features the app could gain, grouped by implementation effort, tied to existing capabilities (SMS parsing, history, commitments, widget, lock), with a recommendation for what to build first",
-      "status": "pass"
+      "text": "On-device launcher visual check (icon on home screen, light/dark wallpaper, themed monochrome)",
+      "metric": "Emulator/device home-screen screenshot in doc/evidence/launcher_after.png. Sandbox has no /dev/kvm: expected UNVERIFIED and gate BLOCKED on this item — reported, not faked",
+      "status": "unverified"
     }
   ],
   "evidence": [
     {
       "kind": "screenshot",
-      "path": "doc/evidence/logo_sheet_1.png",
-      "surface": "logo-assets",
+      "path": "doc/evidence/icon_compare.png",
+      "surface": "launcher-icon",
       "captured_from": "asset_render",
-      "notes": "FINAL sheets after adopting downloaded originals for blu/melli/saderat; visually inspected; before-sheets in doc/evidence/before/"
+      "notes": "side-by-side: user reference (left) vs rendered new foreground on white + squircle/circle mask previews (right)"
     },
     {
       "kind": "screenshot",
-      "path": "doc/evidence/logo_sheet_2.png",
-      "surface": "logo-assets",
+      "path": "doc/evidence/icon_mono.png",
+      "surface": "launcher-icon",
       "captured_from": "asset_render",
-      "notes": "FINAL sheet part 2 after adoptions; visually inspected"
+      "notes": "monochrome silhouette render at small size"
     },
     {
       "kind": "screenshot",
-      "path": "doc/evidence/nav_after.png",
-      "surface": "navigation",
-      "captured_from": "emulator",
-      "notes": "placeholder — no KVM in sandbox; gate must fail until a real capture exists"
-    },
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/dashboard_after.png",
-      "surface": "dashboard",
-      "captured_from": "emulator",
-      "notes": "placeholder — gate must fail until a real capture exists"
-    },
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/history_after.png",
-      "surface": "history",
-      "captured_from": "emulator",
-      "notes": "placeholder — gate must fail until a real capture exists"
-    },
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/widget_after.png",
-      "surface": "widget",
+      "path": "doc/evidence/launcher_after.png",
+      "surface": "launcher-icon",
       "captured_from": "device",
-      "notes": "placeholder — gate must fail until a real capture exists"
+      "notes": "placeholder — no KVM in sandbox; gate must fail until a real capture exists"
     }
   ],
   "asset_removals": [],
-  "_icon_decisions": "Sources downloaded to /tmp (DELETED after adoption, verified by ls): (1) GitHub houtanrocky/iranian-banks-react-icons raw/*-color.svg (59-bank curated SVG set, zip 847KB); (2) Wikimedia Commons category files downloaded: Bank maskan1.svg, Bank maskan2.svg, Bank Sepah logo.svg, new-Refah svg, Bank Melli thumb PNG. Wikimedia originals for Mellat/Melli/Saderat/Day/Iranzamin/ToseeTaavon/Gardeshgari/Sina/Industrie-und-Bergbau/Bmi were BLOCKED by 429 IP rate-limit across ~50 minutes of retries (documented in process log); those banks used the GitHub candidates instead. Method: tools/svg_to_bank_vector.py converts each candidate (transforms baked, normalized to 40dp in 48 viewport); tools/render_bank_logos.py renders current vs candidate; pairs visually compared (32 houtan + 4 wiki). ADOPTED (candidate demonstrably better): bank_blu (official full \"blu\" wordmark vs cropped mark; dot adapted to @color/bank_logo_ink), bank_melli (smooth official emblem vs jagged raster-trace blob), bank_saderat (official navy symbol per Wikimedia lockup; old asset was wrong-likeness red swirl). KEPT current: bankino (official logo per way2pay.ir matches current star; candidate pentagon negative-space is wrong), eghtesad_novin/karafarin-houtan/keshavarzi (gradient fills unconvertible, rendered magenta, rejected), gardeshgari/venezuela/parsian/pasargad/sanat_madan/tejarat/tosee (candidate degraded/incomplete), sina (candidate darker blue), sepah-houtan (thin outline vs current solid), maskan-houtan (incomplete fragments), middle_east/mehr/melal/mellat/noor/post/resalat/saman/sarmayeh/shahr/zamin/dey/refah-houtan/tosee_saderat/tosee_taavon (identical artwork, no benefit). Wiki maskan1/maskan2 conversions garbled, wiki sepah orange-overlay artifact, wiki refah-new lockup collapsed to sliver: all rejected on fidelity. Nav audit note: placement already fixed-bottom on all 5 screens (Main shell outside scroll + system-bar insets) — no restructuring needed.",
-  "prototype_required": true,
-  "prototype_reference": "/var/tmp/balance-ui-src/src/app/globals.css (.press scale(0.96) 0.15s ease; .anim-rise 12px/0.4s cubic-bezier(0.2,0.8,0.2,1)) + src/components/shell.tsx (nav transition-colors, no entrance/post animations)",
-  "build_pass": true,
+  "prototype_required": false,
+  "prototype_reference": "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (user-provided reference image)",
+  "build_pass": false,
   "visual_checked": false,
-  "_read_note": "bank_blu/melli/saderat + svg_to_bank_vector.py were authored/read this task (converter written via write_file, assets rendered and visually inspected before adoption); paths below are exact for the gate."
+  "_notes": "Iterations: v1 pocket edge covered right eye+mouth (rejected after side-by-side render); v2 face clear but orange rim crossed right eye and pocket too triangular; v3 rim shortened, pocket rounded; v4 head widened to reference dome proportions, rim hugging edge below mouth. Final compare (doc/evidence/icon_compare.png) visually inspected: tilted yellow head with gray shadow, bar eyes, omega mouth, black pocket with orange rim segment under the mouth and 4 gray stitch dashes; squircle+circle masks keep the whole face visible, pocket bleeds at bottom-right corner as in the reference. Mono silhouette with eye/mouth cutouts inspected in icon_mono.png. Background #0B1220 -> #FFFFFF (only adaptive icons use the color; splash uses launch_window)."
 }
