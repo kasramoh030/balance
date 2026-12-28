@@ -71,7 +71,8 @@
     {
       "text": "Debug APK builds successfully with the fixes",
       "metric": "GitHub Actions ui-redesign-build run conclusion=success for the pushed commit; APK downloaded, size+SHA-256 reported, bank drawable count inside APK verified",
-      "status": "unverified"
+      "status": "pass",
+      "_result": "CI run 52392059416 success on 5db1a497; APK 2074654 bytes sha256 fc6ce916a807a75ccd3753abecfb2657af0befc44eef7ee645aef9f2532c8fc6; 40 bank drawables in APK (39 logos + tile), karafarin present"
     }
   ],
   "evidence": [
@@ -121,7 +122,7 @@
   "asset_removals": [],
   "prototype_required": true,
   "prototype_reference": "/var/tmp/balance-ui-src/src/app/globals.css (.press/.anim-rise/.anim-sheet/.anim-fade/.anim-spin) + src/components/shell.tsx + src/app/page.tsx + src/app/history/page.tsx",
-  "build_pass": false,
+  "build_pass": true,
   "visual_checked": false,
   "_audit_notes": "Animation audit (prototype globals.css + page.tsx/history/shell.tsx vs Android): press scale(.96) 150ms ease both ways FIXED (BottomNav release was 180ms); rise 12px/400ms cubic-bezier(.2,.8,.2,1) MATCHED, stagger aligned to prototype i*50ms (was 55ms), reveal offset aligned 14dp->12dp; sheet-up 280ms same curve FIXED (expand was 340ms) + cancel-restore race fixed; fade .2s ease via activity_exit 200ms MATCHED; spin-once .7s ease MATCHED (refresh button); chevron transition-transform 150ms cubic-bezier(.4,0,.2,1) FIXED (was 240ms); sparkline draw-on 700ms + dot pop and BottomNav active-pill overshoot + countUps + depWitTrack grow are DECLARED intentional enhancements (prototype: static sparkline, transition-colors nav, static numbers). Sparkline re-animating on every re-render FIXED (first-entrance only). Logo audit: all 39 official logos rendered+inspected; karafarin old asset was a lone #AB7342 disc -> replaced with official symbol (Wikimedia Commons Karafarin bank logo.svg: #317848 diamond, #FFFFFF square, #E4B365 disc), mapped in BankIcon + pinned in BankIconTest. Known cosmetic notes (official artwork left untouched): bank_melli traced silhouette is jagged; bank_mofid strokes are thin by design (raster-tested)."
 }
