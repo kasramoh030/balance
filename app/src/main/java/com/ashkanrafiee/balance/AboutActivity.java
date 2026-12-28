@@ -139,7 +139,7 @@ public final class AboutActivity extends Activity {
             return i;
         });
         FrameLayout host = new FrameLayout(this);
-        host.setBackgroundColor(bg);
+        host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
         int width = getResources().getConfiguration().screenWidthDp > 600 ? dp(600) : -1;
         host.addView(root, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER_HORIZONTAL));
@@ -421,11 +421,13 @@ public final class AboutActivity extends Activity {
         LinearLayout list = ExpressiveUi.column(this);
         list.setPadding(dp(16), dp(16), dp(16), dp(16));
         list.setBackground(ExpressiveUi.shape(this, card, ExpressiveUi.RADIUS_CARD));
+        ProtoIcons.Icon[] featureIcons = {ProtoIcons.Icon.OFFLINE, ProtoIcons.Icon.SHIELD,
+            ProtoIcons.Icon.KEY, ProtoIcons.Icon.SCALE};
         int[][] features = {
-            {R.drawable.ic_offline, R.string.about_feature_offline_title, R.string.about_feature_offline_text},
-            {R.drawable.ic_shield, R.string.about_feature_privacy_title, R.string.about_feature_privacy_text},
-            {R.drawable.ic_lock, R.string.about_feature_lock_title, R.string.about_feature_lock_text},
-            {R.drawable.ic_scale, R.string.about_feature_transparency_title, R.string.about_feature_transparency_text},
+            {R.string.about_feature_offline_title, R.string.about_feature_offline_text},
+            {R.string.about_feature_privacy_title, R.string.about_feature_privacy_text},
+            {R.string.about_feature_lock_title, R.string.about_feature_lock_text},
+            {R.string.about_feature_transparency_title, R.string.about_feature_transparency_text},
         };
         for (int i = 0; i < features.length; i++) {
             LinearLayout row = new LinearLayout(this);
@@ -434,14 +436,13 @@ public final class AboutActivity extends Activity {
             tile.setBackground(ExpressiveUi.shape(this,
                 color(R.color.ui_panel2), 12));
             ImageView icon = new ImageView(this);
-            icon.setImageResource(features[i][0]);
-            icon.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            icon.setImageDrawable(ProtoIcons.of(this, featureIcons[i], accent));
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tile.addView(icon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
             row.addView(tile, new LinearLayout.LayoutParams(dp(40), dp(40)));
             LinearLayout labels = ExpressiveUi.column(this);
-            labels.addView(ExpressiveUi.heading(this, getString(features[i][1]), 15));
-            TextView desc = text(getString(features[i][2]), 13, muted);
+            labels.addView(ExpressiveUi.heading(this, getString(features[i][0]), 15));
+            TextView desc = text(getString(features[i][1]), 13, muted);
             desc.setLineSpacing(dp(2), 1.05f);
             labels.addView(desc, margin(0, 2, 0, 0));
             LinearLayout.LayoutParams labelsLp = new LinearLayout.LayoutParams(0, -2, 1);

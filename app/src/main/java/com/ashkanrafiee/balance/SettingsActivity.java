@@ -98,7 +98,7 @@ public final class SettingsActivity extends Activity {
             return i;
         });
         FrameLayout host = new FrameLayout(this);
-        host.setBackgroundColor(bg);
+        host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
         int width = getResources().getConfiguration().screenWidthDp > 600 ? dp(600) : -1;
         host.addView(root, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER_HORIZONTAL));
@@ -139,7 +139,7 @@ public final class SettingsActivity extends Activity {
 
     /** A prototype Section card: rounded-[30px] panel, icon tile + 19px title, stacked content.
      *  Adds the card to {@code parent} and returns its body column. */
-    private LinearLayout section(LinearLayout parent, int titleRes, int iconRes, int topMargin) {
+    private LinearLayout section(LinearLayout parent, int titleRes, ProtoIcons.Icon iconRes, int topMargin) {
         LinearLayout sec = ExpressiveUi.column(this);
         sec.setBackground(ExpressiveUi.shape(this, panel, 30));
         sec.setPadding(dp(20), dp(20), dp(20), dp(20));
@@ -149,8 +149,7 @@ public final class SettingsActivity extends Activity {
         tile.setBackground(ExpressiveUi.shape(this,
             color(R.color.expressive_primary_container), 16));
         ImageView icon = new ImageView(this);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(
+        icon.setImageDrawable(ProtoIcons.of(this, iconRes,
             color(R.color.expressive_on_primary_container)));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         tile.addView(icon, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
@@ -189,7 +188,7 @@ public final class SettingsActivity extends Activity {
     }
 
     /** The prototype's Segmented pill control: quiet panel2 track, accent pill for the choice. */
-    private LinearLayout segmented(String[] labels, int[] icons, int selected, IntConsumer onPick) {
+    private LinearLayout segmented(String[] labels, ProtoIcons.Icon[] icons, int selected, IntConsumer onPick) {
         LinearLayout seg = ExpressiveUi.row(this);
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
         seg.setBackground(ExpressiveUi.shape(this, panel2, ExpressiveUi.RADIUS_PILL));
@@ -202,16 +201,15 @@ public final class SettingsActivity extends Activity {
             chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
             chip.setMinimumHeight(dp(44));
             chip.setPadding(dp(6), dp(10), dp(6), dp(10));
-            if (icons != null && icons[i] != 0) {
-                android.graphics.drawable.Drawable icon = getDrawable(icons[i]);
-                if (icon != null) {
-                    icon = icon.mutate();
-                    icon.setTint(ink);
-                    int iconSize = dp(18);
-                    icon.setBounds(0, 0, iconSize, iconSize);
-                    chip.setCompoundDrawablesRelative(icon, null, null, null);
-                    chip.setCompoundDrawablePadding(dp(5));
-                }
+            if (icons != null && icons[i] != null) {
+                // Selected sits on solid primary: detail flips to white (.bg-p rule).
+                android.graphics.drawable.Drawable icon = active
+                    ? ProtoIcons.onSolid(this, icons[i], ink)
+                    : ProtoIcons.of(this, icons[i], ink);
+                int iconSize = dp(18);
+                icon.setBounds(0, 0, iconSize, iconSize);
+                chip.setCompoundDrawablesRelative(icon, null, null, null);
+                chip.setCompoundDrawablePadding(dp(5));
             }
             chip.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.shape(this,
                 active ? accent : android.graphics.Color.TRANSPARENT,
@@ -229,7 +227,7 @@ public final class SettingsActivity extends Activity {
     }
 
     /** A prototype Row: icon, title/subtitle, optional trailing content, on a panel2 card. */
-    private View actionRow(LinearLayout parent, int iconRes, int titleRes, int textRes,
+    private View actionRow(LinearLayout parent, ProtoIcons.Icon iconRes, int titleRes, int textRes,
             boolean danger, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -239,8 +237,7 @@ public final class SettingsActivity extends Activity {
         row.setFocusable(true);
         row.setContentDescription(getString(titleRes));
         ImageView icon = new ImageView(this);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(danger ? negative : fg));
+        icon.setImageDrawable(ProtoIcons.of(this, iconRes, danger ? negative : fg));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
         LinearLayout labels = ExpressiveUi.column(this);
@@ -261,7 +258,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private void buildDisplaySection(LinearLayout body) {
-        LinearLayout content = section(body, R.string.footer_display, R.drawable.ic_nav_display, 0);
+        LinearLayout content = section(body, R.string.footer_display, ProtoIcons.Icon.PALETTE, 0);
 
         sectionLabel(content, R.string.settings_theme_label, 0);
         String theme = ThemeHelper.theme(this);
@@ -270,7 +267,8 @@ public final class SettingsActivity extends Activity {
         content.addView(segmented(
             new String[]{getString(R.string.theme_light), getString(R.string.theme_dark),
                 getString(R.string.theme_system)},
-            new int[]{R.drawable.ic_sun, R.drawable.ic_moon, R.drawable.ic_system_display},
+            new ProtoIcons.Icon[]{ProtoIcons.Icon.SUN, ProtoIcons.Icon.MOON,
+                ProtoIcons.Icon.SYSTEM},
             themeIndex,
             index -> {
                 String[] values = {ThemeHelper.THEME_LIGHT, ThemeHelper.THEME_DARK,
@@ -326,7 +324,7 @@ public final class SettingsActivity extends Activity {
         content.addView(hideRow, margin(0, 16, 0, 0));
 
         // Language / calendar / text-size / widget theme still live in the Display dialog.
-        actionRow(content, R.drawable.ic_nav_display, R.string.footer_display,
+        actionRow(content, ProtoIcons.Icon.SETTINGS, R.string.footer_display,
             R.string.settings_more_display_text, false, () -> openMainDialog("display"));
     }
 
@@ -386,22 +384,22 @@ public final class SettingsActivity extends Activity {
 
     private void buildSecuritySection(LinearLayout body) {
         LinearLayout content = section(body, R.string.settings_section_security,
-            R.drawable.ic_shield, 16);
+            ProtoIcons.Icon.SHIELD, 16);
         boolean hasPin = LockManager.isEnabled(this);
-        actionRow(content, R.drawable.ic_lock,
+        actionRow(content, ProtoIcons.Icon.LOCK,
             hasPin ? R.string.settings_lock_change_title : R.string.settings_lock_set_title,
             hasPin ? R.string.settings_lock_on_text : R.string.settings_lock_off_text,
             false, () -> openMainDialog("lock"));
         if (hasPin) {
-            actionRow(content, R.drawable.ic_key, R.string.settings_lock_now, 0, false,
+            actionRow(content, ProtoIcons.Icon.KEY, R.string.settings_lock_now, 0, false,
                 () -> openMainDialog("lock_now"));
-            actionRow(content, R.drawable.ic_unlock, R.string.lock_settings_disable, 0, true,
+            actionRow(content, ProtoIcons.Icon.UNLOCK, R.string.lock_settings_disable, 0, true,
                 () -> openMainDialog("lock"));
         }
     }
 
     private void buildDataSection(LinearLayout body) {
-        LinearLayout content = section(body, R.string.footer_data, R.drawable.ic_nav_data, 16);
+        LinearLayout content = section(body, R.string.footer_data, ProtoIcons.Icon.BACKUP, 16);
 
         LinearLayout stats = ExpressiveUi.row(this);
         statAccounts = statTile(stats, R.string.settings_stat_accounts);
@@ -409,16 +407,16 @@ public final class SettingsActivity extends Activity {
         statCommitments = statTile(stats, R.string.settings_stat_commitments);
         content.addView(stats);
 
-        actionRow(content, R.drawable.ic_export, R.string.backup_action_create,
+        actionRow(content, ProtoIcons.Icon.EXPORT, R.string.backup_action_create,
             R.string.data_create_summary, false, () -> openMainDialog("data"));
-        actionRow(content, R.drawable.ic_nav_report, R.string.backup_action_restore,
+        actionRow(content, ProtoIcons.Icon.DOWNLOAD, R.string.backup_action_restore,
             R.string.data_restore_summary, false, () -> openMainDialog("data"));
 
         LinearLayout warning = new LinearLayout(this);
         warning.setGravity(Gravity.CENTER_VERTICAL);
         ImageView warnIcon = new ImageView(this);
-        warnIcon.setImageResource(R.drawable.ic_alert);
-        warnIcon.setImageTintList(ColorStateList.valueOf(color(R.color.warn)));
+        warnIcon.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.ALERT,
+            color(R.color.warn)));
         warnIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         warning.addView(warnIcon, new LinearLayout.LayoutParams(dp(18), dp(18)));
         TextView warnText = text(getString(R.string.settings_data_warning), 12.5f, muted);
@@ -428,9 +426,9 @@ public final class SettingsActivity extends Activity {
         warning.addView(warnText, warnLp);
         content.addView(warning, margin(0, 12, 0, 0));
 
-        actionRow(content, R.drawable.ic_nav_report, R.string.footer_report, 0, false,
+        actionRow(content, ProtoIcons.Icon.NOTE, R.string.footer_report, 0, false,
             () -> startActivity(new Intent(this, ScanDiagnosticsActivity.class)));
-        actionRow(content, R.drawable.ic_trash, R.string.settings_clear_all_data, 0, true,
+        actionRow(content, ProtoIcons.Icon.TRASH, R.string.settings_clear_all_data, 0, true,
             () -> openMainDialog("data"));
     }
 
@@ -452,7 +450,7 @@ public final class SettingsActivity extends Activity {
 
     private void buildAboutSection(LinearLayout body) {
         LinearLayout content = section(body, R.string.settings_section_about,
-            R.drawable.ic_nav_about, 16);
+            ProtoIcons.Icon.INFO, 16);
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -481,11 +479,13 @@ public final class SettingsActivity extends Activity {
         about.setLineSpacing(dp(3), 1.15f);
         content.addView(about, margin(0, 12, 0, 0));
 
+        ProtoIcons.Icon[] featureIcons = {ProtoIcons.Icon.OFFLINE, ProtoIcons.Icon.SHIELD,
+            ProtoIcons.Icon.KEY, ProtoIcons.Icon.SCALE};
         int[][] features = {
-            {R.drawable.ic_offline, R.string.about_feature_offline_title, R.string.about_feature_offline_text},
-            {R.drawable.ic_shield, R.string.about_feature_privacy_title, R.string.about_feature_privacy_text},
-            {R.drawable.ic_lock, R.string.about_feature_lock_title, R.string.about_feature_lock_text},
-            {R.drawable.ic_scale, R.string.about_feature_transparency_title, R.string.about_feature_transparency_text},
+            {R.string.about_feature_offline_title, R.string.about_feature_offline_text},
+            {R.string.about_feature_privacy_title, R.string.about_feature_privacy_text},
+            {R.string.about_feature_lock_title, R.string.about_feature_lock_text},
+            {R.string.about_feature_transparency_title, R.string.about_feature_transparency_text},
         };
         for (int i = 0; i < features.length; i++) {
             LinearLayout row = new LinearLayout(this);
@@ -493,14 +493,13 @@ public final class SettingsActivity extends Activity {
             FrameLayout tile = new FrameLayout(this);
             tile.setBackground(ExpressiveUi.shape(this, panel2, 12));
             ImageView icon = new ImageView(this);
-            icon.setImageResource(features[i][0]);
-            icon.setImageTintList(ColorStateList.valueOf(accent));
+            icon.setImageDrawable(ProtoIcons.of(this, featureIcons[i], accent));
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             tile.addView(icon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
             row.addView(tile, new LinearLayout.LayoutParams(dp(36), dp(36)));
             LinearLayout labelsCol = ExpressiveUi.column(this);
-            labelsCol.addView(mediumText(getString(features[i][1]), 15, fg));
-            TextView desc = text(getString(features[i][2]), 13, muted);
+            labelsCol.addView(mediumText(getString(features[i][0]), 15, fg));
+            TextView desc = text(getString(features[i][1]), 13, muted);
             desc.setLineSpacing(dp(2), 1.1f);
             labelsCol.addView(desc, margin(0, 1, 0, 0));
             LinearLayout.LayoutParams labelsColLp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -509,10 +508,10 @@ public final class SettingsActivity extends Activity {
             content.addView(row, margin(0, i == 0 ? 16 : 14, 0, 0));
         }
 
-        actionRow(content, R.drawable.ic_code, R.string.settings_source_code, 0, false,
+        actionRow(content, ProtoIcons.Icon.CODE, R.string.settings_source_code, 0, false,
             () -> startActivity(new Intent(Intent.ACTION_VIEW,
                 Uri.parse("https://github.com/AshkanRafiee/balance"))));
-        actionRow(content, R.drawable.ic_nav_about, R.string.footer_about, 0, false,
+        actionRow(content, ProtoIcons.Icon.INFO, R.string.footer_about, 0, false,
             () -> startActivity(new Intent(this, AboutActivity.class)));
     }
 

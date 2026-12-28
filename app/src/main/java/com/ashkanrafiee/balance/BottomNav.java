@@ -2,7 +2,6 @@ package com.ashkanrafiee.balance;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Outline;
 import android.view.Gravity;
 import android.view.View;
@@ -31,9 +30,9 @@ final class BottomNav {
             R.string.nav_home, R.string.nav_transactions,
             R.string.nav_commitments, R.string.nav_settings
         };
-        int[] icons = {
-            R.drawable.ic_nav_home, R.drawable.ic_nav_history_tab,
-            R.drawable.ic_nav_commitments_tab, R.drawable.ic_nav_settings_tab
+        ProtoIcons.Icon[] icons = {
+            ProtoIcons.Icon.HOME, ProtoIcons.Icon.HISTORY,
+            ProtoIcons.Icon.COMMITMENTS, ProtoIcons.Icon.SETTINGS
         };
         LinearLayout bar = ExpressiveUi.row(activity);
         bar.setPadding(ExpressiveUi.dp(activity, 6), ExpressiveUi.dp(activity, 6),
@@ -59,13 +58,15 @@ final class BottomNav {
                     ExpressiveUi.RADIUS_PILL)));
             }
             ImageView icon = new ImageView(activity);
-            icon.setImageResource(icons[i]);
-            icon.setImageTintList(ColorStateList.valueOf(ink));
+            // Prototype duotone: violet detail in both states (the active pill is the light
+            // primary container, not a solid primary surface); active stroke is 2.1.
+            icon.setImageDrawable(ProtoIcons.of(activity, icons[i], ink,
+                ProtoIcons.accentColor(activity), active ? 2.1f : 0));
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             item.addView(icon, new LinearLayout.LayoutParams(
                 ExpressiveUi.dp(activity, 22), ExpressiveUi.dp(activity, 22)));
             TextView text = ExpressiveUi.label(activity, label, 11.5f, ink);
-            text.setTypeface(active ? Fonts.medium(activity) : Fonts.text(activity));
+            text.setTypeface(Fonts.medium(activity));
             LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(-2, -2);
             textLp.topMargin = ExpressiveUi.dp(activity, 2);
             item.addView(text, textLp);

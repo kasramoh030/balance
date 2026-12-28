@@ -740,6 +740,7 @@ public final class HistoryActivity extends Activity {
             return i;
         });
         FrameLayout host = new FrameLayout(this);
+        host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
         host.addView(root, new FrameLayout.LayoutParams(-1, -1));
 
@@ -947,15 +948,12 @@ public final class HistoryActivity extends Activity {
         export.setMinimumHeight(dp(48));
         export.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, color(R.color.ui_panel2), ExpressiveUi.RADIUS_PILL)));
-        android.graphics.drawable.Drawable exportIcon = getDrawable(R.drawable.ic_export);
-        if (exportIcon != null) {
-            exportIcon = exportIcon.mutate();
-            exportIcon.setTint(color(R.color.fg));
-            int iconSize = dp(20);
-            exportIcon.setBounds(0, 0, iconSize, iconSize);
-            export.setCompoundDrawablesRelative(exportIcon, null, null, null);
-            export.setCompoundDrawablePadding(dp(6));
-        }
+        android.graphics.drawable.Drawable exportIcon = ProtoIcons.of(this,
+            ProtoIcons.Icon.EXPORT, color(R.color.fg));
+        int iconSize = dp(20);
+        exportIcon.setBounds(0, 0, iconSize, iconSize);
+        export.setCompoundDrawablesRelative(exportIcon, null, null, null);
+        export.setCompoundDrawablePadding(dp(6));
         export.setContentDescription(getString(R.string.history_export));
         export.setPadding(dp(20), 0, dp(20), 0);
         export.setOnClickListener(v -> startExport());
@@ -1940,18 +1938,17 @@ public final class HistoryActivity extends Activity {
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(6), dp(8), dp(6), dp(8));
-        int segmentIcon = id == DIR_DEPOSIT ? R.drawable.ic_deposit
-            : id == DIR_WITHDRAWAL ? R.drawable.ic_withdraw : 0;
-        if (segmentIcon != 0) {
-            android.graphics.drawable.Drawable icon = getDrawable(segmentIcon);
-            if (icon != null) {
-                icon = icon.mutate();
-                icon.setTint(selected ? color(R.color.expressive_on_primary) : fg);
-                int iconSize = dp(16);
-                icon.setBounds(0, 0, iconSize, iconSize);
-                chip.setCompoundDrawablesRelative(icon, null, null, null);
-                chip.setCompoundDrawablePadding(dp(4));
-            }
+        if (id == DIR_DEPOSIT || id == DIR_WITHDRAWAL) {
+            ProtoIcons.Icon seg = id == DIR_DEPOSIT ? ProtoIcons.Icon.DEPOSIT
+                : ProtoIcons.Icon.WITHDRAW;
+            // Selected sits on solid primary: the duotone detail flips to white (.bg-p rule).
+            android.graphics.drawable.Drawable icon = selected
+                ? ProtoIcons.onSolid(this, seg, color(R.color.expressive_on_primary))
+                : ProtoIcons.of(this, seg, fg);
+            int iconSize = dp(16);
+            icon.setBounds(0, 0, iconSize, iconSize);
+            chip.setCompoundDrawablesRelative(icon, null, null, null);
+            chip.setCompoundDrawablePadding(dp(4));
         }
         chip.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, selected ? accent : android.graphics.Color.TRANSPARENT,
@@ -2110,8 +2107,7 @@ public final class HistoryActivity extends Activity {
         bar.setClipToOutline(true);
 
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_search);
-        icon.setImageTintList(ColorStateList.valueOf(muted));
+        icon.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.SEARCH, muted));
         icon.setScaleType(ImageView.ScaleType.CENTER);
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         bar.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(44)));
@@ -5276,29 +5272,13 @@ public final class HistoryActivity extends Activity {
         return track;
     }
 
-    /** A 34dp round-cornered badge: the bank's brand icon when one exists, otherwise a colored
-     *  square with the bank's initials — mirroring the main screen. */
+    /** The prototype's BankMark tile (gradient + glyph), mirroring the main screen; the bank
+     *  name stays its accessibility description. */
     private View bankBadge(String canonicalName) {
-        int iconRes = BankIcon.iconFor(canonicalName);
-        if (iconRes != 0) {
-            ImageView iv = new ImageView(this);
-            iv.setImageResource(iconRes);
-            iv.setContentDescription(BankRules.displayName(this, canonicalName));
-            iv.setBackground(rounded(chipBg, 16));
-            iv.setPadding(dp(6), dp(6), dp(6), dp(6));
-            return iv;
-        }
-        int color = BankBadge.colorFor(canonicalName);
-        GradientDrawable bg = rounded(color, 16);
-        LinearLayout sq = new LinearLayout(this);
-        sq.setOrientation(LinearLayout.VERTICAL);
-        sq.setGravity(Gravity.CENTER);
-        sq.setBackground(bg);
-        sq.setContentDescription(BankRules.displayName(this, canonicalName));
-        TextView init = text(BankBadge.initials(canonicalName), 11, Color.WHITE);
-        init.setTypeface(Fonts.text(this), Typeface.BOLD);
-        sq.addView(init);
-        return sq;
+        BankMarkView mark = new BankMarkView(this, canonicalName);
+        mark.setContentDescription(BankRules.displayName(this, canonicalName));
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        return mark;
     }
 
     // ====================================================================

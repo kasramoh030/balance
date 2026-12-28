@@ -71,30 +71,22 @@ final class ExpressiveUi {
     }
 
     /**
-     * The redesign hero surface: the palette's primary container washed diagonally with the
-     * primary at one corner and the violet accent at the other, approximating the web
-     * prototype's two radial glows with a single linear gradient. Palette-aware because every
-     * role goes through {@link ThemeColorHelper}.
+     * The redesign hero surface: the palette's primary container with the prototype's two
+     * radial glows (primary at the top-right corner, violet at the bottom-left), drawn by
+     * {@link GlowDrawables}. Palette-aware because every role goes through
+     * {@link ThemeColorHelper}.
      */
-    static GradientDrawable heroBackground(Context context) {
+    static Drawable heroBackground(Context context) {
         return heroBackground(context, RADIUS_HERO);
     }
 
-    /** The hero gradient at a specific corner radius: the prototype rounds the dashboard hero
+    /** The hero surface at a specific corner radius: the prototype rounds the dashboard hero
      *  at 36dp, commitments at 34dp and the history summary at 30dp. */
-    static GradientDrawable heroBackground(Context context, float radius) {
-        int container = color(context, R.color.expressive_primary_container);
-        int primary = color(context, R.color.expressive_primary);
-        int violet = color(context, R.color.purple);
-        GradientDrawable drawable = new GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            new int[]{blend(container, primary, .22f), container,
-                blend(container, violet, .18f)});
-        drawable.setCornerRadius(dp(context, radius));
-        return drawable;
+    static Drawable heroBackground(Context context, float radius) {
+        return GlowDrawables.hero(context, radius);
     }
 
-    static GradientDrawable heroBackground(View view) {
+    static Drawable heroBackground(View view) {
         return heroBackground(view.getContext());
     }
 

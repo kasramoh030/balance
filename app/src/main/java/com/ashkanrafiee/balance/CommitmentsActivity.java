@@ -342,6 +342,7 @@ public final class CommitmentsActivity extends Activity {
         });
         scroll.addView(root, new LinearLayout.LayoutParams(-1, -2));
         FrameLayout host = new FrameLayout(this);
+        host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
         int width = getResources().getConfiguration().screenWidthDp > 640 ? dp(640) : -1;
         LinearLayout column = new LinearLayout(this);
@@ -843,15 +844,12 @@ public final class CommitmentsActivity extends Activity {
             overdue.setPadding(dp(10), dp(3), dp(10), dp(4));
             overdue.setBackground(ExpressiveUi.shape(this, color(R.color.warn_bg),
                 ExpressiveUi.RADIUS_PILL));
-            android.graphics.drawable.Drawable alertIcon = getDrawable(R.drawable.ic_alert);
-            if (alertIcon != null) {
-                alertIcon = alertIcon.mutate();
-                alertIcon.setTint(color(R.color.warn));
-                int iconSize = dp(14);
-                alertIcon.setBounds(0, 0, iconSize, iconSize);
-                overdue.setCompoundDrawablesRelative(alertIcon, null, null, null);
-                overdue.setCompoundDrawablePadding(dp(4));
-            }
+            android.graphics.drawable.Drawable alertIcon = ProtoIcons.of(this,
+                ProtoIcons.Icon.ALERT, color(R.color.warn));
+            int iconSize = dp(14);
+            alertIcon.setBounds(0, 0, iconSize, iconSize);
+            overdue.setCompoundDrawablesRelative(alertIcon, null, null, null);
+            overdue.setCompoundDrawablePadding(dp(4));
             unitRow.addView(overdue, margin(8, 0, 0, 0));
         }
         hero.addView(unitRow, margin(0, 10, 0, 0));
@@ -888,17 +886,13 @@ public final class CommitmentsActivity extends Activity {
         LinearLayout tile = ExpressiveUi.column(this);
         tile.setPaddingRelative(dp(12), dp(10), dp(12), dp(10));
         TextView tileLabel = text(getString(label), overview ? 15 : 13, color(ink), medium());
-        int tileIcon = label == R.string.commitments_payable
-            ? R.drawable.ic_withdraw : R.drawable.ic_deposit;
-        android.graphics.drawable.Drawable icon = getDrawable(tileIcon);
-        if (icon != null) {
-            icon = icon.mutate();
-            icon.setTint(color(ink));
-            int iconSize = dp(overview ? 18 : 15);
-            icon.setBounds(0, 0, iconSize, iconSize);
-            tileLabel.setCompoundDrawablesRelative(icon, null, null, null);
-            tileLabel.setCompoundDrawablePadding(dp(4));
-        }
+        android.graphics.drawable.Drawable icon = ProtoIcons.of(this,
+            label == R.string.commitments_payable ? ProtoIcons.Icon.WITHDRAW
+                : ProtoIcons.Icon.DEPOSIT, color(ink));
+        int iconSize = dp(overview ? 18 : 15);
+        icon.setBounds(0, 0, iconSize, iconSize);
+        tileLabel.setCompoundDrawablesRelative(icon, null, null, null);
+        tileLabel.setCompoundDrawablePadding(dp(4));
         tile.addView(tileLabel);
         TextView amount = bold(signedAmount(value), overview ? 26 : 16, color(ink));
         tile.addView(amount, margin(0, 3, 0, 0));

@@ -264,8 +264,7 @@ public final class LockOverlay extends FrameLayout {
     /** The badge, title, subtitle and error header, a small lock-branded brand at the top of the page. */
     private void buildHeader(LinearLayout root) {
         headerBadge = new ImageView(ctx);
-        headerBadge.setImageResource(R.drawable.ic_lock);
-        headerBadge.setColorFilter(accent);
+        headerBadge.setImageDrawable(ProtoIcons.of(ctx, ProtoIcons.Icon.LOCK, accent));
         headerBadge.setBackground(oval(panel));
         headerBadge.setPadding(dp(24), dp(24), dp(24), dp(24));
         root.addView(headerBadge, new LinearLayout.LayoutParams(dp(96), dp(96)));
@@ -298,8 +297,7 @@ public final class LockOverlay extends FrameLayout {
         pwHeader.setGravity(Gravity.CENTER_HORIZONTAL);
 
         ImageView badge = new ImageView(ctx);
-        badge.setImageResource(R.drawable.ic_lock);
-        badge.setColorFilter(accent);
+        badge.setImageDrawable(ProtoIcons.of(ctx, ProtoIcons.Icon.LOCK, accent));
         badge.setBackground(oval(panel));
         badge.setPadding(dp(20), dp(20), dp(20), dp(20));
         pwHeader.addView(badge, new LinearLayout.LayoutParams(dp(76), dp(76)));

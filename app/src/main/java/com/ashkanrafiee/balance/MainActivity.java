@@ -1930,7 +1930,7 @@ public class MainActivity extends Activity {
             super(context);
             setId(R.id.dashboard_screen);
             rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            setBackgroundColor(ExpressiveUi.color(context, R.color.expressive_surface));
+            setBackground(GlowDrawables.aura(context));
             setFocusable(true);
             setOnApplyWindowInsetsListener((v, insets) -> {
                 int top = 0, bottom = 0;
@@ -1979,9 +1979,13 @@ public class MainActivity extends Activity {
             maskButton = ExpressiveUi.iconButton(context, null,
                 getString(R.string.dashboard_mask_action), false);
             refreshButton = ExpressiveUi.iconButton(context,
-                getDrawable(R.drawable.ic_refresh), getString(R.string.dashboard_refresh), false);
+                ProtoIcons.of(context, ProtoIcons.Icon.REFRESH,
+                    ExpressiveUi.color(context, R.color.muted)),
+                getString(R.string.dashboard_refresh), false);
             lockButton = ExpressiveUi.iconButton(context,
-                getDrawable(R.drawable.ic_lock), getString(R.string.dashboard_lock_action), false);
+                ProtoIcons.of(context, ProtoIcons.Icon.LOCK,
+                    ExpressiveUi.color(context, R.color.muted)),
+                getString(R.string.dashboard_lock_action), false);
             maskButton.setId(R.id.dashboard_mask_button);
             refreshButton.setId(R.id.dashboard_refresh_button);
             lockButton.setId(R.id.dashboard_lock_button);
@@ -2054,14 +2058,14 @@ public class MainActivity extends Activity {
             boolean initial = renderedContent == null;
             if (initial || renderedMaskIcon != view.hidden) {
                 renderedMaskIcon = view.hidden;
-                setButtonIcon(maskButton, view.hidden ? R.drawable.ic_visibility_off
-                    : R.drawable.ic_visibility, view.hidden);
+                setButtonIcon(maskButton, view.hidden ? ProtoIcons.Icon.EYE_OFF
+                    : ProtoIcons.Icon.EYE, view.hidden);
             }
-            if (initial) setButtonIcon(refreshButton, R.drawable.ic_refresh, false);
+            if (initial) setButtonIcon(refreshButton, ProtoIcons.Icon.REFRESH, false);
             boolean locked = LockManager.isEnabled(MainActivity.this);
             if (initial || renderedLockIcon != locked) {
                 renderedLockIcon = locked;
-                setButtonIcon(lockButton, R.drawable.ic_lock, locked);
+                setButtonIcon(lockButton, ProtoIcons.Icon.LOCK, locked);
             }
             pull.setRefreshing(view.refreshVisible);
             if (!view.banks.isEmpty()) view.ensureTrend();
@@ -2135,18 +2139,15 @@ public class MainActivity extends Activity {
                 summary == null ? null : summary.remainingReceive());
         }
 
-        private void setButtonIcon(ImageButton button, int drawableRes, boolean selected) {
-            Drawable drawable = getDrawable(drawableRes);
-            if (drawable != null) {
-                drawable = drawable.mutate();
-                drawable.setTint(ExpressiveUi.color(this, selected
-                    ? R.color.expressive_on_primary_container
-                    : R.color.expressive_on_surface_variant));
-                button.setImageDrawable(drawable);
-            }
+        private void setButtonIcon(ImageButton button, ProtoIcons.Icon icon, boolean selected) {
+            // The prototype's RoundBtn: quiet muted ink on panel2, or white-on-primary when
+            // active (the duotone detail flips to white on the solid primary, per .bg-p).
+            button.setImageDrawable(selected
+                ? ProtoIcons.onSolid(this, icon,
+                    ExpressiveUi.color(this, R.color.expressive_on_primary))
+                : ProtoIcons.of(this, icon, ExpressiveUi.color(this, R.color.muted)));
             int fill = ExpressiveUi.color(this, selected
-                ? R.color.expressive_primary_container
-                : R.color.expressive_surface_container_high);
+                ? R.color.expressive_primary : R.color.ui_panel2);
             button.setBackground(ExpressiveUi.ripple(this,
                 ExpressiveUi.shape(this, fill, ExpressiveUi.RADIUS_PILL)));
         }
@@ -2167,6 +2168,15 @@ public class MainActivity extends Activity {
                 ExpressiveUi.RADIUS_HERO, 24);
             hero.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.heroBackground(this)));
             hero.setId(R.id.dashboard_total_card);
+            // The dashboard hero is the prototype's one shadowed card (.hero-card shadow).
+            hero.setElevation(ExpressiveUi.dp(this, 6));
+            hero.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                        ExpressiveUi.dp(MainActivity.this, ExpressiveUi.RADIUS_HERO));
+                }
+            });
             int onContainer = ExpressiveUi.color(this,
                 R.color.expressive_on_primary_container);
             TextView label = ExpressiveUi.label(this, getString(R.string.total_balance_label), 13,
@@ -2466,15 +2476,13 @@ public class MainActivity extends Activity {
                 int labelInk, String sign, int iconRes) {
             LinearLayout column = ExpressiveUi.column(this);
             TextView label = ExpressiveUi.label(this, getString(labelRes), 12.5f, labelInk);
-            Drawable icon = getDrawable(iconRes);
-            if (icon != null) {
-                icon = icon.mutate();
-                icon.setTint(labelInk);
-                int iconSize = ExpressiveUi.dp(this, 16);
-                icon.setBounds(0, 0, iconSize, iconSize);
-                label.setCompoundDrawablesRelative(icon, null, null, null);
-                label.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
-            }
+            Drawable icon = ProtoIcons.of(this,
+                iconRes == R.drawable.ic_withdraw ? ProtoIcons.Icon.WITHDRAW
+                    : ProtoIcons.Icon.DEPOSIT, labelInk);
+            int iconSize = ExpressiveUi.dp(this, 16);
+            icon.setBounds(0, 0, iconSize, iconSize);
+            label.setCompoundDrawablesRelative(icon, null, null, null);
+            label.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
             TextView value = ExpressiveUi.heading(this, view.hidden ? "••••••"
                 : sign + commitmentMagnitude(amount), 18);
             value.setTextColor(ExpressiveUi.color(this, colorRes));
@@ -2498,15 +2506,12 @@ public class MainActivity extends Activity {
             TextView line = ExpressiveUi.label(this, getString(R.string.dashboard_privacy_line), 12,
                 ExpressiveUi.color(this, R.color.muted));
             line.setGravity(Gravity.CENTER);
-            Drawable icon = getDrawable(R.drawable.ic_offline);
-            if (icon != null) {
-                icon = icon.mutate();
-                icon.setTint(ExpressiveUi.color(this, R.color.muted));
-                int iconSize = ExpressiveUi.dp(this, 16);
-                icon.setBounds(0, 0, iconSize, iconSize);
-                line.setCompoundDrawablesRelative(icon, null, null, null);
-                line.setCompoundDrawablePadding(ExpressiveUi.dp(this, 6));
-            }
+            Drawable icon = ProtoIcons.of(this, ProtoIcons.Icon.OFFLINE,
+                ExpressiveUi.color(this, R.color.muted));
+            int iconSize = ExpressiveUi.dp(this, 16);
+            icon.setBounds(0, 0, iconSize, iconSize);
+            line.setCompoundDrawablesRelative(icon, null, null, null);
+            line.setCompoundDrawablePadding(ExpressiveUi.dp(this, 6));
             return line;
         }
 
@@ -2515,15 +2520,12 @@ public class MainActivity extends Activity {
             TextView title = ExpressiveUi.heading(this, getString(R.string.section_banks), 24);
             header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
             TextView sort = ExpressiveUi.button(this, view.sortLabel(), false);
-            Drawable sortIcon = getDrawable(R.drawable.ic_sort);
-            if (sortIcon != null) {
-                sortIcon = sortIcon.mutate();
-                sortIcon.setTint(ExpressiveUi.color(this, R.color.fg));
-                int iconSize = ExpressiveUi.dp(this, 18);
-                sortIcon.setBounds(0, 0, iconSize, iconSize);
-                sort.setCompoundDrawablesRelative(sortIcon, null, null, null);
-                sort.setCompoundDrawablePadding(ExpressiveUi.dp(this, 6));
-            }
+            Drawable sortIcon = ProtoIcons.of(this, ProtoIcons.Icon.SORT,
+                ExpressiveUi.color(this, R.color.fg));
+            int iconSize = ExpressiveUi.dp(this, 18);
+            sortIcon.setBounds(0, 0, iconSize, iconSize);
+            sort.setCompoundDrawablesRelative(sortIcon, null, null, null);
+            sort.setCompoundDrawablePadding(ExpressiveUi.dp(this, 6));
             sort.setContentDescription(view.sortLabel());
             sort.setMinHeight(ExpressiveUi.dp(this, 44));
             sort.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.shape(this,
@@ -2662,8 +2664,7 @@ public class MainActivity extends Activity {
                 top.addView(amountColumn, amountLp);
             }
             ImageView menu = new ImageView(MainActivity.this);
-            menu.setImageResource(R.drawable.ic_more_vertical);
-            menu.setImageTintList(android.content.res.ColorStateList.valueOf(
+            menu.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.MORE,
                 ExpressiveUi.color(this, R.color.muted)));
             menu.setScaleType(ImageView.ScaleType.CENTER);
             menu.setContentDescription(getString(R.string.dashboard_bank_actions,
@@ -2763,15 +2764,12 @@ public class MainActivity extends Activity {
             // The redesign's warning pill: amber fill, no outline.
             badge.setBackground(ExpressiveUi.shape(this,
                 ExpressiveUi.color(this, R.color.warn_bg), ExpressiveUi.RADIUS_PILL));
-            Drawable alertIcon = getDrawable(R.drawable.ic_alert);
-            if (alertIcon != null) {
-                alertIcon = alertIcon.mutate();
-                alertIcon.setTint(ExpressiveUi.color(this, R.color.warn));
-                int iconSize = ExpressiveUi.dp(this, 12);
-                alertIcon.setBounds(0, 0, iconSize, iconSize);
-                badge.setCompoundDrawablesRelative(alertIcon, null, null, null);
-                badge.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
-            }
+            Drawable alertIcon = ProtoIcons.of(this, ProtoIcons.Icon.ALERT,
+                ExpressiveUi.color(this, R.color.warn));
+            int iconSize = ExpressiveUi.dp(this, 12);
+            alertIcon.setBounds(0, 0, iconSize, iconSize);
+            badge.setCompoundDrawablesRelative(alertIcon, null, null, null);
+            badge.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
             return badge;
         }
 
@@ -2788,26 +2786,8 @@ public class MainActivity extends Activity {
         }
 
         private View bankBadge(String canonicalName) {
-            int icon = BankIcon.iconFor(canonicalName);
-            if (icon != 0) {
-                ImageView image = new ImageView(MainActivity.this);
-                image.setImageDrawable(getDrawable(icon));
-                image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                // The real bank mark sits in the redesign's soft squircle tile (52dp, radius 16).
-                image.setBackground(ExpressiveUi.shape(this,
-                    ExpressiveUi.color(this, R.color.ui_panel2), 16));
-                image.setPadding(ExpressiveUi.dp(this, 8), ExpressiveUi.dp(this, 8),
-                    ExpressiveUi.dp(this, 8), ExpressiveUi.dp(this, 8));
-                image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                return image;
-            }
-            TextView badge = ExpressiveUi.label(this, BankBadge.initials(canonicalName), 12,
-                Color.WHITE);
-            badge.setGravity(Gravity.CENTER);
-            badge.setTypeface(Fonts.medium(MainActivity.this));
-            badge.setBackground(ExpressiveUi.shape(this, BankBadge.colorFor(canonicalName), 16));
-            badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            return badge;
+            // The prototype's BankMark: full-bleed gradient tile with the bank's white glyph.
+            return new BankMarkView(MainActivity.this, canonicalName);
         }
 
         private void openBankHistory(BalanceView.BankRow row) {
@@ -4237,16 +4217,17 @@ public class MainActivity extends Activity {
         /** Uses the canonical (English) name so a bank's badge stays stable across languages: the bank's
          *  brand icon when one is available, otherwise the colored square with the bank's initials. */
         void bankBadge(Canvas c, String canonicalName, float x, float centerY) {
-            int iconRes = BankIcon.iconFor(canonicalName);
-            if (iconRes != 0) {
-                Drawable icon = getResources().getDrawable(iconRes, getTheme());
-                icon.setBounds((int) (x - 16), (int) (centerY - 16), (int) (x + 16), (int) (centerY + 16));
-                icon.draw(c);
-                return;
-            }
-            int color = BankBadge.colorFor(canonicalName);
-            round(c, x - 18, centerY - 18, x + 18, centerY + 18, 12, color);
-            text(c, BankBadge.initials(canonicalName), x, centerY + 5, 11, Color.WHITE, Paint.Align.CENTER);
+            // The prototype's BankMark tile, drawn into this canvas at 36px.
+            BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
+            mark.measure(android.view.View.MeasureSpec.makeMeasureSpec(36,
+                    android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(36,
+                    android.view.View.MeasureSpec.EXACTLY));
+            mark.layout(0, 0, 36, 36);
+            c.save();
+            c.translate(x - 18, centerY - 18);
+            mark.draw(c);
+            c.restore();
         }
 
         /** Account numbers and other plain numerals follow the app language's digit rules, matching
@@ -4327,17 +4308,15 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Draws the lock icon at the top-right corner of the app bar. */
+        /** Draws the (duotone) lock icon at the top-right corner of the app bar. */
         void drawLockIcon(Canvas c, int color) {
             float cx = lockCx();
             float cy = 54;
-            if (lockIcon == null) {
-                lockIcon = getContext().getDrawable(R.drawable.ic_lock).mutate();
-            }
-            lockIcon.setTint(color);
+            Drawable icon = ProtoIcons.of(getContext(), ProtoIcons.Icon.LOCK, color,
+                ProtoIcons.accentColor(getContext()));
             int half = 12;
-            lockIcon.setBounds((int) (cx - half), (int) (cy - half), (int) (cx + half), (int) (cy + half));
-            lockIcon.draw(c);
+            icon.setBounds((int) (cx - half), (int) (cy - half), (int) (cx + half), (int) (cy + half));
+            icon.draw(c);
         }
 
         float lockCx() {
