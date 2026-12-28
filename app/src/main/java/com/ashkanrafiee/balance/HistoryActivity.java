@@ -4726,17 +4726,7 @@ public final class HistoryActivity extends Activity {
 
         boolean perBank = headerBank() != null;
         if (!perBank) {
-            int bankIcon = BankIcon.iconFor(t.bank);
-            View badge;
-            if (bankIcon != 0) {
-                ImageView logo = new ImageView(this);
-                logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
-                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                badge = logo;
-            } else {
-                badge = bankBadge(t.bank);
-            }
-            row.addView(badge, new LinearLayout.LayoutParams(dp(40), dp(40)));
+            row.addView(bankBadge(t.bank), new LinearLayout.LayoutParams(dp(40), dp(40)));
         }
 
         LinearLayout col = new LinearLayout(this);
@@ -5318,18 +5308,10 @@ public final class HistoryActivity extends Activity {
         return track;
     }
 
-    /** The bank's real logo when the app ships one; the BankMark tile only for banks without
-     *  artwork. The bank name stays the accessibility description either way. */
+    /** The prototype's BankMark tile for every bank; the bank name stays its accessibility
+     *  description. The original project-supplied logo vectors were removed (baked-in
+     *  backgrounds / poor likeness on several banks). */
     private View bankBadge(String canonicalName) {
-        int bankIcon = BankIcon.iconFor(canonicalName);
-        if (bankIcon != 0) {
-            ImageView logo = new ImageView(this);
-            logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
-            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logo.setContentDescription(BankRules.displayName(this, canonicalName));
-            logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-            return logo;
-        }
         BankMarkView mark = new BankMarkView(this, canonicalName);
         mark.setContentDescription(BankRules.displayName(this, canonicalName));
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);

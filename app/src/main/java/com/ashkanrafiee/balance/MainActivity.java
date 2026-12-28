@@ -2797,15 +2797,12 @@ LinearLayout heroCard = buildHeroCard();
         }
 
         private View bankBadge(String canonicalName) {
-            int bankIcon = BankIcon.iconFor(canonicalName);
-            if (bankIcon != 0) {
-                ImageView logo = new ImageView(getContext());
-                logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
-                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                logo.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
-                return logo;
-            }
-            return new BankMarkView(MainActivity.this, canonicalName);
+            // One consistent mark for every bank: the gradient BankMark tile. The original
+            // project-supplied logo vectors were removed — several carried baked-in
+            // backgrounds or did not resemble their banks.
+            BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
+            mark.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
+            return mark;
         }
 
         private void openBankHistory(BalanceView.BankRow row) {
@@ -4235,18 +4232,7 @@ LinearLayout heroCard = buildHeroCard();
         /** Uses the canonical (English) name so a bank's badge stays stable across languages: the bank's
          *  brand icon when one is available, otherwise the colored square with the bank's initials. */
         void bankBadge(Canvas c, String canonicalName, float x, float centerY) {
-            int bankIcon = BankIcon.iconFor(canonicalName);
-            if (bankIcon != 0) {
-                android.graphics.drawable.Drawable logo = MainActivity.this.getResources()
-                    .getDrawable(bankIcon, MainActivity.this.getTheme());
-                c.save();
-                c.translate(x, centerY);
-                logo.setBounds(-18, -18, 18, 18);
-                logo.draw(c);
-                c.restore();
-                return;
-            }
-            // No shipped artwork for this bank: the BankMark tile into this canvas at 36px.
+            // The BankMark tile drawn into this canvas at 36px.
             BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
             mark.measure(android.view.View.MeasureSpec.makeMeasureSpec(36,
                     android.view.View.MeasureSpec.EXACTLY),
