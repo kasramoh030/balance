@@ -33,7 +33,7 @@ public final class SettingsActivity extends Activity {
     private TextView statAccounts, statTransactions, statCommitments;
 
     @Override
-    protected void onAttachBaseContext(Context base) {
+    protected void attachBaseContext(Context base) {
         super.attachBaseContext(LocaleHelper.wrap(ThemeHelper.wrap(base)));
     }
 
@@ -319,7 +319,7 @@ public final class SettingsActivity extends Activity {
             color(R.color.expressive_on_primary)));
         hideSwitch.setContentDescription(getString(R.string.settings_hide_balances_title));
         hideSwitch.setOnCheckedChangeListener((button, on) -> {
-            button.setTrackTintList(ColorStateList.valueOf(on ? accent : panel3));
+            hideSwitch.setTrackTintList(ColorStateList.valueOf(on ? accent : panel3));
             BalanceData.setHidden(this, on);
         });
         hideRow.addView(hideSwitch);
