@@ -1,0 +1,53 @@
+{
+  "_instructions": "Copy to delivery_manifest.json at repo root BEFORE coding. Fill criteria with metrics first, list files as you read them, capture REAL evidence files (paths below are placeholders — the gate fails until the files exist). Run: python3 tools/habit_guard/check_delivery.py --manifest delivery_manifest.json --repo .",
+  "task": "Restore official bank logos on uniform tiles + retune animations to prototype spec",
+  "surfaces_changed": ["dashboard", "history", "widget"],
+  "files_read": [],
+  "files_edited": [],
+  "deleted_files": [],
+  "criteria": [
+    {
+      "text": "Entrance motion matches prototype .anim-rise on dashboard and history heroes",
+      "metric": "12dp rise + fade, 400ms cubic-bezier(0.2,0.8,0.2,1); screenshot_compare per surface",
+      "status": "unverified"
+    },
+    {
+      "text": "Official bank logos shown on every bank row; no bank_* drawable deleted",
+      "metric": "git diff shows zero deletions under res/drawable/bank_*; APK contains all bank drawables",
+      "status": "unverified"
+    },
+    {
+      "text": "Screen transitions use prototype sheet timing",
+      "metric": "280ms cubic-bezier(0.2,0.8,0.2,1) enter / 200ms exit; screen recording spot-check",
+      "status": "unverified"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "screenshot_compare",
+      "path": "doc/evidence/dashboard_after.png",
+      "surface": "dashboard",
+      "captured_from": "emulator",
+      "notes": "same scroll position as prototype reference capture"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/history_after.png",
+      "surface": "history",
+      "captured_from": "emulator",
+      "notes": "bank logos visible in transaction rows"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/widget_after.png",
+      "surface": "widget",
+      "captured_from": "device",
+      "notes": "official logo resource in widget row"
+    }
+  ],
+  "asset_removals": [],
+  "prototype_required": true,
+  "prototype_reference": "prototype source inspected at /var/tmp/balance-ui-src/src/app/globals.css (.anim-rise/.anim-sheet/.press) + components",
+  "build_pass": false,
+  "visual_checked": false
+}

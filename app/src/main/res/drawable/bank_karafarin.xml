@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Official Bank Karafarin symbol (green diamond, white square, gold disc),
+     converted from the bank artwork "Karafarin bank logo.svg" (Wikimedia Commons):
+     the original project asset was only the brown disc, not the bank mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF317848"
+        android:pathData="M44.00 24.00 L24.00 44.00 L4.00 24.00 L24.00 4.00 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M14.00 14.00 L34.00 14.00 L34.00 34.00 L14.00 34.00 Z" />
+    <path
+        android:fillColor="#FFE4B365"
+        android:pathData="M33.18 24.00 C33.18 18.93 29.07 14.82 24.00 14.82 C18.93 14.82 14.82 18.93 14.82 24.00 C14.82 29.07 18.93 33.18 24.00 33.18 C29.07 33.18 33.18 29.07 33.18 24.00 Z" />
+</vector>

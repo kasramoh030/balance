@@ -26,6 +26,13 @@ final class SparklineView extends View {
     private int shaderHeight;
     private float drawProgress = 1f;
     private android.animation.ValueAnimator progressAnimator;
+    private boolean animateOnAttach = true;
+
+    /** First-entrance only: later re-renders show the finished chart immediately. */
+    void setAnimateOnAttach(boolean animate) {
+        animateOnAttach = animate;
+        if (!animate) drawProgress = 1f;
+    }
 
     SparklineView(Context context) {
         super(context);
@@ -62,6 +69,7 @@ final class SparklineView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         if (progressAnimator != null) progressAnimator.cancel();
+        if (!animateOnAttach) { drawProgress = 1f; return; }
         drawProgress = 0f;
         progressAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
         progressAnimator.setDuration(700);

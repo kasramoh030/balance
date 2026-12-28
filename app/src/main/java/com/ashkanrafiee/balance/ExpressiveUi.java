@@ -50,7 +50,7 @@ final class ExpressiveUi {
      *  by index so a screen assembles instead of flashing in all at once. */
     static void animateIn(View view, int kind, int index) {
         if (view == null) return;
-        long delay = Math.min(index, 8) * 55L;
+        long delay = Math.min(index, 8) * 50L; // prototype bank rows stagger at i*50ms
         view.setAlpha(0f);
         if (kind == ANIM_FADE_SCALE) {
             view.setScaleX(.97f);
@@ -69,21 +69,28 @@ final class ExpressiveUi {
             .start();
     }
 
-    /** Expands a freshly revealed body with the prototype's sheet motion: the height grows
-     *  from 0 while the content fades in, on the same bezier. */
+    private static final java.util.Map<View, android.animation.ValueAnimator> EXPANDING =
+        new java.util.WeakHashMap<>();
+
+    /** Expands a freshly revealed body with the prototype's sheet motion (280ms, same bezier):
+     *  the height grows from 0 while the content fades in. Re-toggling mid-animation cancels
+     *  the previous run, whose cancel listener restores the height/alpha before we measure. */
     static void animateExpand(View container) {
         container.post(() -> {
+            android.animation.ValueAnimator previous;
+            synchronized (EXPANDING) { previous = EXPANDING.get(container); }
+            if (previous != null) previous.cancel();
             int target = container.getHeight();
             if (target <= 0) return;
             android.view.ViewGroup.LayoutParams lp = container.getLayoutParams();
             if (lp == null) return;
-            int original = lp.height;
+            final int original = lp.height;
             container.setAlpha(0f);
             lp.height = 1;
             container.requestLayout();
             android.animation.ValueAnimator anim =
                 android.animation.ValueAnimator.ofInt(1, target);
-            anim.setDuration(340);
+            anim.setDuration(280);
             anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
             anim.addUpdateListener(a -> {
                 lp.height = (Integer) a.getAnimatedValue();
@@ -91,12 +98,18 @@ final class ExpressiveUi {
                 container.requestLayout();
             });
             anim.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                private void restore() {
                     lp.height = original;
                     container.setAlpha(1f);
                     container.requestLayout();
+                    synchronized (EXPANDING) {
+                        if (EXPANDING.get(container) == anim) EXPANDING.remove(container);
+                    }
                 }
+                @Override public void onAnimationEnd(android.animation.Animator a) { restore(); }
+                @Override public void onAnimationCancel(android.animation.Animator a) { restore(); }
             });
+            synchronized (EXPANDING) { EXPANDING.put(container, anim); }
             anim.start();
         });
     }
@@ -129,7 +142,7 @@ final class ExpressiveUi {
             REVEAL_WAITING.put(view, index);
         }
         view.setAlpha(0f);
-        view.setTranslationY(dp(view, 14));
+        view.setTranslationY(dp(view, 12)); // exact prototype rise distance (no jump at start)
     }
 
     /** Plays every registered card that is currently at least partly on screen. */

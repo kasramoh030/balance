@@ -2261,6 +2261,7 @@ LinearLayout heroCard = buildHeroCard();
             hero.addView(heroStatus, ExpressiveUi.widthMatch(this, 4, showTrend ? 8 : 16));
             if (showTrend) {
                 SparklineView spark = new SparklineView(MainActivity.this);
+                spark.setAnimateOnAttach(!entranceDone);
                 spark.setSeries(view.trendSeries);
                 BigInteger delta = DashboardTrend.delta(view.trendSeries);
                 String deltaText = delta.signum() == 0 ? "—"

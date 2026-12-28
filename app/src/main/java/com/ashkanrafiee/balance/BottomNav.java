@@ -80,7 +80,7 @@ final class BottomNav {
                 v.animate().scaleX(.96f).scaleY(.96f).setDuration(150)
                     .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
                     .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                        .setDuration(180)
+                        .setDuration(150) // CSS .press transition runs both ways at .15s ease
                         .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
                         .start())
                     .start();

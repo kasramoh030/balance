@@ -1,0 +1,782 @@
+{
+  "bank_ansar": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 47.12,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_bankino": {
+    "blank": false,
+    "bbox_dp": [
+      0.5,
+      0.0,
+      47.5,
+      48.0
+    ],
+    "margins_dp": [
+      0.5,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 77.24,
+    "center_offset_dp": [
+      0.2,
+      0.0
+    ]
+  },
+  "bank_blu": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      9.0,
+      48.0,
+      32.2
+    ],
+    "margins_dp": [
+      0.0,
+      9.0,
+      0.0,
+      6.8
+    ],
+    "coverage_pct": 30.94,
+    "center_offset_dp": [
+      0.0,
+      1.1
+    ]
+  },
+  "bank_dey": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      11.0,
+      48.0,
+      25.0
+    ],
+    "margins_dp": [
+      0.0,
+      11.0,
+      0.0,
+      12.0
+    ],
+    "coverage_pct": 21.04,
+    "center_offset_dp": [
+      0.0,
+      -0.5
+    ]
+  },
+  "bank_eghtesad_novin": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 59.51,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_gardeshgari": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      3.2,
+      48.0,
+      41.5
+    ],
+    "margins_dp": [
+      0.0,
+      3.2,
+      0.0,
+      3.2
+    ],
+    "coverage_pct": 48.33,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_ghavamin": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      46.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      2.0,
+      0.0
+    ],
+    "coverage_pct": 51.01,
+    "center_offset_dp": [
+      -1.0,
+      0.0
+    ]
+  },
+  "bank_hekmat": {
+    "blank": false,
+    "bbox_dp": [
+      6.0,
+      0.0,
+      36.0,
+      48.0
+    ],
+    "margins_dp": [
+      6.0,
+      0.0,
+      6.0,
+      0.0
+    ],
+    "coverage_pct": 26.92,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_industry_mine": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      2.0,
+      45.8,
+      44.0
+    ],
+    "margins_dp": [
+      0.0,
+      2.0,
+      2.2,
+      2.0
+    ],
+    "coverage_pct": 41.77,
+    "center_offset_dp": [
+      -1.1,
+      0.0
+    ]
+  },
+  "bank_karafarin": {
+    "blank": false,
+    "bbox_dp": [
+      4.0,
+      4.0,
+      40.0,
+      40.0
+    ],
+    "margins_dp": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "coverage_pct": 35.16,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_keshavarzi": {
+    "blank": false,
+    "bbox_dp": [
+      6.0,
+      0.8,
+      36.0,
+      46.5
+    ],
+    "margins_dp": [
+      6.0,
+      0.8,
+      6.0,
+      0.8
+    ],
+    "coverage_pct": 28.61,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_kosar": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      1.5,
+      48.0,
+      45.0
+    ],
+    "margins_dp": [
+      0.0,
+      1.5,
+      0.0,
+      1.5
+    ],
+    "coverage_pct": 36.09,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_maskan": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 60.34,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_mehr": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      3.5,
+      48.0,
+      41.0
+    ],
+    "margins_dp": [
+      0.0,
+      3.5,
+      0.0,
+      3.5
+    ],
+    "coverage_pct": 49.22,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_mehr_eghtesad": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 43.2,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_melal": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 45.34,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_mellat": {
+    "blank": false,
+    "bbox_dp": [
+      0.5,
+      0.0,
+      47.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.5,
+      0.0,
+      0.5,
+      0.0
+    ],
+    "coverage_pct": 61.38,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_melli": {
+    "blank": false,
+    "bbox_dp": [
+      6.0,
+      0.0,
+      36.0,
+      48.0
+    ],
+    "margins_dp": [
+      6.0,
+      0.0,
+      6.0,
+      0.0
+    ],
+    "coverage_pct": 52.06,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_middle_east": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 69.3,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_mofid": {
+    "blank": false,
+    "bbox_dp": [
+      1.8,
+      13.5,
+      44.0,
+      20.8
+    ],
+    "margins_dp": [
+      1.8,
+      13.5,
+      2.2,
+      13.8
+    ],
+    "coverage_pct": 14.79,
+    "center_offset_dp": [
+      -0.2,
+      -0.1
+    ]
+  },
+  "bank_noor": {
+    "blank": false,
+    "bbox_dp": [
+      1.2,
+      0.0,
+      45.2,
+      48.0
+    ],
+    "margins_dp": [
+      1.2,
+      0.0,
+      1.5,
+      0.0
+    ],
+    "coverage_pct": 43.5,
+    "center_offset_dp": [
+      -0.1,
+      0.0
+    ]
+  },
+  "bank_parsian": {
+    "blank": false,
+    "bbox_dp": [
+      3.0,
+      0.0,
+      42.0,
+      48.0
+    ],
+    "margins_dp": [
+      3.0,
+      0.0,
+      3.0,
+      0.0
+    ],
+    "coverage_pct": 37.38,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_pasargad": {
+    "blank": false,
+    "bbox_dp": [
+      3.0,
+      0.0,
+      42.0,
+      48.0
+    ],
+    "margins_dp": [
+      3.0,
+      0.0,
+      3.0,
+      0.0
+    ],
+    "coverage_pct": 48.33,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_post": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.2,
+      48.0,
+      47.8
+    ],
+    "margins_dp": [
+      0.0,
+      0.2,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 61.37,
+    "center_offset_dp": [
+      0.0,
+      0.1
+    ]
+  },
+  "bank_refah": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      3.0,
+      48.0,
+      42.0
+    ],
+    "margins_dp": [
+      0.0,
+      3.0,
+      0.0,
+      3.0
+    ],
+    "coverage_pct": 37.69,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_resalat": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.2,
+      48.0,
+      47.5
+    ],
+    "margins_dp": [
+      0.0,
+      0.2,
+      0.0,
+      0.2
+    ],
+    "coverage_pct": 37.93,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_saderat": {
+    "blank": false,
+    "bbox_dp": [
+      0.5,
+      0.0,
+      47.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.5,
+      0.0,
+      0.5,
+      0.0
+    ],
+    "coverage_pct": 74.05,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_saman": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.2,
+      48.0,
+      47.5
+    ],
+    "margins_dp": [
+      0.0,
+      0.2,
+      0.0,
+      0.2
+    ],
+    "coverage_pct": 61.38,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_sanat_madan": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 55.82,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_sarmayeh": {
+    "blank": false,
+    "bbox_dp": [
+      6.0,
+      0.0,
+      35.2,
+      48.0
+    ],
+    "margins_dp": [
+      6.0,
+      0.0,
+      6.8,
+      0.0
+    ],
+    "coverage_pct": 33.91,
+    "center_offset_dp": [
+      -0.4,
+      0.0
+    ]
+  },
+  "bank_sepah": {
+    "blank": false,
+    "bbox_dp": [
+      2.8,
+      0.0,
+      42.5,
+      48.0
+    ],
+    "margins_dp": [
+      2.8,
+      0.0,
+      2.8,
+      0.0
+    ],
+    "coverage_pct": 31.77,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_shahr": {
+    "blank": false,
+    "bbox_dp": [
+      6.0,
+      0.0,
+      36.0,
+      48.0
+    ],
+    "margins_dp": [
+      6.0,
+      0.0,
+      6.0,
+      0.0
+    ],
+    "coverage_pct": 37.03,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_sina": {
+    "blank": false,
+    "bbox_dp": [
+      3.5,
+      0.0,
+      41.0,
+      48.0
+    ],
+    "margins_dp": [
+      3.5,
+      0.0,
+      3.5,
+      0.0
+    ],
+    "coverage_pct": 58.06,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_tejarat": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 59.18,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_tosee": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      2.0,
+      48.0,
+      44.0
+    ],
+    "margins_dp": [
+      0.0,
+      2.0,
+      0.0,
+      2.0
+    ],
+    "coverage_pct": 43.52,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_tosee_saderat": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 58.94,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_tosee_taavon": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.5,
+      48.0,
+      47.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.5,
+      0.0,
+      0.5
+    ],
+    "coverage_pct": 58.09,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_venezuela": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 90.91,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  },
+  "bank_zamin": {
+    "blank": false,
+    "bbox_dp": [
+      0.0,
+      0.0,
+      48.0,
+      48.0
+    ],
+    "margins_dp": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "coverage_pct": 51.35,
+    "center_offset_dp": [
+      0.0,
+      0.0
+    ]
+  }
+}

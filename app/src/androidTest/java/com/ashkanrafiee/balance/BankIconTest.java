@@ -24,6 +24,7 @@ public class BankIconTest {
         assertEquals(R.drawable.bank_mofid, BankIcon.iconFor("Mofid"));
         assertEquals(R.drawable.ic_cash, BankIcon.iconFor(CashStore.KEY));
         assertEquals(R.drawable.bank_melli, BankIcon.iconFor("Melli"));
+        assertEquals(R.drawable.bank_karafarin, BankIcon.iconFor("Karafarin"));
         assertEquals(0, BankIcon.iconFor("Unknown bank"));
         assertEquals(0, BankIcon.iconFor(""));
         assertEquals(0, BankIcon.iconFor(null));

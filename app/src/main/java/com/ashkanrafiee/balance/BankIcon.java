@@ -22,7 +22,7 @@ final class BankIcon {
         ICON_RES.put("Hekmat", R.drawable.bank_hekmat);
         ICON_RES.put("Industry & Mine", R.drawable.bank_industry_mine);
         ICON_RES.put("Zamin", R.drawable.bank_zamin);
-        // Karafarin excluded: its original asset was a plain ring, not the bank mark.
+        ICON_RES.put("Karafarin", R.drawable.bank_karafarin);
         ICON_RES.put("Keshavarzi", R.drawable.bank_keshavarzi);
         ICON_RES.put("Kosar", R.drawable.bank_kosar);
         ICON_RES.put("Maskan", R.drawable.bank_maskan);

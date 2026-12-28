@@ -3906,8 +3906,8 @@ public final class HistoryActivity extends Activity {
         chevron.setBackground(rounded(chipBg, 50));
         if (animateNextExpand) {
             chevron.setRotation(open ? -90f : 0f);
-            chevron.animate().rotation(open ? 0f : -90f).setDuration(240)
-                .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+            chevron.animate().rotation(open ? 0f : -90f).setDuration(150)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)).start();
         } else {
             chevron.setRotation(open ? 0f : -90f);
         }
@@ -3995,8 +3995,8 @@ public final class HistoryActivity extends Activity {
         chevron.setBackground(rounded(chipBg, 50));
         if (animateNextExpand) {
             chevron.setRotation(open ? -90f : 0f);
-            chevron.animate().rotation(open ? 0f : -90f).setDuration(240)
-                .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+            chevron.animate().rotation(open ? 0f : -90f).setDuration(150)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)).start();
         } else {
             chevron.setRotation(open ? 0f : -90f);
         }
@@ -5340,9 +5340,8 @@ public final class HistoryActivity extends Activity {
         return track;
     }
 
-    /** The prototype's BankMark tile for every bank; the bank name stays its accessibility
-     *  description. The original project-supplied logo vectors were removed (baked-in
-     *  backgrounds / poor likeness on several banks). */
+    /** The bank's official logo on the shared tile when one exists (BankIcon), otherwise the
+     *  BankMark fallback. The bank name stays its accessibility description. */
     private View bankBadge(String canonicalName) {
         int bankIcon = BankIcon.iconFor(canonicalName);
         if (bankIcon != 0) {
