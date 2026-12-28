@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">بالانس</string>
-    <string name="subtitle_offline_bank_balances">موجودی بانک‌ها، بدون اینترنت</string>
-    <string name="total_balance_label">مجموع موجودی</string>
+    <string name="subtitle_offline_bank_balances">موجودی بانک‌ها، آفلاین</string>
+    <string name="total_balance_label">موجودی کل</string>
     <string name="total_empty_value">—</string>
     <string name="section_banks">بانک‌ها</string>
     <string name="unit_toman">تومان</string>
@@ -11,7 +11,7 @@
     <string name="total_history_hint">برای دیدن تاریخچه لمس کنید</string>
     <string name="accessibility_total_masked">مخفی است</string>
     <string name="accessibility_total_balance">مجموع موجودی: %1$s.</string>
-    <string name="dashboard_overview_label">وضعیت مالی شما در یک نگاه</string>
+    <string name="dashboard_overview_label">تصویر روشن پول شما</string>
     <string name="dashboard_trend_last_30_days">۳۰ روز گذشته</string>
     <string name="dashboard_trend_description">روند ۳۰روزه‌ی موجودی، تغییر %1$s</string>
     <string name="about_feature_offline_title">بدون دسترسی به اینترنت</string>
@@ -23,9 +23,9 @@
     <string name="about_feature_transparency_title">شفافیت در موجودی</string>
     <string name="about_feature_transparency_text">تغییرهای بی‌توضیح موجودی هرگز به‌عنوان پرداخت ساختگی ثبت نمی‌شوند.</string>
     <string name="dashboard_refresh">به‌روزرسانی موجودی‌ها</string>
-    <string name="dashboard_open_history">دیدن تاریخچه‌ی تراکنش‌ها</string>
+    <string name="dashboard_open_history">مشاهده تاریخچه تراکنش‌ها</string>
     <string name="dashboard_open_commitments">دیدن تعهدات</string>
-    <string name="dashboard_no_accounts_title">هنوز حساب بانکی‌ای شناسایی نشده است</string>
+    <string name="dashboard_no_accounts_title">هنوز حسابی ندارید</string>
     <string name="dashboard_no_accounts_body">با بررسی پیامک‌های بانکی، حساب‌هایتان به این فهرست اضافه می‌شوند.</string>
     <string name="dashboard_scan_action">خواندن پیامک‌های بانکی</string>
     <string name="dashboard_bank_history">باز کردن تاریخچه‌ی %1$s</string>
@@ -127,7 +127,7 @@
     <string name="settings_language_label">زبان</string>
     <string name="settings_currency_label">واحد نمایش مبلغ</string>
     <string name="settings_theme_label">پوسته</string>
-    <string name="settings_color_label">رنگ پوسته</string>
+    <string name="settings_color_label">رنگ برنامه</string>
     <string name="settings_widget_theme_label">پوسته‌ی ویجت</string>
     <string name="display_section_appearance">ظاهر</string>
     <string name="display_section_formats">زبان و قالب‌ها</string>
@@ -177,7 +177,7 @@
     <string name="calendar_persian">شمسی (جلالی)</string>
     <string name="calendar_gregorian">میلادی</string>
     <string name="theme_follow_app">همانند برنامه</string>
-    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="theme_system">خودکار</string>
     <string name="theme_dark">تیره</string>
     <string name="theme_light">روشن</string>
     <string name="theme_color_ocean">اقیانوسی</string>
@@ -277,8 +277,8 @@
     <string name="commitments_total">باقی‌مانده</string>
     <string name="commitments_payable">پرداختنی</string>
     <string name="commitments_receivable">دریافتنی</string>
-    <string name="commitments_remaining_payable">باقی‌مانده‌ی پرداختنی</string>
-    <string name="commitments_remaining_receivable">باقی‌مانده‌ی دریافتنی</string>
+    <string name="commitments_remaining_payable">پرداختنی این ماه</string>
+    <string name="commitments_remaining_receivable">دریافتنی این ماه</string>
     <string name="commitments_window_this_month">این ماه و معوقه‌ها</string>
     <string name="commitments_card_empty">پرداختنی‌ها و دریافتنی‌هایتان را اینجا ثبت کنید.</string>
     <string name="commitments_card_empty_action">برای افزودن تعهد بزنید. برای پنهان کردن این کارت، به بخش «نمایش» بروید.</string>
@@ -394,7 +394,7 @@
     <string name="sender_share_issue_otp">حذف رمز یک‌بارمصرف</string>
     <string name="sender_share_message_checkbox">انتخاب نمونه‌ی پیامک %1$d</string>
 
-    <string name="history_title">تاریخچه</string>
+    <string name="history_title">تراکنش‌ها</string>
     <string name="history_empty">هنوز تراکنشی یافت نشده است. تاریخچه‌ی تراکنش‌ها هنگام خواندن پیامک‌های بانکی ساخته می‌شود.</string>
     <string name="history_empty_bank">هنوز تراکنشی برای %1$s یافت نشده است. تاریخچه‌ی تراکنش‌ها هنگام خواندن پیامک‌های بانکی ساخته می‌شود.</string>
     <string name="history_today">امروز</string>
@@ -548,7 +548,7 @@
     <string name="action_copy_balance">کپی موجودی</string>
     <string name="account_copy_cd">کپی شماره حساب</string>
     <string name="toast_copied_account">شماره حساب کپی شد</string>
-    <string name="excluded_label">خارج‌شده از مجموع</string>
+    <string name="excluded_label">خارج از مجموع</string>
     <string name="account_label">حساب</string>
     <string name="toast_excluded">از مجموع خارج شد</string>
     <string name="toast_included">در مجموع لحاظ شد</string>
@@ -626,4 +626,30 @@
     <string name="widget_locked_message">برنامه‌ی بالانس قفل است — تا وقتی قفل برنامه روشن است، موجودی‌ها پنهان می‌مانند</string>
     <string name="toast_auto_hide_on">پنهان‌سازی خودکار موجودی‌ها فعال شد</string>
     <string name="toast_auto_hide_off">پنهان‌سازی خودکار موجودی‌ها غیرفعال شد</string>
+    <string name="nav_home">خانه</string>
+    <string name="nav_transactions">تراکنش‌ها</string>
+    <string name="nav_commitments">تعهدات</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="dashboard_privacy_line">بدون اینترنت · بدون ثبت‌نام · بدون تبلیغ و ردیابی</string>
+    <string name="settings_subtitle">نمایش · امنیت · داده · درباره</string>
+    <string name="settings_section_security">امنیت</string>
+    <string name="settings_section_about">درباره‌ی بالانس</string>
+    <string name="settings_hide_balances_title">پنهان‌کردن موجودی‌ها</string>
+    <string name="settings_hide_balances_text">مبلغ‌ها در همه‌ی صفحه‌ها با نقطه جایگزین می‌شوند</string>
+    <string name="settings_more_display_text">پوسته، زبان، تقویم و اندازه‌ی متن</string>
+    <string name="settings_lock_set_title">تعیین رمز قفل</string>
+    <string name="settings_lock_change_title">تغییر رمز قفل</string>
+    <string name="settings_lock_on_text">قفل برنامه فعال است</string>
+    <string name="settings_lock_off_text">با رمز عددی، ورود به برنامه را محافظت کنید</string>
+    <string name="settings_lock_now">قفل کردن همین حالا</string>
+    <string name="settings_stat_accounts">حساب</string>
+    <string name="settings_stat_transactions">تراکنش</string>
+    <string name="settings_stat_commitments">تعهد</string>
+    <string name="settings_data_warning">فایل‌های CSV رمزگذاری نمی‌شوند؛ آن‌ها را جایی امن نگه دارید. پشتیبان با رمز خودتان محافظت می‌شود.</string>
+    <string name="settings_clear_all_data">پاک‌کردن همه‌ی داده‌ها</string>
+    <string name="settings_source_code">کد منبع روی گیت‌هاب (GPL)</string>
+    <string name="settings_about_version">نسخه‌ی %1$s</string>
+    <string name="commitments_hero_label">باقی‌مانده · این ماه و معوق</string>
+    <string name="commitments_header_subtitle">پرداخت‌ها و دریافتی‌های پیش رو</string>
+    <string name="commitments_overdue_badge">معوق</string>
 </resources>

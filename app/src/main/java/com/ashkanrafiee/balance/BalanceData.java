@@ -1350,6 +1350,11 @@ final class BalanceData {
             .getBoolean(KEY_HIDDEN, false);
     }
 
+    static void setHidden(Context context, boolean hidden) {
+        context.getSharedPreferences(PREFS_PREF, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_HIDDEN, hidden).apply();
+    }
+
     /** The widget keeps its own mask state so hiding the widget never hides (or reveals) the app,
      *  and vice versa. The initial value follows the app mask so a long-time user's expectation on
      *  a freshly added widget matches their existing preference. */

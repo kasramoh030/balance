@@ -68,6 +68,9 @@ public class MainActivity extends Activity {
     }
     private static final int SMS_REQUEST = 10;
     private static final int ONBOARDING_REQUEST = 12;
+    /** Settings-tab handoff: which dialog to open on arrival ("display", "data", "lock",
+     *  "lock_now"). Consumed once by handleOpenDialogExtra. */
+    static final String EXTRA_OPEN_DIALOG = "balance.open_dialog";
     private static final String STATE_ONBOARDING_PENDING = "onboarding_pending";
     private static final String STATE_SMS_REQUESTED = "sms_requested";
     private static final String KEY_SMS_PERMISSION_HANDLED = "sms_permission_handled";
@@ -157,6 +160,7 @@ public class MainActivity extends Activity {
         lockOverlay.setVisibility(View.GONE);
         updateSecureFlag();
         startOnboardingIfFirstRun();
+        handleOpenDialogExtra(getIntent());
     }
 
     /** On a fresh install, let the guide handle SMS permission before the dashboard refreshes. */
@@ -1097,6 +1101,44 @@ public class MainActivity extends Activity {
     }
 
     /** Shows the lock entrance whenever the session is locked; hides it otherwise. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOpenDialogExtra(intent);
+    }
+
+    /** Settings-tab handoff (see EXTRA_OPEN_DIALOG): opens the requested dialog on the
+     *  dashboard. While the session is locked the request waits behind the lock via
+     *  pendingLockAction, the same queue the long-press lock settings use. */
+    private void handleOpenDialogExtra(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getStringExtra(EXTRA_OPEN_DIALOG);
+        if (action == null) return;
+        intent.removeExtra(EXTRA_OPEN_DIALOG);
+        Runnable show = () -> {
+            switch (action) {
+                case "display" -> displayDialog();
+                case "data" -> dataDialog();
+                case "lock" -> {
+                    if (LockManager.isEnabled(MainActivity.this)) lockSettingsDialog();
+                    else enableLockFlow();
+                }
+                case "lock_now" -> {
+                    LockManager.lockSession();
+                    updateSecureFlag();
+                    showLockOverlay();
+                }
+                default -> { }
+            }
+        };
+        if (LockManager.isEnabled(this) && LockManager.isSessionLocked()) {
+            pendingLockAction = show;
+        } else {
+            getWindow().getDecorView().post(show);
+        }
+    }
+
     void showLockOverlay() {
         if (LockManager.isEnabled(this) && LockManager.isSessionLocked()) {
             pendingLockAction = null;
@@ -1991,73 +2033,15 @@ public class MainActivity extends Activity {
             scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
             pull = new PullContainer(context, scroll);
             shell.addView(pull, new LinearLayout.LayoutParams(-1, 0, 1));
-            shell.addView(buildActionDock(context), ExpressiveUi.widthMatch(context, 10, 0));
+            shell.addView(buildActionDock(context), ExpressiveUi.widthMatch(context, 12, 4));
         }
 
         private LinearLayout buildActionDock(Context context) {
-            // The redesign's floating pill navigation bar: a soft panel pill, a hairline ring
-            // and icon-plus-label items. The four destinations stay the dashboard's own
-            // (Report / Data / Display / About) — history and commitments keep their hero
-            // and card entry points — so nothing reachable today moves.
-            LinearLayout dock = ExpressiveUi.row(context);
+            // The prototype's bottom navigation (خانه / تراکنش‌ها / تعهدات / تنظیمات). The old
+            // Report/Data/Display/About dock actions now live as rows on the Settings tab.
+            LinearLayout dock = BottomNav.create((Activity) context, BottomNav.TAB_HOME);
             dock.setId(R.id.dashboard_action_dock);
-            dock.setGravity(Gravity.CENTER);
-            dock.setPadding(ExpressiveUi.dp(context, 6), ExpressiveUi.dp(context, 6),
-                ExpressiveUi.dp(context, 6), ExpressiveUi.dp(context, 6));
-            dock.setBackground(ExpressiveUi.outline(context,
-                ExpressiveUi.color(context, R.color.ui_panel2),
-                ExpressiveUi.RADIUS_PILL,
-                ExpressiveUi.color(context, R.color.divider)));
-            addDockAction(dock, getString(R.string.footer_report),
-                getString(R.string.footer_report), R.drawable.ic_nav_report, () -> startActivity(
-                    new Intent(MainActivity.this, ScanDiagnosticsActivity.class)));
-            addDockAction(dock, getString(R.string.footer_data),
-                getString(R.string.footer_data), R.drawable.ic_nav_data,
-                MainActivity.this::dataDialog);
-            addDockAction(dock, getString(R.string.footer_display),
-                getString(R.string.footer_display), R.drawable.ic_nav_display,
-                MainActivity.this::displayDialog);
-            addDockAction(dock, getString(R.string.footer_about),
-                getString(R.string.footer_about), R.drawable.ic_nav_about, () -> startActivity(
-                    new Intent(MainActivity.this, AboutActivity.class)));
             return dock;
-        }
-
-        private void addDockAction(LinearLayout dock, String label, String description,
-                int iconRes, Runnable action) {
-            LinearLayout item = ExpressiveUi.column(MainActivity.this);
-            item.setGravity(Gravity.CENTER_HORIZONTAL);
-            int ink = ExpressiveUi.color(MainActivity.this,
-                R.color.expressive_on_surface_variant);
-            ImageView icon = new ImageView(MainActivity.this);
-            icon.setImageResource(iconRes);
-            icon.setImageTintList(android.content.res.ColorStateList.valueOf(ink));
-            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            item.addView(icon, new LinearLayout.LayoutParams(
-                ExpressiveUi.dp(MainActivity.this, 22), ExpressiveUi.dp(MainActivity.this, 22)));
-            TextView text = ExpressiveUi.label(MainActivity.this, label, 11.5f, ink);
-            text.setTypeface(Fonts.medium(MainActivity.this));
-            text.setGravity(Gravity.CENTER);
-            text.setSingleLine(true);
-            text.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            if (getResources().getConfiguration().fontScale >= 1.3f) {
-                text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10);
-                fitSingleLineToWidth(text, 10, 8);
-            }
-            LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(-2, -2);
-            textLp.topMargin = ExpressiveUi.dp(MainActivity.this, 2);
-            item.addView(text, textLp);
-            item.setContentDescription(description);
-            item.setMinimumHeight(ExpressiveUi.dp(MainActivity.this, 56));
-            item.setPadding(ExpressiveUi.dp(MainActivity.this, 8), 0,
-                ExpressiveUi.dp(MainActivity.this, 8), 0);
-            item.setClickable(true);
-            item.setFocusable(true);
-            item.setBackground(ExpressiveUi.ripple(MainActivity.this,
-                ExpressiveUi.shape(MainActivity.this, android.graphics.Color.TRANSPARENT,
-                    ExpressiveUi.RADIUS_PILL)));
-            item.setOnClickListener(v -> action.run());
-            dock.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
         }
 
         void render() {
@@ -2105,6 +2089,7 @@ public class MainActivity extends Activity {
                 ExpressiveUi.widthMatch(this, 0, 14));
             content.addView(buildBanksHeader(), ExpressiveUi.widthMatch(this, 4, 8));
             content.addView(buildBanks(), ExpressiveUi.widthMatch(this, 0, 0));
+            content.addView(buildPrivacyLine(), ExpressiveUi.widthMatch(this, 0, 0));
         }
 
         private void addCommitments(List<Object> state) {
@@ -2265,6 +2250,7 @@ public class MainActivity extends Activity {
             TextView history = ExpressiveUi.button(this,
                 getString(R.string.dashboard_open_history), true);
             history.setSingleLine(true);
+            history.setMinimumHeight(ExpressiveUi.dp(this, 56));
             history.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if (getResources().getConfiguration().fontScale >= 1.3f) {
                 history.setPadding(ExpressiveUi.dp(this, 8), ExpressiveUi.dp(this, 11),
@@ -2396,66 +2382,76 @@ public class MainActivity extends Activity {
         }
 
         private LinearLayout buildCommitmentsCard() {
-            // The redesign's two-cell strip: a plain panel card whose remaining payable and
-            // receivable sit side by side behind a hairline, with the month title kept on top.
-            int ink = ExpressiveUi.color(this, R.color.fg);
+            // The prototype's dashboard strip: two cells split by a 1dp divider line over a
+            // rounded-28 divider background, with no title row. Loading/empty/failed states
+            // keep a padded panel cell on the same card.
             int labelInk = ExpressiveUi.color(this, R.color.muted);
+            int panel = ExpressiveUi.color(this, R.color.panel);
             LinearLayout card = ExpressiveUi.card(this,
-                ExpressiveUi.color(this, R.color.panel),
-                ExpressiveUi.RADIUS_CARD, 16);
+                ExpressiveUi.color(this, R.color.divider), ExpressiveUi.RADIUS_CARD, 0);
             card.setId(R.id.dashboard_commitments_card);
-            LinearLayout titleRow = ExpressiveUi.row(this);
-            TextView title = ExpressiveUi.heading(this,
-                getString(R.string.commitments_card_title, commitmentMonthLabel()), 16);
-            title.setTextColor(ink);
-            titleRow.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView open = ExpressiveUi.label(this, rtl ? "←" : "→", 20,
-                ExpressiveUi.color(this, R.color.accent));
-            open.setGravity(Gravity.CENTER);
-            open.setBackground(ExpressiveUi.shape(this,
-                ExpressiveUi.color(this, R.color.ui_panel2), ExpressiveUi.RADIUS_PILL));
-            titleRow.addView(open, new LinearLayout.LayoutParams(
-                ExpressiveUi.dp(this, 40), ExpressiveUi.dp(this, 40)));
-            card.addView(titleRow);
+            card.setClipToOutline(true);
             if (!view.commitmentSummaryLoaded) {
                 view.ensureCommitmentSummary();
-                card.addView(ExpressiveUi.label(this, getString(R.string.commitments_loading), 13,
-                    labelInk), ExpressiveUi.widthMatch(this, 8, 0));
+                LinearLayout cell = paddedCommitmentCell(panel);
+                cell.addView(ExpressiveUi.label(this, getString(R.string.commitments_loading), 13,
+                    labelInk));
+                card.addView(cell);
             } else if (view.commitmentSummaryFailed && !view.commitmentSummaryGood) {
-                addCommitmentRetry(card, labelInk);
+                LinearLayout cell = paddedCommitmentCell(panel);
+                addCommitmentRetry(cell, labelInk);
+                card.addView(cell);
             } else if (!view.hasCommitments) {
-                card.addView(ExpressiveUi.label(this, getString(R.string.commitments_card_empty), 13,
-                    labelInk), ExpressiveUi.widthMatch(this, 8, 0));
-                card.addView(ExpressiveUi.label(this, getString(R.string.commitments_card_empty_action), 12,
-                    labelInk), ExpressiveUi.widthMatch(this, 4, 0));
+                LinearLayout cell = paddedCommitmentCell(panel);
+                cell.addView(ExpressiveUi.label(this, getString(R.string.commitments_card_empty), 13,
+                    labelInk));
+                cell.addView(ExpressiveUi.label(this, getString(R.string.commitments_card_empty_action),
+                    12, labelInk), ExpressiveUi.widthMatch(this, 4, 0));
+                card.addView(cell);
             } else {
                 DashboardCommitments summary = view.commitmentSummary;
                 LinearLayout values = ExpressiveUi.row(this);
-                values.addView(commitmentValue(R.string.commitments_remaining_payable,
+                LinearLayout payCell = commitmentValue(R.string.commitments_remaining_payable,
                     summary.remainingPay(), R.color.negative, labelInk, "−",
-                    R.drawable.ic_withdraw),
-                    new LinearLayout.LayoutParams(0, -2, 1));
+                    R.drawable.ic_withdraw);
+                payCell.setBackgroundColor(panel);
+                payCell.setPadding(ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16),
+                    ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16));
+                values.addView(payCell, new LinearLayout.LayoutParams(0, -2, 1));
                 View divider = new View(MainActivity.this);
                 divider.setBackgroundColor(ExpressiveUi.color(this, R.color.divider));
-                LinearLayout.LayoutParams dividerLp = new LinearLayout.LayoutParams(
-                    ExpressiveUi.dp(this, 1), -1);
-                dividerLp.setMarginStart(ExpressiveUi.dp(this, 12));
-                dividerLp.setMarginEnd(ExpressiveUi.dp(this, 12));
-                values.addView(divider, dividerLp);
-                values.addView(commitmentValue(R.string.commitments_remaining_receivable,
+                values.addView(divider, new LinearLayout.LayoutParams(
+                    ExpressiveUi.dp(this, 1), -1));
+                LinearLayout receiveCell = commitmentValue(R.string.commitments_remaining_receivable,
                     summary.remainingReceive(), R.color.accent, labelInk, "+",
-                    R.drawable.ic_deposit),
-                    new LinearLayout.LayoutParams(0, -2, 1));
-                card.addView(values, ExpressiveUi.widthMatch(this, 12, 0));
+                    R.drawable.ic_deposit);
+                receiveCell.setBackgroundColor(panel);
+                receiveCell.setPadding(ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16),
+                    ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16));
+                values.addView(receiveCell, new LinearLayout.LayoutParams(0, -2, 1));
+                card.addView(values, ExpressiveUi.widthMatch(this, 0, 0));
+                if (view.commitmentSummaryFailed && view.commitmentSummaryGood) {
+                    LinearLayout cell = paddedCommitmentCell(panel);
+                    addCommitmentRetry(cell, labelInk);
+                    LinearLayout.LayoutParams cellLp = ExpressiveUi.widthMatch(this, 0, 0);
+                    cellLp.topMargin = ExpressiveUi.dp(this, 1);
+                    card.addView(cell, cellLp);
+                }
             }
-            if (view.commitmentSummaryFailed && view.commitmentSummaryGood)
-                addCommitmentRetry(card, labelInk);
             card.setClickable(true);
             card.setFocusable(true);
             card.setContentDescription(getString(R.string.dashboard_open_commitments));
             card.setOnClickListener(v -> startActivity(new Intent(MainActivity.this,
                 CommitmentsActivity.class)));
             return card;
+        }
+
+        private LinearLayout paddedCommitmentCell(int panel) {
+            LinearLayout cell = ExpressiveUi.column(this);
+            cell.setBackgroundColor(panel);
+            cell.setPadding(ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16),
+                ExpressiveUi.dp(this, 16), ExpressiveUi.dp(this, 16));
+            return cell;
         }
 
         private void addCommitmentRetry(LinearLayout card, int onContainer) {
@@ -2469,7 +2465,7 @@ public class MainActivity extends Activity {
         private LinearLayout commitmentValue(int labelRes, BigInteger amount, int colorRes,
                 int labelInk, String sign, int iconRes) {
             LinearLayout column = ExpressiveUi.column(this);
-            TextView label = ExpressiveUi.label(this, getString(labelRes), 12, labelInk);
+            TextView label = ExpressiveUi.label(this, getString(labelRes), 12.5f, labelInk);
             Drawable icon = getDrawable(iconRes);
             if (icon != null) {
                 icon = icon.mutate();
@@ -2480,7 +2476,7 @@ public class MainActivity extends Activity {
                 label.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
             }
             TextView value = ExpressiveUi.heading(this, view.hidden ? "••••••"
-                : sign + commitmentMagnitude(amount), 19);
+                : sign + commitmentMagnitude(amount), 18);
             value.setTextColor(ExpressiveUi.color(this, colorRes));
             column.addView(label);
             column.addView(value, ExpressiveUi.widthMatch(this, 4, 0));
@@ -2495,6 +2491,23 @@ public class MainActivity extends Activity {
             String year = persian ? HistoryActivity.faDigitsString(String.valueOf(civil[0]))
                 : String.valueOf(civil[0]);
             return CalDate.monthName(civil[1], iran, persian) + " " + year;
+        }
+
+        /** The prototype's quiet footer under the bank list: offline, no sign-up, no tracking. */
+        private TextView buildPrivacyLine() {
+            TextView line = ExpressiveUi.label(this, getString(R.string.dashboard_privacy_line), 12,
+                ExpressiveUi.color(this, R.color.muted));
+            line.setGravity(Gravity.CENTER);
+            Drawable icon = getDrawable(R.drawable.ic_offline);
+            if (icon != null) {
+                icon = icon.mutate();
+                icon.setTint(ExpressiveUi.color(this, R.color.muted));
+                int iconSize = ExpressiveUi.dp(this, 16);
+                icon.setBounds(0, 0, iconSize, iconSize);
+                line.setCompoundDrawablesRelative(icon, null, null, null);
+                line.setCompoundDrawablePadding(ExpressiveUi.dp(this, 6));
+            }
+            return line;
         }
 
         private LinearLayout buildBanksHeader() {
@@ -2513,6 +2526,8 @@ public class MainActivity extends Activity {
             }
             sort.setContentDescription(view.sortLabel());
             sort.setMinHeight(ExpressiveUi.dp(this, 44));
+            sort.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.shape(this,
+                ExpressiveUi.color(this, R.color.ui_panel2), ExpressiveUi.RADIUS_PILL)));
             sort.setOnClickListener(v -> view.showSortDialog());
             header.addView(sort, new LinearLayout.LayoutParams(-2, -2));
             return header;
@@ -2562,10 +2577,10 @@ public class MainActivity extends Activity {
         }
 
         private LinearLayout buildBankRow(BalanceView.BankRow row) {
-            int surface = row.excluded
-                ? ExpressiveUi.color(this, R.color.expressive_surface_container)
-                : ExpressiveUi.color(this, R.color.panel);
-            LinearLayout card = ExpressiveUi.card(this, surface, ExpressiveUi.RADIUS_CARD, 16);
+            LinearLayout card = ExpressiveUi.card(this,
+                ExpressiveUi.color(this, R.color.panel), ExpressiveUi.RADIUS_CARD, 16);
+            // The prototype fades an excluded row as a group instead of recoloring it.
+            card.setAlpha(row.excluded ? .62f : 1f);
             boolean largeText = getResources().getConfiguration().fontScale >= 1.3f;
             LinearLayout body = largeText ? ExpressiveUi.column(this) : ExpressiveUi.row(this);
             LinearLayout top = largeText ? ExpressiveUi.row(this) : body;
@@ -2604,7 +2619,7 @@ public class MainActivity extends Activity {
             if (row.bank.account != null) {
                 String account = view.hidden ? "••••••" : getString(R.string.account_label) + " "
                     + view.faDigits(row.bank.account);
-                accountView = ExpressiveUi.label(this, account, 12,
+                accountView = ExpressiveUi.label(this, account, 13,
                     ExpressiveUi.color(this, R.color.muted));
                 accountView.setMaxLines(2);
                 accountView.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -2748,6 +2763,15 @@ public class MainActivity extends Activity {
             // The redesign's warning pill: amber fill, no outline.
             badge.setBackground(ExpressiveUi.shape(this,
                 ExpressiveUi.color(this, R.color.warn_bg), ExpressiveUi.RADIUS_PILL));
+            Drawable alertIcon = getDrawable(R.drawable.ic_alert);
+            if (alertIcon != null) {
+                alertIcon = alertIcon.mutate();
+                alertIcon.setTint(ExpressiveUi.color(this, R.color.warn));
+                int iconSize = ExpressiveUi.dp(this, 12);
+                alertIcon.setBounds(0, 0, iconSize, iconSize);
+                badge.setCompoundDrawablesRelative(alertIcon, null, null, null);
+                badge.setCompoundDrawablePadding(ExpressiveUi.dp(this, 4));
+            }
             return badge;
         }
 

@@ -10,6 +10,7 @@ import static org.junit.Assert.fail;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -234,8 +235,12 @@ public final class DashboardCashTest {
     }
 
     private void requestToggle(int confirmationButton) {
-        scenario.onActivity(activity -> clickText(activity.getWindow().getDecorView(),
-            activity.getString(R.string.footer_display)));
+        // The display dialog is reached through the Settings-tab handoff now.
+        scenario.onActivity(activity -> activity.startActivity(
+            new Intent(activity, MainActivity.class)
+                .putExtra(MainActivity.EXTRA_OPEN_DIALOG, "display")
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
         await(activity -> {
             TextView check = cashCheck(activity);
             return check != null && check.isEnabled();

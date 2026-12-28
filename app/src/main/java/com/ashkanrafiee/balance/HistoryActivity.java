@@ -756,6 +756,7 @@ public final class HistoryActivity extends Activity {
         scrollView.setVerticalScrollBarEnabled(false);
         scrollView.addView(body, new ScrollView.LayoutParams(-1, -1));
         root.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(BottomNav.create(this, BottomNav.TAB_HISTORY), margin(0, 12, 0, 0));
         // The first render delays its cold placeholder so a quick cached open never flashes it.
 
         indicatorOverlay = new PullIndicatorOverlay();
@@ -941,9 +942,22 @@ public final class HistoryActivity extends Activity {
 
         TextView export = ExpressiveUi.button(this,
             getString(R.string.history_export_label), false);
-        export.setTextSize(14);
+        export.setTextSize(15);
+        export.setTypeface(Fonts.medium(this));
+        export.setMinimumHeight(dp(48));
+        export.setBackground(ExpressiveUi.ripple(this,
+            ExpressiveUi.shape(this, color(R.color.ui_panel2), ExpressiveUi.RADIUS_PILL)));
+        android.graphics.drawable.Drawable exportIcon = getDrawable(R.drawable.ic_export);
+        if (exportIcon != null) {
+            exportIcon = exportIcon.mutate();
+            exportIcon.setTint(color(R.color.fg));
+            int iconSize = dp(20);
+            exportIcon.setBounds(0, 0, iconSize, iconSize);
+            export.setCompoundDrawablesRelative(exportIcon, null, null, null);
+            export.setCompoundDrawablePadding(dp(6));
+        }
         export.setContentDescription(getString(R.string.history_export));
-        export.setPadding(dp(16), 0, dp(16), 0);
+        export.setPadding(dp(20), 0, dp(20), 0);
         export.setOnClickListener(v -> startExport());
         LinearLayout.LayoutParams exportParams = new LinearLayout.LayoutParams(-2, -2);
         exportParams.setMarginStart(dp(6));
@@ -1926,6 +1940,19 @@ public final class HistoryActivity extends Activity {
         chip.setSingleLine(true);
         chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
         chip.setPadding(dp(6), dp(8), dp(6), dp(8));
+        int segmentIcon = id == DIR_DEPOSIT ? R.drawable.ic_deposit
+            : id == DIR_WITHDRAWAL ? R.drawable.ic_withdraw : 0;
+        if (segmentIcon != 0) {
+            android.graphics.drawable.Drawable icon = getDrawable(segmentIcon);
+            if (icon != null) {
+                icon = icon.mutate();
+                icon.setTint(selected ? color(R.color.expressive_on_primary) : fg);
+                int iconSize = dp(16);
+                icon.setBounds(0, 0, iconSize, iconSize);
+                chip.setCompoundDrawablesRelative(icon, null, null, null);
+                chip.setCompoundDrawablePadding(dp(4));
+            }
+        }
         chip.setBackground(ExpressiveUi.ripple(this,
             ExpressiveUi.shape(this, selected ? accent : android.graphics.Color.TRANSPARENT,
                 ExpressiveUi.RADIUS_PILL)));
@@ -3334,7 +3361,7 @@ public final class HistoryActivity extends Activity {
     private LinearLayout heroCard(Lists lists) {
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setBackground(ExpressiveUi.heroBackground(this));
+        hero.setBackground(ExpressiveUi.heroBackground(this, 30));
         hero.setPadding(dp(20), dp(18), dp(20), dp(16));
         hero.addView(historyHeading(scopeLabel(), 17), new LinearLayout.LayoutParams(-1, -2));
 
@@ -3797,7 +3824,7 @@ public final class HistoryActivity extends Activity {
      *  deposit/withdrawal chips and a proportion track. Months drop into a soft inset sheet. */
     private LinearLayout yearCard(YearGroup y) {
         boolean open = expandedYears.contains(y.key());
-        int cornerRadius = 28;
+        int cornerRadius = 30;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(2), dp(2), dp(2), dp(2));
@@ -3898,26 +3925,24 @@ public final class HistoryActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setClickable(true);
         head.setFocusable(true);
-        int monthInk = color(R.color.expressive_on_primary_container);
-        head.setBackground(ripple(rounded(color(R.color.expressive_primary_container), 50)));
-        head.setMinimumHeight(dp(ExpressiveUi.MIN_TOUCH_DP));
-        head.setPaddingRelative(dp(10), dp(8), dp(12), dp(8));
+        head.setPaddingRelative(dp(2), dp(6), dp(2), dp(6));
         head.setOnClickListener(v -> {
             if (open) expandedMonths.remove(m.key()); else expandedMonths.add(m.key());
             renderMonths(monthsHost, months);
         });
-        TextView disclosure = caret(open, 15);
-        disclosure.setTextColor(monthInk);
-        disclosure.setBackground(null);
-        head.addView(disclosure, new LinearLayout.LayoutParams(dp(22), -2));
+        TextView disclosure = caret(open, 16);
+        disclosure.setTextColor(fg);
+        disclosure.setGravity(Gravity.CENTER);
+        disclosure.setBackground(rounded(chipBg, 50));
+        head.addView(disclosure, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         String title = monthName(m.month);
         LinearLayout labels = ExpressiveUi.column(this);
-        TextView month = historyHeading(title, 17);
-        month.setTextColor(monthInk);
+        TextView month = historyHeading(title, 19);
+        month.setTextColor(fg);
         labels.addView(month);
         TextView count = text(getResources().getQuantityString(
-            R.plurals.history_n_tx, quantity(m.n), m.n), 12, monthInk);
+            R.plurals.history_n_tx, quantity(m.n), m.n), 12.5f, muted);
         labels.addView(count);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 3);
         labelParams.setMarginStart(dp(8));
@@ -3925,7 +3950,7 @@ public final class HistoryActivity extends Activity {
         LinearLayout.LayoutParams sumParams = new LinearLayout.LayoutParams(0, -2, 2);
         sumParams.setMarginStart(dp(10));
         String amount = signedAmount(m.sum, m.hasCash);
-        TextView sum = bold(amount, 16, monthInk);
+        TextView sum = bold(amount, 17, valueColor(m.sum.signum()));
         sum.setGravity(Gravity.END);
         fitToWidth(sum, 16, 11, 0);
         head.addView(sum, sumParams);
@@ -3935,7 +3960,7 @@ public final class HistoryActivity extends Activity {
         if (m.dep.signum() > 0 || m.wit.signum() < 0) {
             LinearLayout chips = chipsRow(m.dep, m.wit, m.hasCash);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-            cp.setMarginStart(dp(26));
+            cp.setMarginStart(dp(44));
             cp.topMargin = dp(2);
             box.addView(chips, cp);
         }

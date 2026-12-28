@@ -227,6 +227,41 @@ public final class DashboardUiTest {
         });
     }
 
+    @Test public void bottomNavigationShowsPrototypeTabsAndOpensHistory() {
+        // The redesign's dock is the 4-tab bottom navigation bar.
+        launch();
+        scenario.onActivity(activity -> {
+            View dock = activity.findViewById(R.id.dashboard_action_dock);
+            assertNotNull(dock);
+            assertEquals(4, ((ViewGroup) dock).getChildCount());
+            assertNotNull(findDescription(activity.getWindow().getDecorView(),
+                activity.getString(R.string.nav_transactions)));
+            assertNotNull(findDescription(activity.getWindow().getDecorView(),
+                activity.getString(R.string.nav_commitments)));
+            assertNotNull(findDescription(activity.getWindow().getDecorView(),
+                activity.getString(R.string.nav_settings)));
+        });
+        android.app.Instrumentation instrumentation =
+            InstrumentationRegistry.getInstrumentation();
+        android.app.Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(
+            HistoryActivity.class.getName(), null, false);
+        try {
+            scenario.onActivity(activity -> {
+                View transactions = findDescription(activity.getWindow().getDecorView(),
+                    activity.getString(R.string.nav_transactions));
+                assertNotNull(transactions);
+                transactions.performClick();
+            });
+            android.app.Activity history =
+                instrumentation.waitForMonitorWithTimeout(monitor, 10_000);
+            assertNotNull("Transactions tab opens history", history);
+            instrumentation.runOnMainSync(history::finish);
+            instrumentation.waitForIdleSync();
+        } finally {
+            instrumentation.removeMonitor(monitor);
+        }
+    }
+
     @Test public void changingCurrencyImmediatelyUpdatesVisibleAmountAndUnit() {
         LinkedHashMap<String, Bank> saved = new LinkedHashMap<>();
         saved.put("Tejarat", new Bank("Tejarat", 1_000L, System.currentTimeMillis(), "5000"));
@@ -333,9 +368,13 @@ public final class DashboardUiTest {
     }
 
     private static AlertDialog openDashboardDialog(MainActivity activity, int actionLabel) {
-        View action = findDescription(activity.getWindow().getDecorView(), activity.getString(actionLabel));
-        assertNotNull(action);
-        assertTrue(action.performClick());
+        // The prototype's Settings tab hands its dialog requests to the dashboard
+        // (EXTRA_OPEN_DIALOG); footer_display/footer_data are the old dock labels.
+        String action = actionLabel == R.string.footer_display ? "display" : "data";
+        activity.startActivity(new android.content.Intent(activity, MainActivity.class)
+            .putExtra(MainActivity.EXTRA_OPEN_DIALOG, action)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
         AlertDialog dialog = activeDialog(activity);
         assertNotNull(dialog);
         assertTrue(dialog.isShowing());

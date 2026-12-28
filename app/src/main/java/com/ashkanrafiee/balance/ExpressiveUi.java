@@ -77,6 +77,12 @@ final class ExpressiveUi {
      * role goes through {@link ThemeColorHelper}.
      */
     static GradientDrawable heroBackground(Context context) {
+        return heroBackground(context, RADIUS_HERO);
+    }
+
+    /** The hero gradient at a specific corner radius: the prototype rounds the dashboard hero
+     *  at 36dp, commitments at 34dp and the history summary at 30dp. */
+    static GradientDrawable heroBackground(Context context, float radius) {
         int container = color(context, R.color.expressive_primary_container);
         int primary = color(context, R.color.expressive_primary);
         int violet = color(context, R.color.purple);
@@ -84,7 +90,7 @@ final class ExpressiveUi {
             GradientDrawable.Orientation.TL_BR,
             new int[]{blend(container, primary, .22f), container,
                 blend(container, violet, .18f)});
-        drawable.setCornerRadius(dp(context, RADIUS_HERO));
+        drawable.setCornerRadius(dp(context, radius));
         return drawable;
     }
 

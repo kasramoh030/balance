@@ -177,6 +177,7 @@ public final class AboutActivity extends Activity {
         body.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(body, new ScrollView.LayoutParams(-1, -1));
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(BottomNav.create(this, BottomNav.TAB_SETTINGS), margin(0, 12, 0, 0));
 
         body.addView(appHeader(), margin(0, 0, 0, 16));
         body.addView(actionRow(rtl, R.string.about_show_intro_label, R.string.about_show_intro_value,
