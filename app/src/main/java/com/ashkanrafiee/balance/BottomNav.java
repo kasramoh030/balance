@@ -77,9 +77,12 @@ final class BottomNav {
             item.setFocusable(true);
             final int tab = i;
             item.setOnClickListener(v -> {
-                v.animate().scaleX(.9f).scaleY(.9f).setDuration(90)
+                v.animate().scaleX(.96f).scaleY(.96f).setDuration(150)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
                     .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                        .setDuration(140).start())
+                        .setDuration(180)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
+                        .start())
                     .start();
                 if (tab != activeTab) go(activity, tab);
             });
@@ -89,8 +92,20 @@ final class BottomNav {
         }
         bar.post(() -> {
             ExpressiveUi.animateIn(bar, ExpressiveUi.ANIM_RISE, 0);
-            for (int i = 0; i < bar.getChildCount(); i++)
-                ExpressiveUi.animateIn(bar.getChildAt(i), ExpressiveUi.ANIM_RISE, i + 1);
+            for (int i = 0; i < bar.getChildCount(); i++) {
+                View item = bar.getChildAt(i);
+                if (i == activeTab) {
+                    item.setAlpha(0f);
+                    item.setScaleX(.8f);
+                    item.setScaleY(.8f);
+                    item.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                        .setDuration(420).setStartDelay(140)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
+                        .start();
+                } else {
+                    ExpressiveUi.animateIn(item, ExpressiveUi.ANIM_RISE, i + 1);
+                }
+            }
         });
         return bar;
     }

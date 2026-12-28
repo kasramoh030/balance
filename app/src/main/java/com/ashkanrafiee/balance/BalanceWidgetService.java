@@ -95,23 +95,11 @@ public class BalanceWidgetService extends RemoteViewsService {
         } else {
             views.setViewVisibility(R.id.bank_account, View.GONE);
         }
-        views.setViewVisibility(R.id.bank_icon, View.VISIBLE);
-        views.setImageViewBitmap(R.id.bank_icon, bankMarkBitmap(c, b.name));
+        int iconRes = BankIcon.iconFor(b.name);
+        views.setViewVisibility(R.id.bank_icon, iconRes != 0 ? View.VISIBLE : View.GONE);
+        if (iconRes != 0) views.setImageViewResource(R.id.bank_icon, iconRes);
         views.setOnClickPendingIntent(R.id.widget_item_root, BalanceWidgetProvider.openApp(c));
         return views;
-    }
-
-    /** The bank's gradient BankMark tile rendered to a bitmap for the widget row. */
-    private static android.graphics.Bitmap bankMarkBitmap(Context context, String canonicalName) {
-        int size = Math.max(1, Math.round(36 * context.getResources().getDisplayMetrics().density));
-        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(
-            size, size, android.graphics.Bitmap.Config.ARGB_8888);
-        BankMarkView mark = new BankMarkView(context, canonicalName);
-        mark.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY));
-        mark.layout(0, 0, size, size);
-        mark.draw(new android.graphics.Canvas(bitmap));
-        return bitmap;
     }
 
     /** "Account 30101…" with the digits in the app's language, matching the app's cards. */

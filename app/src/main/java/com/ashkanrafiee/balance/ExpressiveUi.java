@@ -53,20 +53,102 @@ final class ExpressiveUi {
         long delay = Math.min(index, 8) * 55L;
         view.setAlpha(0f);
         if (kind == ANIM_FADE_SCALE) {
-            view.setScaleX(.96f);
-            view.setScaleY(.96f);
+            view.setScaleX(.97f);
+            view.setScaleY(.97f);
         } else if (kind == ANIM_SLIDE_END) {
             boolean rtl = view.getContext().getResources().getConfiguration()
                 .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            view.setTranslationX(dp(view, 18) * (rtl ? -1f : 1f));
+            view.setTranslationX(dp(view, 14) * (rtl ? -1f : 1f));
         } else {
-            view.setTranslationY(dp(view, 18));
+            view.setTranslationY(dp(view, 12));
         }
         view.animate().alpha(1f).translationX(0f).translationY(0f)
             .scaleX(1f).scaleY(1f)
-            .setDuration(340).setStartDelay(delay)
-            .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
+            .setDuration(400).setStartDelay(delay)
+            .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
             .start();
+    }
+
+    /** Expands a freshly revealed body with the prototype's sheet motion: the height grows
+     *  from 0 while the content fades in, on the same bezier. */
+    static void animateExpand(View container) {
+        container.post(() -> {
+            int target = container.getHeight();
+            if (target <= 0) return;
+            android.view.ViewGroup.LayoutParams lp = container.getLayoutParams();
+            if (lp == null) return;
+            int original = lp.height;
+            container.setAlpha(0f);
+            lp.height = 1;
+            container.requestLayout();
+            android.animation.ValueAnimator anim =
+                android.animation.ValueAnimator.ofInt(1, target);
+            anim.setDuration(340);
+            anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+            anim.addUpdateListener(a -> {
+                lp.height = (Integer) a.getAnimatedValue();
+                container.setAlpha(0.3f + 0.7f * a.getAnimatedFraction());
+                container.requestLayout();
+            });
+            anim.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                    lp.height = original;
+                    container.setAlpha(1f);
+                    container.requestLayout();
+                }
+            });
+            anim.start();
+        });
+    }
+
+    /** Counts a figure up to its value with the prototype easing; heroes use it on first
+     *  entrance only, so refreshes never replay it. */
+    static void countUp(TextView view, long target,
+                        java.util.function.LongFunction<String> formatter, long durationMs) {
+        view.post(() -> {
+            android.animation.ValueAnimator anim =
+                android.animation.ValueAnimator.ofLong(0L, target);
+            anim.setDuration(durationMs);
+            anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+            anim.addUpdateListener(a -> view.setText(formatter.apply((Long) a.getAnimatedValue())));
+            anim.start();
+        });
+    }
+
+    private static final java.util.Map<View, Integer> REVEAL_WAITING = new java.util.WeakHashMap<>();
+
+    /** Registers a card to rise in the first time it scrolls into view, so below-the-fold
+     *  entrances stay choreographed instead of already played. */
+    static void revealOnScroll(View view, int index) {
+        synchronized (REVEAL_WAITING) {
+            if (REVEAL_WAITING.containsKey(view)) return;
+            REVEAL_WAITING.put(view, index);
+        }
+        view.setAlpha(0f);
+        view.setTranslationY(dp(view, 14));
+    }
+
+    /** Plays every registered card that is currently at least partly on screen. */
+    static void checkRevealed() {
+        java.util.List<View> readyViews = new java.util.ArrayList<>();
+        java.util.List<Integer> readyIndexes = new java.util.ArrayList<>();
+        synchronized (REVEAL_WAITING) {
+            java.util.Iterator<java.util.Map.Entry<View, Integer>> it =
+                REVEAL_WAITING.entrySet().iterator();
+            while (it.hasNext()) {
+                java.util.Map.Entry<View, Integer> entry = it.next();
+                View v = entry.getKey();
+                if (!v.isAttachedToWindow()) { it.remove(); continue; }
+                android.graphics.Rect visible = new android.graphics.Rect();
+                if (v.getGlobalVisibleRect(visible) && visible.height() > 0) {
+                    readyViews.add(v);
+                    readyIndexes.add(entry.getValue());
+                    it.remove();
+                }
+            }
+        }
+        for (int i = 0; i < readyViews.size(); i++)
+            animateIn(readyViews.get(i), ANIM_RISE, readyIndexes.get(i));
     }
 
     static GradientDrawable shape(Context context, int fill, float radius) {

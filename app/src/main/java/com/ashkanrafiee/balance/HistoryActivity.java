@@ -3446,11 +3446,15 @@ public final class HistoryActivity extends Activity {
         TextView netView = bold(signedAmount(lists.total, lists.totalHasCash), 30, onPrimary);
         netView.setSingleLine(true);
         netView.setAutoSizeTextTypeUniformWithConfiguration(19, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        if (!historyEntranceDone) {
+            ExpressiveUi.countUp(netView, lists.total.longValue(),
+                v -> signedAmount(BigInteger.valueOf(v), lists.totalHasCash), 750);
+        }
         LinearLayout.LayoutParams netLp = new LinearLayout.LayoutParams(-1, -2);
         netLp.topMargin = dp(6);
         hero.addView(netView, netLp);
 
-        View track = depWitTrack(lists.totalDep, lists.totalWit);
+        View track = depWitTrack(lists.totalDep, lists.totalWit, !historyEntranceDone);
         if (track != null) {
             LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(-1, dp(10));
             trackLp.topMargin = dp(16);
@@ -3876,6 +3880,7 @@ public final class HistoryActivity extends Activity {
             card.setTag(YEAR_TAG);
             host.addView(card, margin(0, 0, 0, 12));
         }
+        animateNextExpand = false;
     }
 
     /** A collapsible year card: a chevron header with the year, movement count and net, plus
@@ -3891,7 +3896,7 @@ public final class HistoryActivity extends Activity {
         head.setFocusable(true);
         head.setPaddingRelative(dp(4), dp(10), dp(4), dp(10));
         head.setOnClickListener(v -> {
-            if (open) expandedYears.remove(y.key());
+            if (open) { expandedYears.remove(y.key()); animateNextExpand = true; }
             else { expandedYears.add(y.key()); animateNextExpand = true; }
             renderYears((LinearLayout) box.getParent(), allYears);
         });
@@ -3899,7 +3904,13 @@ public final class HistoryActivity extends Activity {
         chevron.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.CHEVRON_DOWN, fg));
         chevron.setPadding(dp(10), dp(10), dp(10), dp(10));
         chevron.setBackground(rounded(chipBg, 50));
-        chevron.setRotation(open ? 0f : -90f);
+        if (animateNextExpand) {
+            chevron.setRotation(open ? -90f : 0f);
+            chevron.animate().rotation(open ? 0f : -90f).setDuration(240)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+        } else {
+            chevron.setRotation(open ? 0f : -90f);
+        }
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         head.addView(chevron, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
@@ -3933,7 +3944,7 @@ public final class HistoryActivity extends Activity {
             renderMonths(monthsHost, y.months);
             if (animateNextExpand) {
                 animateNextExpand = false;
-                monthsHost.post(() -> ExpressiveUi.animateIn(monthsHost, ExpressiveUi.ANIM_RISE, 0));
+                ExpressiveUi.animateExpand(monthsHost);
             }
             LinearLayout.LayoutParams monthsParams = new LinearLayout.LayoutParams(-1, -2);
             monthsParams.topMargin = dp(4);
@@ -3957,6 +3968,7 @@ public final class HistoryActivity extends Activity {
             lp.topMargin = dp(i > 0 ? 12 : 0);
             monthsHost.addView(row, lp);
         }
+        animateNextExpand = false;
     }
 
     /** A collapsible month row inside the year sheet: caret, month name, net and small
@@ -3973,7 +3985,7 @@ public final class HistoryActivity extends Activity {
         head.setClickable(true);
         head.setFocusable(true);
         head.setOnClickListener(v -> {
-            if (open) expandedMonths.remove(m.key());
+            if (open) { expandedMonths.remove(m.key()); animateNextExpand = true; }
             else { expandedMonths.add(m.key()); animateNextExpand = true; }
             renderMonths(monthsHost, months);
         });
@@ -3981,7 +3993,13 @@ public final class HistoryActivity extends Activity {
         chevron.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.CHEVRON_DOWN, fg));
         chevron.setPadding(dp(10), dp(10), dp(10), dp(10));
         chevron.setBackground(rounded(chipBg, 50));
-        chevron.setRotation(open ? 0f : -90f);
+        if (animateNextExpand) {
+            chevron.setRotation(open ? -90f : 0f);
+            chevron.animate().rotation(open ? 0f : -90f).setDuration(240)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+        } else {
+            chevron.setRotation(open ? 0f : -90f);
+        }
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         head.addView(chevron, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
@@ -4021,7 +4039,7 @@ public final class HistoryActivity extends Activity {
             cp.topMargin = dp(12);
             box.addView(chips, cp);
             if (m.dep.signum() > 0 && m.wit.signum() < 0) {
-                View track = depWitTrack(m.dep, m.wit);
+                View track = depWitTrack(m.dep, m.wit, false);
                 if (track != null) {
                     LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(6));
                     tp.topMargin = dp(10);
@@ -4036,7 +4054,7 @@ public final class HistoryActivity extends Activity {
             renderDays(inner, m.days);
             if (animateNextExpand) {
                 animateNextExpand = false;
-                inner.post(() -> ExpressiveUi.animateIn(inner, ExpressiveUi.ANIM_RISE, 0));
+                ExpressiveUi.animateExpand(inner);
             }
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
             ip.topMargin = dp(16);
@@ -4070,6 +4088,7 @@ public final class HistoryActivity extends Activity {
             lp.topMargin = dp(i > 0 ? 16 : 0);
             daysHost.addView(card, lp);
         }
+        animateNextExpand = false;
     }
 
     /** A collapsible day row: headers are always complete, while its rows are an explicit disk-backed
@@ -4092,6 +4111,7 @@ public final class HistoryActivity extends Activity {
         head.setOnClickListener(v -> {
             if (open) {
                 expandedDays.remove(g.key());
+                animateNextExpand = true;
                 renderDays(daysHost, days);
             } else if (loadedDayPages.containsKey(g.key())) {
                 expandedDays.add(g.key());
@@ -4163,7 +4183,7 @@ public final class HistoryActivity extends Activity {
             box.addView(rows, rowsLp);
             if (animateNextExpand) {
                 animateNextExpand = false;
-                rows.post(() -> ExpressiveUi.animateIn(rows, ExpressiveUi.ANIM_RISE, 0));
+                ExpressiveUi.animateExpand(rows);
             }
             box.addView(pageControls(g, page), margin(0, 4, 0, 2));
         }
@@ -5284,7 +5304,7 @@ public final class HistoryActivity extends Activity {
 
     /** A deposit/withdrawal proportion track showing the deposit share (green) vs withdrawal share
      *  (red), so direction density is scannable at a glance. */
-    private View depWitTrack(BigInteger deposits, BigInteger withdrawals) {
+    private View depWitTrack(BigInteger deposits, BigInteger withdrawals, boolean animateSegments) {
         BigInteger volume = deposits.subtract(withdrawals);
         if (volume.signum() == 0) return null;
         double total = volume.doubleValue();
@@ -5296,6 +5316,12 @@ public final class HistoryActivity extends Activity {
         if (d > 0) {
             View seg = new View(this);
             seg.setBackground(rounded(depFg, 10));
+            seg.setPivotX(0f);
+            if (animateSegments) {
+                seg.setScaleX(0f);
+                seg.animate().scaleX(1f).setDuration(520).setStartDelay(120)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+            }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, d);
             lp.setMarginEnd(dp(2));
             track.addView(seg, lp);
@@ -5303,6 +5329,12 @@ public final class HistoryActivity extends Activity {
         if (w > 0) {
             View seg = new View(this);
             seg.setBackground(rounded(witFg, 10));
+            seg.setPivotX(0f);
+            if (animateSegments) {
+                seg.setScaleX(0f);
+                seg.animate().scaleX(1f).setDuration(520).setStartDelay(120)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+            }
             track.addView(seg, new LinearLayout.LayoutParams(0, -1, w));
         }
         return track;
@@ -5312,6 +5344,19 @@ public final class HistoryActivity extends Activity {
      *  description. The original project-supplied logo vectors were removed (baked-in
      *  backgrounds / poor likeness on several banks). */
     private View bankBadge(String canonicalName) {
+        int bankIcon = BankIcon.iconFor(canonicalName);
+        if (bankIcon != 0) {
+            FrameLayout tile = new FrameLayout(this);
+            tile.setBackground(getResources().getDrawable(R.drawable.bank_logo_tile, getTheme()));
+            ImageView logo = new ImageView(this);
+            logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setPadding(dp(5), dp(5), dp(5), dp(5));
+            tile.addView(logo, new FrameLayout.LayoutParams(-1, -1));
+            tile.setContentDescription(BankRules.displayName(this, canonicalName));
+            tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            return tile;
+        }
         BankMarkView mark = new BankMarkView(this, canonicalName);
         mark.setContentDescription(BankRules.displayName(this, canonicalName));
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);

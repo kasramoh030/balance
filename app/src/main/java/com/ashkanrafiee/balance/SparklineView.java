@@ -64,8 +64,8 @@ final class SparklineView extends View {
         if (progressAnimator != null) progressAnimator.cancel();
         drawProgress = 0f;
         progressAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        progressAnimator.setDuration(750);
-        progressAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+        progressAnimator.setDuration(700);
+        progressAnimator.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
         progressAnimator.addUpdateListener(a -> {
             drawProgress = (Float) a.getAnimatedValue();
             invalidate();
@@ -150,7 +150,9 @@ final class SparklineView extends View {
         fill.close();
         canvas.drawPath(fill, fillPaint);
         canvas.drawPath(line, linePaint);
-        canvas.drawCircle(xs[n - 1], ys[n - 1], 4 * density, dotPaint);
+        float pop = drawProgress < .85f ? 0f
+            : 1f + .45f * (float) Math.sin((drawProgress - .85f) / .15f * Math.PI);
+        if (pop > 0f) canvas.drawCircle(xs[n - 1], ys[n - 1], 4 * density * pop, dotPaint);
         canvas.restore();
     }
 }

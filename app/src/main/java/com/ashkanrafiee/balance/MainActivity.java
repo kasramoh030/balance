@@ -1924,6 +1924,7 @@ public class MainActivity extends Activity {
         private List<Object> renderedCommitments;
         private boolean renderedMaskIcon, renderedLockIcon;
         private boolean entranceDone;
+        private android.widget.ScrollView dashboardScroll;
         private TextView heroStatus;
         private View commitmentsView;
 
@@ -2022,6 +2023,9 @@ public class MainActivity extends Activity {
                 return true;
             });
             refreshButton.setOnClickListener(v -> {
+                v.animate().rotationBy(360f).setDuration(700)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
+                    .start();
                 view.refresh();
                 render();
             });
@@ -2038,6 +2042,8 @@ public class MainActivity extends Activity {
             scroll.setClipToPadding(false);
             scroll.setVerticalScrollBarEnabled(false);
             scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
+            dashboardScroll = scroll;
+            scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> ExpressiveUi.checkRevealed());
             pull = new PullContainer(context, scroll);
             shell.addView(pull, new LinearLayout.LayoutParams(-1, 0, 1));
             shell.addView(buildActionDock(context), ExpressiveUi.widthMatch(context, 12, 4));
@@ -2102,6 +2108,8 @@ LinearLayout heroCard = buildHeroCard();
             content.addView(buildBanks(), ExpressiveUi.widthMatch(this, 0, 0));
             content.addView(buildPrivacyLine(), ExpressiveUi.widthMatch(this, 0, 0));
             entranceDone = true;
+            if (dashboardScroll != null)
+                dashboardScroll.postDelayed(ExpressiveUi::checkRevealed, 380);
         }
 
         private void addCommitments(List<Object> state) {
@@ -2206,6 +2214,12 @@ LinearLayout heroCard = buildHeroCard();
             amount.setSingleLine(true);
             amount.setEllipsize(android.text.TextUtils.TruncateAt.END);
             fitSingleLineToWidth(amount, 44, 10);
+            if (!entranceDone && !view.hidden && !emptyTotal) {
+                ExpressiveUi.countUp(amount, view.total.longValue(),
+                    v -> view.hasRecordedCash()
+                        ? CurrencyHelper.amountExact(MainActivity.this, BigInteger.valueOf(v))
+                        : CurrencyHelper.amount(MainActivity.this, BigInteger.valueOf(v)), 850);
+            }
             amount.setTextColor(onContainer);
             amount.setContentDescription(emptyTotal ? getString(R.string.total_empty_value)
                 : view.hidden
@@ -2551,7 +2565,10 @@ LinearLayout heroCard = buildHeroCard();
             for (BalanceView.BankRow row : view.rows()) {
                 LinearLayout card = buildBankRow(row);
                 list.addView(card, ExpressiveUi.widthMatch(this, 0, 10));
-                if (!entranceDone) ExpressiveUi.animateIn(card, ExpressiveUi.ANIM_RISE, bankIndex++);
+                if (!entranceDone) {
+                    ExpressiveUi.revealOnScroll(card, Math.min(bankIndex, 4));
+                    bankIndex++;
+                }
             }
             return list;
         }
@@ -2797,9 +2814,19 @@ LinearLayout heroCard = buildHeroCard();
         }
 
         private View bankBadge(String canonicalName) {
-            // One consistent mark for every bank: the gradient BankMark tile. The original
-            // project-supplied logo vectors were removed — several carried baked-in
-            // backgrounds or did not resemble their banks.
+            int bankIcon = BankIcon.iconFor(canonicalName);
+            if (bankIcon != 0) {
+                FrameLayout tile = new FrameLayout(getContext());
+                tile.setBackground(getResources().getDrawable(R.drawable.bank_logo_tile, getTheme()));
+                ImageView logo = new ImageView(getContext());
+                logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
+                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                int pad = ExpressiveUi.dp(getContext(), 6);
+                logo.setPadding(pad, pad, pad, pad);
+                tile.addView(logo, new FrameLayout.LayoutParams(-1, -1));
+                tile.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
+                return tile;
+            }
             BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
             mark.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
             return mark;
@@ -4232,16 +4259,30 @@ LinearLayout heroCard = buildHeroCard();
         /** Uses the canonical (English) name so a bank's badge stays stable across languages: the bank's
          *  brand icon when one is available, otherwise the colored square with the bank's initials. */
         void bankBadge(Canvas c, String canonicalName, float x, float centerY) {
-            // The BankMark tile drawn into this canvas at 36px.
-            BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
-            mark.measure(android.view.View.MeasureSpec.makeMeasureSpec(36,
-                    android.view.View.MeasureSpec.EXACTLY),
-                android.view.View.MeasureSpec.makeMeasureSpec(36,
-                    android.view.View.MeasureSpec.EXACTLY));
-            mark.layout(0, 0, 36, 36);
+            int bankIcon = BankIcon.iconFor(canonicalName);
             c.save();
             c.translate(x - 18, centerY - 18);
-            mark.draw(c);
+            if (bankIcon != 0) {
+                android.graphics.Path clip = new android.graphics.Path();
+                clip.addRoundRect(new android.graphics.RectF(0, 0, 36, 36), 10, 10,
+                    android.graphics.Path.Direction.CW);
+                c.clipPath(clip);
+                Paint tilePaint = new Paint();
+                tilePaint.setColor(ExpressiveUi.color(MainActivity.this, R.color.ui_panel2));
+                c.drawPath(clip, tilePaint);
+                android.graphics.drawable.Drawable logo = MainActivity.this.getResources()
+                    .getDrawable(bankIcon, MainActivity.this.getTheme());
+                logo.setBounds(4, 4, 32, 32);
+                logo.draw(c);
+            } else {
+                BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
+                mark.measure(android.view.View.MeasureSpec.makeMeasureSpec(36,
+                        android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(36,
+                        android.view.View.MeasureSpec.EXACTLY));
+                mark.layout(0, 0, 36, 36);
+                mark.draw(c);
+            }
             c.restore();
         }
 
