@@ -85,14 +85,18 @@ final class GoalStore {
 
     private static boolean save(Context context, List<Goal> goals) {
         JSONArray arr = new JSONArray();
-        for (Goal g : goals) {
-            JSONObject o = new JSONObject();
-            o.put("id", g.id); o.put("name", g.name); o.put("target", g.targetRials);
-            o.put("due", g.dueMs);
-            JSONArray ca = new JSONArray();
-            for (Long c : g.contributions) ca.put(c);
-            o.put("contributions", ca);
-            arr.put(o);
+        try {
+            for (Goal g : goals) {
+                JSONObject o = new JSONObject();
+                o.put("id", g.id); o.put("name", g.name); o.put("target", g.targetRials);
+                o.put("due", g.dueMs);
+                JSONArray ca = new JSONArray();
+                for (Long c : g.contributions) ca.put(c);
+                o.put("contributions", ca);
+                arr.put(o);
+            }
+        } catch (Exception e) {
+            return false;
         }
         return PlanningStorage.saveArray(context, PREFS, arr);
     }

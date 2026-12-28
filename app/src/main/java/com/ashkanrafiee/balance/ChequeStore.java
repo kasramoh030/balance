@@ -80,11 +80,15 @@ final class ChequeStore {
 
     private static boolean save(Context context, List<Cheque> all) {
         JSONArray arr = new JSONArray();
-        for (Cheque c : all) {
-            JSONObject o = new JSONObject();
-            o.put("id", c.id); o.put("amount", c.amountRials); o.put("payee", c.payee);
-            o.put("sayyad", c.sayyadId); o.put("due", c.dueMs); o.put("done", c.done);
-            arr.put(o);
+        try {
+            for (Cheque c : all) {
+                JSONObject o = new JSONObject();
+                o.put("id", c.id); o.put("amount", c.amountRials); o.put("payee", c.payee);
+                o.put("sayyad", c.sayyadId); o.put("due", c.dueMs); o.put("done", c.done);
+                arr.put(o);
+            }
+        } catch (Exception e) {
+            return false;
         }
         return PlanningStorage.saveArray(context, PREFS, arr);
     }

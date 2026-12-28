@@ -41,8 +41,12 @@ final class CategoryStore {
         JSONObject root = load(context);
         JSONObject o = root.optJSONObject("overrides");
         if (o == null) { o = new JSONObject(); }
-        o.put(sig, category);
-        root.put("overrides", o);
+        try {
+            o.put(sig, category);
+            root.put("overrides", o);
+        } catch (Exception e) {
+            return;
+        }
         PlanningStorage.saveObject(context, PREFS, root);
     }
 
@@ -68,8 +72,12 @@ final class CategoryStore {
         JSONObject root = load(context);
         JSONObject o = root.optJSONObject("budgets");
         if (o == null) { o = new JSONObject(); }
-        if (rials > 0) o.put(category, rials); else o.remove(category);
-        root.put("budgets", o);
+        try {
+            if (rials > 0) o.put(category, rials); else o.remove(category);
+            root.put("budgets", o);
+        } catch (Exception e) {
+            return;
+        }
         PlanningStorage.saveObject(context, PREFS, root);
     }
 

@@ -37,15 +37,19 @@ final class AlertStore {
     static synchronized void saveRules(Context context, List<AlertRules.Rule> rules) {
         JSONObject root = load(context);
         JSONArray arr = new JSONArray();
-        if (rules != null) {
-            for (AlertRules.Rule r : rules) {
-                JSONObject o = new JSONObject();
-                o.put("id", r.id); o.put("type", r.type); o.put("bankKey", r.bankKey);
-                o.put("threshold", r.threshold); o.put("enabled", r.enabled);
-                arr.put(o);
+        try {
+            if (rules != null) {
+                for (AlertRules.Rule r : rules) {
+                    JSONObject o = new JSONObject();
+                    o.put("id", r.id); o.put("type", r.type); o.put("bankKey", r.bankKey);
+                    o.put("threshold", r.threshold); o.put("enabled", r.enabled);
+                    arr.put(o);
+                }
             }
+            root.put("rules", arr);
+        } catch (Exception e) {
+            return;
         }
-        root.put("rules", arr);
         PlanningStorage.saveObject(context, PREFS, root);
     }
 
@@ -64,8 +68,12 @@ final class AlertStore {
         JSONObject root = load(context);
         JSONObject o = root.optJSONObject("fired");
         if (o == null) { o = new JSONObject(); }
-        for (String k : keys) if (k != null) o.put(k, stamp);
-        root.put("fired", o);
+        try {
+            for (String k : keys) if (k != null) o.put(k, stamp);
+            root.put("fired", o);
+        } catch (Exception e) {
+            return;
+        }
         PlanningStorage.saveObject(context, PREFS, root);
     }
 
