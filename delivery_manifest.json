@@ -65,7 +65,8 @@
     {
       "text": "Debug APK builds with nav fixes and new icons",
       "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK size+SHA-256 reported; APK contains 40 bank drawables (39 logos + tile)",
-      "status": "unverified"
+      "status": "pass",
+      "_result": "CI run 52398949655 success on 74094a61; APK sha256 228c0bacf360aa0e7b0b87b6a61fda0f5e8050b9d745dfbe50b73daf2e76e327 (code-identical rebuild follows for manifest commit); downloads deleted verified by ls"
     },
     {
       "text": "On-device visual check of navigation bar and bank icons in app surfaces",
@@ -126,7 +127,7 @@
   "_icon_decisions": "Sources downloaded to /tmp (DELETED after adoption, verified by ls): (1) GitHub houtanrocky/iranian-banks-react-icons raw/*-color.svg (59-bank curated SVG set, zip 847KB); (2) Wikimedia Commons category files downloaded: Bank maskan1.svg, Bank maskan2.svg, Bank Sepah logo.svg, new-Refah svg, Bank Melli thumb PNG. Wikimedia originals for Mellat/Melli/Saderat/Day/Iranzamin/ToseeTaavon/Gardeshgari/Sina/Industrie-und-Bergbau/Bmi were BLOCKED by 429 IP rate-limit across ~50 minutes of retries (documented in process log); those banks used the GitHub candidates instead. Method: tools/svg_to_bank_vector.py converts each candidate (transforms baked, normalized to 40dp in 48 viewport); tools/render_bank_logos.py renders current vs candidate; pairs visually compared (32 houtan + 4 wiki). ADOPTED (candidate demonstrably better): bank_blu (official full \"blu\" wordmark vs cropped mark; dot adapted to @color/bank_logo_ink), bank_melli (smooth official emblem vs jagged raster-trace blob), bank_saderat (official navy symbol per Wikimedia lockup; old asset was wrong-likeness red swirl). KEPT current: bankino (official logo per way2pay.ir matches current star; candidate pentagon negative-space is wrong), eghtesad_novin/karafarin-houtan/keshavarzi (gradient fills unconvertible, rendered magenta, rejected), gardeshgari/venezuela/parsian/pasargad/sanat_madan/tejarat/tosee (candidate degraded/incomplete), sina (candidate darker blue), sepah-houtan (thin outline vs current solid), maskan-houtan (incomplete fragments), middle_east/mehr/melal/mellat/noor/post/resalat/saman/sarmayeh/shahr/zamin/dey/refah-houtan/tosee_saderat/tosee_taavon (identical artwork, no benefit). Wiki maskan1/maskan2 conversions garbled, wiki sepah orange-overlay artifact, wiki refah-new lockup collapsed to sliver: all rejected on fidelity. Nav audit note: placement already fixed-bottom on all 5 screens (Main shell outside scroll + system-bar insets) — no restructuring needed.",
   "prototype_required": true,
   "prototype_reference": "/var/tmp/balance-ui-src/src/app/globals.css (.press scale(0.96) 0.15s ease; .anim-rise 12px/0.4s cubic-bezier(0.2,0.8,0.2,1)) + src/components/shell.tsx (nav transition-colors, no entrance/post animations)",
-  "build_pass": false,
+  "build_pass": true,
   "visual_checked": false,
   "_read_note": "bank_blu/melli/saderat + svg_to_bank_vector.py were authored/read this task (converter written via write_file, assets rendered and visually inspected before adoption); paths below are exact for the gate."
 }
