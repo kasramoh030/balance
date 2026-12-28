@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="planning_jalali_months">
+        <item>فروردین</item><item>اردیبهشت</item><item>خرداد</item>
+        <item>تیر</item><item>مرداد</item><item>شهریور</item>
+        <item>مهر</item><item>آبان</item><item>آذر</item>
+        <item>دی</item><item>بهمن</item><item>اسفند</item>
+    </string-array>
+    <string-array name="planning_gregorian_months">
+        <item>ژانویه</item><item>فوریه</item><item>مارس</item><item>آوریل</item>
+        <item>مه</item><item>ژوئن</item><item>ژوئیه</item><item>اوت</item>
+        <item>سپتامبر</item><item>اکتبر</item><item>نوامبر</item><item>دسامبر</item>
+    </string-array>
+
+    <string name="planning_title">برنامه‌ریزی مالی</string>
+    <string name="planning_subtitle">بودجه، هشدارها، هدف‌ها و گزارش‌ها — همه روی همین دستگاه</string>
+    <string name="planning_settings_title">برنامه‌ریزی مالی</string>
+    <string name="planning_settings_text">دسته‌بندی، بودجه، هشدارهای هوشمند، هدف پس‌انداز، چک‌ها و گزارش ماهانه</string>
+    <string name="planning_saved">ذخیره شد</string>
+    <string name="planning_amount_hint">مبلغ به %1$s</string>
+    <string name="planning_delete">حذف</string>
+
+    <string name="planning_categories_title">دسته‌بندی و بودجه</string>
+    <string name="planning_categories_text">هزینه این ماه بر اساس دسته، با بودجه ماهانه‌ای که خودتان تعیین می‌کنید</string>
+    <string name="cat_salary">حقوق و درآمد</string>
+    <string name="cat_food">خوراکی و خرید روزانه</string>
+    <string name="cat_transport">حمل‌ونقل</string>
+    <string name="cat_bills">قبض و خدمات</string>
+    <string name="cat_health">درمان و سلامت</string>
+    <string name="cat_education">آموزش</string>
+    <string name="cat_shopping">خرید</string>
+    <string name="cat_entertainment">سرگرمی</string>
+    <string name="cat_transfer">انتقال‌ها</string>
+    <string name="cat_other">سایر</string>
+    <string name="cat_set_budget">تعیین بودجه ماهانه</string>
+    <string name="cat_no_budget">بودجه تعیین نشده است</string>
+    <string name="cat_recent_title">تراکنش‌های اخیر — برای تغییر دسته روی موردی بزنید</string>
+    <string name="cat_empty_recent">هنوز تراکنشی نیست</string>
+    <string name="cat_budget_title">بودجه ماهانه</string>
+
+    <string name="planning_alerts_title">هشدارهای هوشمند</string>
+    <string name="planning_alerts_text">موجودی کم، هزینه‌های بزرگ و واریز حقوق</string>
+    <string name="alerts_add_low">هشدار موجودی کم</string>
+    <string name="alerts_add_large">هشدار هزینه بزرگ</string>
+    <string name="alerts_add_salary">هشدار واریز حقوق</string>
+    <string name="alerts_empty">هنوز هشدار تعریف نشده است. از بالا اضافه کنید.</string>
+    <string name="alerts_check_now">بررسی همین حالا</string>
+    <string name="alerts_fired_count">%1$d هشدار ارسال شد</string>
+    <string name="alerts_none_fired">مورد جدیدی نیست</string>
+    <string name="alerts_low_text">%1$s زیر %2$s</string>
+    <string name="alerts_large_text">هزینه‌های بالای %1$s</string>
+    <string name="alerts_salary_text">هنگام واریز حقوق</string>
+    <string name="alerts_no_accounts">هنوز موجودی حسابی پیدا نشده است</string>
+    <string name="alert_channel_name">هشدارهای هوشمند</string>
+    <string name="alert_low_title">موجودی کم شده است</string>
+    <string name="alert_low_body">%1$s اکنون %2$s است</string>
+    <string name="alert_large_title">تراکنش بزرگ</string>
+    <string name="alert_large_body">%1$s</string>
+    <string name="alert_salary_title">حقوق واریز شد</string>
+    <string name="alert_salary_body">%1$s — %2$s</string>
+
+    <string name="planning_goals_title">هدف‌های پس‌انداز</string>
+    <string name="planning_goals_text">هدف‌های مبلغ‌دار با نوار پیشرفت، با واریزهای خودتان</string>
+    <string name="goals_add">هدف جدید</string>
+    <string name="goals_empty">هنوز هدفی نیست. اولین هدف پس‌انداز را بسازید.</string>
+    <string name="goals_name_hint">نام هدف</string>
+    <string name="goals_due_optional">تاریخ سررسید (اختیاری)</string>
+    <string name="goals_add_contribution">افزودن واریز</string>
+    <string name="goals_progress_of">از</string>
+
+    <string name="planning_cheques_title">چک‌ها</string>
+    <string name="planning_cheques_text">سررسید چک‌های صیادی با یادآوری ۳ روز قبل و روز سررسید</string>
+    <string name="cheques_add">چک جدید</string>
+    <string name="cheques_empty">هنوز چکی ثبت نشده است.</string>
+    <string name="cheques_payee_hint">گیرنده چک</string>
+    <string name="cheques_sayyad_hint">شناسه صیاد (اختیاری)</string>
+    <string name="cheques_due_label">تاریخ سررسید</string>
+    <string name="cheques_pick_date">انتخاب تاریخ</string>
+    <string name="cheques_mark_paid">وصول شد</string>
+    <string name="cheques_overdue">سررسید گذشته</string>
+    <string name="cheque_channel_name">یادآوری چک</string>
+    <string name="cheque_soon_title">چک نزدیک سررسید است</string>
+    <string name="cheque_due_title">امروز سررسید چک است</string>
+    <string name="cheque_body">%1$s — %2$s</string>
+
+    <string name="planning_recurring_title">پرداخت‌های تکراری</string>
+    <string name="planning_recurring_text">کسرهای ماهانه‌ای که در سابقه‌تان پیدا شده و آماده ثبت به‌عنوان تعهدند</string>
+    <string name="recurring_empty">هنوز پرداخت ماهانه تکراری پیدا نشده است.</string>
+    <string name="recurring_count">بار</string>
+    <string name="recurring_next">بعدی حدود</string>
+    <string name="recurring_create">ثبت به‌عنوان تعهد ماهانه</string>
+    <string name="recurring_created">تعهد ساخته شد</string>
+
+    <string name="planning_calculator_title">ماشین‌حساب قسط</string>
+    <string name="planning_calculator_text">قسط ماهانه مساوی بر اساس مبلغ وام، نرخ و تعداد قسط</string>
+    <string name="calc_principal_hint">مبلغ وام</string>
+    <string name="calc_rate_hint">نرخ سالانه (٪)</string>
+    <string name="calc_months_hint">تعداد اقساط (ماه)</string>
+    <string name="calc_compute">محاسبه</string>
+    <string name="calc_invalid">مبلغ وام، نرخ و تعداد اقساط را درست وارد کنید.</string>
+    <string name="calc_payment">قسط ماهانه</string>
+    <string name="calc_total_interest">مجموع سود</string>
+    <string name="calc_total">مجموع بازپرداخت</string>
+    <string name="calc_create">ثبت به‌عنوان تعهد ماهانه</string>
+
+    <string name="planning_report_title">گزارش ماهانه</string>
+    <string name="planning_report_text">خلاصه یک ماه با تصویر قابل اشتراک و نمودار ۱۲ ماهه</string>
+    <string name="report_income">دریافت</string>
+    <string name="report_expense">پرداخت</string>
+    <string name="report_net">خالص</string>
+    <string name="report_top_expenses">بزرگ‌ترین پرداخت‌ها</string>
+    <string name="report_save_image">ذخیره تصویر گزارش</string>
+    <string name="report_saved">تصویر گزارش ذخیره شد</string>
+    <string name="report_chart_title">۱۲ ماه اخیر</string>
+    <string name="report_title_text">گزارش ماهانه جیب</string>
+
+    <string name="widget_next_due_title">سررسید بعدی</string>
+    <string name="widget_next_due_empty">سررسیدی ثبت نشده است</string>
+
+    <string name="shortcut_search">جستجوی تراکنش‌ها</string>
+    <string name="shortcut_search_long">جستجو در تاریخچه تراکنش‌ها</string>
+    <string name="shortcut_commitments">تعهدات</string>
+    <string name="shortcut_commitments_long">وام‌ها، بدهی‌ها و سررسیدها</string>
+    <string name="shortcut_planning">برنامه‌ریزی مالی</string>
+    <string name="shortcut_planning_long">بودجه، هشدارها، هدف‌ها و گزارش‌ها</string>
+</resources>

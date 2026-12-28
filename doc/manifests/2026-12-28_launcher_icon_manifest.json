@@ -1,0 +1,84 @@
+{
+  "_instructions": "Created BEFORE coding this task. Previous manifest archived at doc/manifests/2026-12-28_nav_icons_manifest.json. Reference image: user upload Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (yellow character head in black pocket, gray stitching). Icon is modeled after it (composition/colors), drawn as original vector paths.",
+  "task": "Remodel installed (launcher) icon after the user-provided reference image: yellow tilted character head with bar eyes and small mouth, black pocket with gray stitch dashes overlapping it",
+  "surfaces_changed": [
+    "launcher-icon"
+  ],
+  "files_read": [
+    "app/src/main/res/drawable/ic_balance_foreground.xml",
+    "app/src/main/res/drawable/ic_balance_monochrome.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "app/src/main/res/values/icon_colors.xml",
+    "app/src/main/AndroidManifest.xml",
+    "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png"
+  ],
+  "files_edited": [
+    "app/src/main/res/drawable/ic_balance_foreground.xml",
+    "app/src/main/res/drawable/ic_balance_monochrome.xml",
+    "app/src/main/res/values/icon_colors.xml"
+  ],
+  "deleted_files": [],
+  "criteria": [
+    {
+      "text": "Foreground icon matches the reference composition: tilted yellow dome head (upper area) with gray offset shadow, two black bar eyes and small mouth, black pocket sweeping across the lower-right and overlapping the head, orange rim along the pocket edge over the yellow, and gray stitch dashes on the pocket",
+      "metric": "Rendered at 432px (tools/render_bank_logos.py render_drawable on the 108 viewport) and compared side-by-side with the reference in doc/evidence/icon_compare.png; visually inspected by agent; tilt approx -16 degrees matching the reference slant of eyes/pocket edge",
+      "status": "pass"
+    },
+    {
+      "text": "Adaptive icon correctness: 108dp viewport, background/foreground/monochrome wired in ic_launcher and ic_launcher_round, face features inside the center safe zone",
+      "metric": "Both mipmap-anydpi-v26 XMLs reference the new foreground+monochrome; renderer bbox stats show eyes/mouth/head within x/y 21..87 (66-unit safe zone); background color changed #0B1220 -> white #FFFFFF in values/icon_colors.xml (only used by adaptive icons, verified by grep; splash uses launch_window separately)",
+      "status": "pass"
+    },
+    {
+      "text": "Monochrome (themed) icon remains recognizable as a single-color silhouette with eye/mouth cutouts",
+      "metric": "Monochrome vector renders as merged head+pocket silhouette with evenOdd eye/mouth holes; inspected in the same render pass at small size (48px)",
+      "status": "pass"
+    },
+    {
+      "text": "No other assets or brand strings changed; no official asset deleted",
+      "metric": "git diff --name-status vs 1c1ad45e: only ic_balance_foreground.xml, ic_balance_monochrome.xml, values/icon_colors.xml modified (M), zero deletions; app_name Jeyb/جیب untouched",
+      "status": "pass"
+    },
+    {
+      "text": "Debug APK builds with the new icon and contains the icon resources",
+      "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK zip contains ic_balance_foreground and ic_balance_monochrome entries; size+SHA-256 reported",
+      "status": "pass",
+      "_result": "CI run 52401980279 success on 986db6d6; APK sha256 574ed31eb8a7ad81a8075c0d5db6dd008f61261231a131611a56b0b05f93d39a; ic_balance_foreground+monochrome+ic_launcher entries present in APK zip; code-identical rebuild follows for manifest commit"
+    },
+    {
+      "text": "On-device launcher visual check (icon on home screen, light/dark wallpaper, themed monochrome)",
+      "metric": "Emulator/device home-screen screenshot in doc/evidence/launcher_after.png. Sandbox has no /dev/kvm: expected UNVERIFIED and gate BLOCKED on this item — reported, not faked",
+      "status": "unverified"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/icon_compare.png",
+      "surface": "launcher-icon",
+      "captured_from": "asset_render",
+      "notes": "side-by-side: user reference (left) vs rendered new foreground on white + squircle/circle mask previews (right)"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/icon_mono.png",
+      "surface": "launcher-icon",
+      "captured_from": "asset_render",
+      "notes": "monochrome silhouette render at small size"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/launcher_after.png",
+      "surface": "launcher-icon",
+      "captured_from": "device",
+      "notes": "placeholder — no KVM in sandbox; gate must fail until a real capture exists"
+    }
+  ],
+  "asset_removals": [],
+  "prototype_required": false,
+  "prototype_reference": "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (user-provided reference image)",
+  "build_pass": true,
+  "visual_checked": false,
+  "_notes": "Iterations: v1 pocket edge covered right eye+mouth (rejected after side-by-side render); v2 face clear but orange rim crossed right eye and pocket too triangular; v3 rim shortened, pocket rounded; v4 head widened to reference dome proportions, rim hugging edge below mouth. Final compare (doc/evidence/icon_compare.png) visually inspected: tilted yellow head with gray shadow, bar eyes, omega mouth, black pocket with orange rim segment under the mouth and 4 gray stitch dashes; squircle+circle masks keep the whole face visible, pocket bleeds at bottom-right corner as in the reference. Mono silhouette with eye/mouth cutouts inspected in icon_mono.png. Background #0B1220 -> #FFFFFF (only adaptive icons use the color; splash uses launch_window)."
+}

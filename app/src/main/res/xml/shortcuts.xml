@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search_history"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_search"
+        android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ashkanrafiee.balance"
+            android:targetClass="com.ashkanrafiee.balance.HistoryActivity" />
+        <categories android:name="android.intent.action.DEFAULT" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="commitments"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_commitments"
+        android:shortcutLongLabel="@string/shortcut_commitments_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ashkanrafiee.balance"
+            android:targetClass="com.ashkanrafiee.balance.CommitmentsActivity" />
+        <categories android:name="android.intent.action.DEFAULT" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="planning"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_planning"
+        android:shortcutLongLabel="@string/shortcut_planning_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ashkanrafiee.balance"
+            android:targetClass="com.ashkanrafiee.balance.PlanningActivity" />
+        <categories android:name="android.intent.action.DEFAULT" />
+    </shortcut>
+</shortcuts>

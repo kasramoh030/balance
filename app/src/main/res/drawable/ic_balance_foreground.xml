@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher foreground modeled on the user-provided reference: tilted yellow
+<!-- Launcher foreground v5: the reference character scaled to 0.80 inside the
+     adaptive safe zone (hero previously rendered oversized, pocket bleeding to
+     the canvas edge). The adaptive background went back to the previous icon's
+     deep navy #0B1220 and the pocket stitches use the app identity cyan
+     #67E8F9 (previous icon ring color); the character itself still follows the
+     user-provided reference: tilted yellow
      character head (gray offset shadow, bar eyes, small mouth) tucked into a
      black pocket with orange rim and gray stitch dashes. Drawn in unrotated
      local coordinates inside a -16 degree group, matching the reference slant.
@@ -11,6 +16,8 @@
     android:viewportHeight="108">
     <group
         android:rotation="-16"
+        android:scaleX="0.68"
+        android:scaleY="0.68"
         android:pivotX="54"
         android:pivotY="54">
         <!-- Pocket drop shadow (thin crescent at the top-right cusp) -->
@@ -43,11 +50,11 @@
             android:strokeColor="#FFF39C12"
             android:strokeWidth="3.2"
             android:strokeLineCap="round"
-            android:pathData="M44 70 C50 65 57 61 64 58" />
-        <!-- Gray stitch dashes inside the pocket -->
+            android:pathData="M40 76 C47 72 54 69 60 66" />
+        <!-- Identity-cyan stitch dashes inside the pocket -->
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#FF5C5C5C"
+            android:strokeColor="#FF67E8F9"
             android:strokeWidth="4.6"
             android:strokeLineCap="round"
             android:pathData="M40 85 L50 80 M57 76 L67 71 M75 67 L85 61 M91 53 L98 46" />

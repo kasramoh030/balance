@@ -15,6 +15,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <activity android:name=".AboutActivity" android:exported="false" />
         <activity android:name=".OnboardingActivity" android:exported="false" />
@@ -23,6 +24,14 @@
         <activity android:name=".HistoryActivity" android:exported="false" />
         <activity android:name=".CommitmentsActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".PlanningActivity" android:exported="false" android:label="@string/planning_title" />
+        <activity android:name=".CategoriesActivity" android:exported="false" android:label="@string/planning_categories_title" />
+        <activity android:name=".AlertsActivity" android:exported="false" android:label="@string/planning_alerts_title" />
+        <activity android:name=".GoalsActivity" android:exported="false" android:label="@string/planning_goals_title" />
+        <activity android:name=".ChequesActivity" android:exported="false" android:label="@string/planning_cheques_title" />
+        <activity android:name=".RecurringActivity" android:exported="false" android:label="@string/planning_recurring_title" />
+        <activity android:name=".CalculatorActivity" android:exported="false" android:label="@string/planning_calculator_title" />
+        <activity android:name=".ReportActivity" android:exported="false" android:label="@string/planning_report_title" />
         <receiver android:name=".BalanceWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -32,6 +41,22 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/balance_widget_info" />
+        </receiver>
+        <receiver android:name=".NextDueWidgetProvider" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/next_due_widget_info" />
+        </receiver>
+        <receiver android:name=".ChequeAlarmReceiver" android:exported="false" />
+        <receiver android:name=".ChequeBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
         </receiver>
         <service android:name=".BalanceWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS"

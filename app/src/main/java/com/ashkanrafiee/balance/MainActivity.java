@@ -299,6 +299,7 @@ public class MainActivity extends Activity {
 
     private void scheduleReminders() {
         CommitmentReminders.scheduleAll(getApplicationContext());
+        PlanningAlerts.evaluate(getApplicationContext());
     }
 
     /** A speculative history read shares the balance scan's store monitor. Give the visible

@@ -1,84 +1,102 @@
 {
-  "_instructions": "Created BEFORE coding this task. Previous manifest archived at doc/manifests/2026-12-28_nav_icons_manifest.json. Reference image: user upload Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (yellow character head in black pocket, gray stitching). Icon is modeled after it (composition/colors), drawn as original vector paths.",
-  "task": "Remodel installed (launcher) icon after the user-provided reference image: yellow tilted character head with bar eyes and small mouth, black pocket with gray stitch dashes overlapping it",
-  "surfaces_changed": [
-    "launcher-icon"
-  ],
-  "files_read": [
-    "app/src/main/res/drawable/ic_balance_foreground.xml",
-    "app/src/main/res/drawable/ic_balance_monochrome.xml",
-    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-    "app/src/main/res/values/icon_colors.xml",
-    "app/src/main/AndroidManifest.xml",
-    "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png"
-  ],
-  "files_edited": [
-    "app/src/main/res/drawable/ic_balance_foreground.xml",
-    "app/src/main/res/drawable/ic_balance_monochrome.xml",
-    "app/src/main/res/values/icon_colors.xml"
-  ],
-  "deleted_files": [],
-  "criteria": [
-    {
-      "text": "Foreground icon matches the reference composition: tilted yellow dome head (upper area) with gray offset shadow, two black bar eyes and small mouth, black pocket sweeping across the lower-right and overlapping the head, orange rim along the pocket edge over the yellow, and gray stitch dashes on the pocket",
-      "metric": "Rendered at 432px (tools/render_bank_logos.py render_drawable on the 108 viewport) and compared side-by-side with the reference in doc/evidence/icon_compare.png; visually inspected by agent; tilt approx -16 degrees matching the reference slant of eyes/pocket edge",
-      "status": "pass"
-    },
-    {
-      "text": "Adaptive icon correctness: 108dp viewport, background/foreground/monochrome wired in ic_launcher and ic_launcher_round, face features inside the center safe zone",
-      "metric": "Both mipmap-anydpi-v26 XMLs reference the new foreground+monochrome; renderer bbox stats show eyes/mouth/head within x/y 21..87 (66-unit safe zone); background color changed #0B1220 -> white #FFFFFF in values/icon_colors.xml (only used by adaptive icons, verified by grep; splash uses launch_window separately)",
-      "status": "pass"
-    },
-    {
-      "text": "Monochrome (themed) icon remains recognizable as a single-color silhouette with eye/mouth cutouts",
-      "metric": "Monochrome vector renders as merged head+pocket silhouette with evenOdd eye/mouth holes; inspected in the same render pass at small size (48px)",
-      "status": "pass"
-    },
-    {
-      "text": "No other assets or brand strings changed; no official asset deleted",
-      "metric": "git diff --name-status vs 1c1ad45e: only ic_balance_foreground.xml, ic_balance_monochrome.xml, values/icon_colors.xml modified (M), zero deletions; app_name Jeyb/جیب untouched",
-      "status": "pass"
-    },
-    {
-      "text": "Debug APK builds with the new icon and contains the icon resources",
-      "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK zip contains ic_balance_foreground and ic_balance_monochrome entries; size+SHA-256 reported",
-      "status": "pass",
-      "_result": "CI run 52401980279 success on 986db6d6; APK sha256 574ed31eb8a7ad81a8075c0d5db6dd008f61261231a131611a56b0b05f93d39a; ic_balance_foreground+monochrome+ic_launcher entries present in APK zip; code-identical rebuild follows for manifest commit"
-    },
-    {
-      "text": "On-device launcher visual check (icon on home screen, light/dark wallpaper, themed monochrome)",
-      "metric": "Emulator/device home-screen screenshot in doc/evidence/launcher_after.png. Sandbox has no /dev/kvm: expected UNVERIFIED and gate BLOCKED on this item — reported, not faked",
-      "status": "unverified"
-    }
-  ],
-  "evidence": [
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/icon_compare.png",
-      "surface": "launcher-icon",
-      "captured_from": "asset_render",
-      "notes": "side-by-side: user reference (left) vs rendered new foreground on white + squircle/circle mask previews (right)"
-    },
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/icon_mono.png",
-      "surface": "launcher-icon",
-      "captured_from": "asset_render",
-      "notes": "monochrome silhouette render at small size"
-    },
-    {
-      "kind": "screenshot",
-      "path": "doc/evidence/launcher_after.png",
-      "surface": "launcher-icon",
-      "captured_from": "device",
-      "notes": "placeholder — no KVM in sandbox; gate must fail until a real capture exists"
-    }
-  ],
-  "asset_removals": [],
-  "prototype_required": false,
-  "prototype_reference": "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (user-provided reference image)",
-  "build_pass": true,
-  "visual_checked": false,
-  "_notes": "Iterations: v1 pocket edge covered right eye+mouth (rejected after side-by-side render); v2 face clear but orange rim crossed right eye and pocket too triangular; v3 rim shortened, pocket rounded; v4 head widened to reference dome proportions, rim hugging edge below mouth. Final compare (doc/evidence/icon_compare.png) visually inspected: tilted yellow head with gray shadow, bar eyes, omega mouth, black pocket with orange rim segment under the mouth and 4 gray stitch dashes; squircle+circle masks keep the whole face visible, pocket bleeds at bottom-right corner as in the reference. Mono silhouette with eye/mouth cutouts inspected in icon_mono.png. Background #0B1220 -> #FFFFFF (only adaptive icons use the color; splash uses launch_window)."
+ "task": "Add in order: (1) auto transaction categories + monthly budgets, (2) smart alerts, (3) savings goals, (4) shareable monthly report image, (5) recurring-payment detection -> suggestion to create commitment, (6) Sayyad cheque due reminders, (7) installment calculator -> create commitment, (8) next-due widget + launcher shortcuts, (9) 12-month income/expense comparison chart. Plus: launcher icon v5 (hero character scaled 0.80 into adaptive safe zone, background restored to previous identity #0B1220, identity cyan stitch accent) and permanently-signed updatable APK (versionCode 37100 > 37000, versionName 1.28.0; new long-term user keystore; GitHub secrets BALANCE_*; release.yml already supports it).",
+ "created_before_coding": true,
+ "baseline_commit": "1235ca85",
+ "files_edited": [],
+ "_notes": "Read-before-edit done: build.gradle (versionCode 37000/1.27.0, signing.properties ignored, release minify), release.yml (secrets BALANCE_KEYSTORE_BASE64/PASSWORD/ALIAS/KEY_PASSWORD, storeType JKS), ui-redesign-build.yml (debug only), AndroidManifest (no FileProvider, no shortcuts yet), Commitment.create(upsert via CommitmentStore), BalanceData.readTransactions + encrypt/decryptStorePayload, CurrencyHelper.amount, JalaliCalendar (pure Java), CalendarSystem, ExpressiveUi helpers, ProtoIcons enum, CommitmentsActivity scaffold + LockOverlay pattern, Settings buildDataSection, MainActivity.onResume scheduleReminders hook. Existing features verified present (not re-added): history text search/filters/tags, biometric lock, commitment reminders, balance widget, encrypted backup + CSV export, manual cash, hide balances, dark theme. Previous icon (pre-986db6d6): bg #0B1220, cyan #67E8F9 ring, violet #A78BFA pocket. Report image saved via ACTION_CREATE_DOCUMENT (SAF) like History CSV export - no FileProvider in app and no androidx deps (framework only). Secrets API returns 403 for the agent PAT (fine-grained, no admin) - keystore generated locally, saved under /home/user/jeyb-signing/ (NOT in repo), user pastes 4 secrets; criterion on signed release stays unverified until then. One-time uninstall expected when switching to the newly-signed release (signature differs from previous ephemeral debug/upstream keys); all later builds update in place.",
+ "acceptance_criteria": [
+  {
+   "id": 1,
+   "text": "Categories+budgets: MoneyCategories.classify JVM tests pass on >=10 Persian sample texts; per-category monthly budgets persist (encrypted prefs); CategoriesActivity shows current Jalali month spend vs budget and allows manual category override per transaction",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 2,
+   "text": "Smart alerts: rules for low-balance (per bank/account), large transaction, salary deposit; pure AlertDecisions/evaluate logic JVM-tested; notifications posted via framework NotificationManager with per-day/per-sig dedupe; evaluated from MainActivity.onResume on a background thread",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 3,
+   "text": "Savings goals: create goal (name/target/due), add contributions, progress = contributions/target shown as bar+percent; persisted encrypted",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 4,
+   "text": "Monthly report: ReportActivity aggregates chosen Jalali month (in/out/net, category shares, top expenses); report PNG bitmap generated on-device and saved via ACTION_CREATE_DOCUMENT; month aggregation pure logic JVM-tested",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 5,
+   "text": "Recurring detection: JVM tests - >=3 same-amount monthly debits (20-40d intervals) detected with next-date prediction; irregular amounts/intervals not detected; suggestion creates a real MONTHLY Commitment via CommitmentStore.upsert",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 6,
+   "text": "Cheque reminders: cheque (amount/payee/Sayyad id/due) CRUD; alarms at due-3d and due-day 09:00 via ChequeAlarmReceiver + boot/time reschedule; notification posted; persisted encrypted",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 7,
+   "text": "Installment calculator: annuity payment formula JVM-tested against known values (incl. 0% edge); amortization schedule totals reconcile; result can create MONTHLY commitment with correct end date",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 8,
+   "text": "Next-due widget + launcher shortcuts: NextDueWidgetProvider/layout/info registered in manifest showing nearest commitment due+amount, tap opens CommitmentsActivity; shortcuts.xml with >=3 shortcuts (history search, commitments, planning) declared on MainActivity",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 9,
+   "text": "12-month comparison: MonthBuckets JVM test sums 12 Jalali months correctly across year boundary; MonthChartView draws grouped in/out bars for last 12 months in ReportActivity/Planning",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 10,
+   "text": "Icon v5: hero group scale 0.80; rendered bbox margins >=20dp on all sides in 108dp canvas; adaptive bg restored to #0B1220 (previous icon color); stitches identity cyan #67E8F9; OLD/REFERENCE/NEW compare inspected visually; monochrome updated same transform",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 11,
+   "text": "Updatable APK: versionCode 37100 > previous 37000, versionName 1.28.0, applicationId unchanged com.ashkanrafiee.balance; permanent user keystore generated (JKS, outside repo) with cert SHA-256 recorded; signed release APK built by release.yml once user adds BALANCE_* secrets (agent PAT lacks admin: 403) - pending user action, interim debug APK delivered; fastlane changelogs 37100 (en+fa) added",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 12,
+   "text": "Zero deletions vs baseline 1235ca85; 40 bank_* logos untouched; app_name Jeyb/جایب untouched; bottom-nav contracts untouched; new strings in BOTH values and values-fa planning_strings.xml",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 13,
+   "text": "CI ui-redesign debug build green on final commit; delivered APK matches artifacts SHA-256; APK zip contains shortcuts/widget resources and new icon drawables",
+   "status": "unverified",
+   "_result": ""
+  },
+  {
+   "id": 14,
+   "text": "On-device visual check of new screens/icon/widget on a real launcher (expected UNVERIFIED in sandbox: no /dev/kvm)",
+   "status": "unverified",
+   "_result": ""
+  }
+ ],
+ "build_pass": false,
+ "visual_checked": false,
+ "evidence": [
+  "doc/evidence/icon_compare_v5.png"
+ ],
+ "ui_surfaces": [
+  "launcher-icon",
+  "planning screens (categories/alerts/goals/cheques/recurring/calculator/report)"
+ ]
 }

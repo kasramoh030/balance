@@ -131,6 +131,7 @@ public final class SettingsActivity extends Activity {
         buildDisplaySection(body);
         buildSecuritySection(body);
         buildDataSection(body);
+        buildPlanningSection(body);
         buildAboutSection(body);
         loadStats();
     }
@@ -408,6 +409,13 @@ public final class SettingsActivity extends Activity {
             actionRow(content, ProtoIcons.Icon.UNLOCK, R.string.lock_settings_disable, 0, true,
                 () -> openMainDialog("lock"));
         }
+    }
+
+    private void buildPlanningSection(LinearLayout body) {
+        LinearLayout content = section(body, R.string.planning_settings_title, ProtoIcons.Icon.SCALE, 16);
+        actionRow(content, ProtoIcons.Icon.TAG, R.string.planning_title,
+            R.string.planning_settings_text, false,
+            () -> startActivity(new Intent(this, PlanningActivity.class)));
     }
 
     private void buildDataSection(LinearLayout body) {

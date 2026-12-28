@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="planning_jalali_months">
+        <item>Farvardin</item><item>Ordibehesht</item><item>Khordad</item>
+        <item>Tir</item><item>Mordad</item><item>Shahrivar</item>
+        <item>Mehr</item><item>Aban</item><item>Azar</item>
+        <item>Dey</item><item>Bahman</item><item>Esfand</item>
+    </string-array>
+    <string-array name="planning_gregorian_months">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+
+    <string name="planning_title">Financial planning</string>
+    <string name="planning_subtitle">Budgets, alerts, goals and reports — all on this device</string>
+    <string name="planning_settings_title">Financial planning</string>
+    <string name="planning_settings_text">Categories, budgets, smart alerts, savings goals, cheques and monthly reports</string>
+    <string name="planning_saved">Saved</string>
+    <string name="planning_amount_hint">Amount in %1$s</string>
+    <string name="planning_delete">Delete</string>
+
+    <string name="planning_categories_title">Categories and budget</string>
+    <string name="planning_categories_text">This month spending by category, with a monthly budget you control</string>
+    <string name="cat_salary">Salary and income</string>
+    <string name="cat_food">Food and groceries</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_bills">Bills and services</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_education">Education</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_entertainment">Entertainment</string>
+    <string name="cat_transfer">Transfers</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_set_budget">Set monthly budget</string>
+    <string name="cat_no_budget">No budget set</string>
+    <string name="cat_recent_title">Recent movements — tap to change category</string>
+    <string name="cat_empty_recent">No movements yet</string>
+    <string name="cat_budget_title">Monthly budget</string>
+
+    <string name="planning_alerts_title">Smart alerts</string>
+    <string name="planning_alerts_text">Low balance, large expenses and salary deposits</string>
+    <string name="alerts_add_low">Low balance alert</string>
+    <string name="alerts_add_large">Large expense alert</string>
+    <string name="alerts_add_salary">Salary deposit alert</string>
+    <string name="alerts_empty">No alerts yet. Add one above.</string>
+    <string name="alerts_check_now">Check now</string>
+    <string name="alerts_fired_count">%1$d alert(s) sent</string>
+    <string name="alerts_none_fired">Nothing new to report</string>
+    <string name="alerts_low_text">%1$s below %2$s</string>
+    <string name="alerts_large_text">Expenses over %1$s</string>
+    <string name="alerts_salary_text">When salary is deposited</string>
+    <string name="alerts_no_accounts">No account balances found yet</string>
+    <string name="alert_channel_name">Smart alerts</string>
+    <string name="alert_low_title">Low balance</string>
+    <string name="alert_low_body">%1$s is now %2$s</string>
+    <string name="alert_large_title">Large expense</string>
+    <string name="alert_large_body">%1$s</string>
+    <string name="alert_salary_title">Salary deposited</string>
+    <string name="alert_salary_body">%1$s — %2$s</string>
+
+    <string name="planning_goals_title">Savings goals</string>
+    <string name="planning_goals_text">Targets with a progress bar you fill yourself</string>
+    <string name="goals_add">New goal</string>
+    <string name="goals_empty">No goals yet. Create your first savings goal.</string>
+    <string name="goals_name_hint">Goal name</string>
+    <string name="goals_due_optional">Due date (optional)</string>
+    <string name="goals_add_contribution">Add contribution</string>
+    <string name="goals_progress_of">of</string>
+
+    <string name="planning_cheques_title">Cheques</string>
+    <string name="planning_cheques_text">Sayyad cheque due dates with reminders 3 days before and on the day</string>
+    <string name="cheques_add">New cheque</string>
+    <string name="cheques_empty">No cheques tracked yet.</string>
+    <string name="cheques_payee_hint">Payee</string>
+    <string name="cheques_sayyad_hint">Sayyad ID (optional)</string>
+    <string name="cheques_due_label">Due date</string>
+    <string name="cheques_pick_date">Pick date</string>
+    <string name="cheques_mark_paid">Mark as collected</string>
+    <string name="cheques_overdue">Overdue</string>
+    <string name="cheque_channel_name">Cheque reminders</string>
+    <string name="cheque_soon_title">A cheque is due soon</string>
+    <string name="cheque_due_title">A cheque is due today</string>
+    <string name="cheque_body">%1$s — %2$s</string>
+
+    <string name="planning_recurring_title">Recurring payments</string>
+    <string name="planning_recurring_text">Monthly debits detected in your history, ready to track as commitments</string>
+    <string name="recurring_empty">No recurring monthly debits detected yet.</string>
+    <string name="recurring_count">times</string>
+    <string name="recurring_next">Next ~</string>
+    <string name="recurring_create">Track as monthly commitment</string>
+    <string name="recurring_created">Commitment created</string>
+
+    <string name="planning_calculator_title">Installment calculator</string>
+    <string name="planning_calculator_text">Equal monthly installments from loan amount, rate and term</string>
+    <string name="calc_principal_hint">Loan amount</string>
+    <string name="calc_rate_hint">Annual rate (%)</string>
+    <string name="calc_months_hint">Installments (months)</string>
+    <string name="calc_compute">Calculate</string>
+    <string name="calc_invalid">Please enter a loan amount, a rate and a number of months.</string>
+    <string name="calc_payment">Monthly installment</string>
+    <string name="calc_total_interest">Total interest</string>
+    <string name="calc_total">Total repayment</string>
+    <string name="calc_create">Track as monthly commitment</string>
+
+    <string name="planning_report_title">Monthly report</string>
+    <string name="planning_report_text">One month summary with a shareable image and the 12-month chart</string>
+    <string name="report_income">Received</string>
+    <string name="report_expense">Spent</string>
+    <string name="report_net">Net</string>
+    <string name="report_top_expenses">Largest expenses</string>
+    <string name="report_save_image">Save report image</string>
+    <string name="report_saved">Report image saved</string>
+    <string name="report_chart_title">Last 12 months</string>
+    <string name="report_title_text">Jeyb monthly report</string>
+
+    <string name="widget_next_due_title">Next due</string>
+    <string name="widget_next_due_empty">Nothing scheduled</string>
+
+    <string name="shortcut_search">Search transactions</string>
+    <string name="shortcut_search_long">Search history</string>
+    <string name="shortcut_commitments">Commitments</string>
+    <string name="shortcut_commitments_long">Loans, debts and schedules</string>
+    <string name="shortcut_planning">Financial planning</string>
+    <string name="shortcut_planning_long">Budgets, alerts, goals and reports</string>
+</resources>
