@@ -115,7 +115,7 @@ final class SparklineView extends View {
         for (int i = 1; i < n - 1; i++) {
             float midX = (xs[i] + xs[i + 1]) / 2f;
             float midY = (ys[i] + ys[i + 1]) / 2f;
-            line.quadraticBezierTo(xs[i], ys[i], midX, midY);
+            line.quadTo(xs[i], ys[i], midX, midY);
         }
         line.lineTo(xs[n - 1], ys[n - 1]);
 
