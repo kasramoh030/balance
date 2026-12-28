@@ -43,7 +43,8 @@
     {
       "text": "Debug APK builds with the new icon and contains the icon resources",
       "metric": "GitHub Actions run conclusion=success on pushed HEAD; APK zip contains ic_balance_foreground and ic_balance_monochrome entries; size+SHA-256 reported",
-      "status": "unverified"
+      "status": "pass",
+      "_result": "CI run 52401980279 success on 986db6d6; APK sha256 574ed31eb8a7ad81a8075c0d5db6dd008f61261231a131611a56b0b05f93d39a; ic_balance_foreground+monochrome+ic_launcher entries present in APK zip; code-identical rebuild follows for manifest commit"
     },
     {
       "text": "On-device launcher visual check (icon on home screen, light/dark wallpaper, themed monochrome)",
@@ -77,7 +78,7 @@
   "asset_removals": [],
   "prototype_required": false,
   "prototype_reference": "/home/user/uploads/Screenshot_2026-12-29-02-01-48-486_com.openai.chatgpt.png (user-provided reference image)",
-  "build_pass": false,
+  "build_pass": true,
   "visual_checked": false,
   "_notes": "Iterations: v1 pocket edge covered right eye+mouth (rejected after side-by-side render); v2 face clear but orange rim crossed right eye and pocket too triangular; v3 rim shortened, pocket rounded; v4 head widened to reference dome proportions, rim hugging edge below mouth. Final compare (doc/evidence/icon_compare.png) visually inspected: tilted yellow head with gray shadow, bar eyes, omega mouth, black pocket with orange rim segment under the mouth and 4 gray stitch dashes; squircle+circle masks keep the whole face visible, pocket bleeds at bottom-right corner as in the reference. Mono silhouette with eye/mouth cutouts inspected in icon_mono.png. Background #0B1220 -> #FFFFFF (only adaptive icons use the color; splash uses launch_window)."
 }
