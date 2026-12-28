@@ -67,6 +67,8 @@ final class BottomNav {
                 ExpressiveUi.dp(activity, 22), ExpressiveUi.dp(activity, 22)));
             TextView text = ExpressiveUi.label(activity, label, 11.5f, ink);
             text.setTypeface(Fonts.medium(activity));
+            text.setSingleLine(true);
+            text.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(-2, -2);
             textLp.topMargin = ExpressiveUi.dp(activity, 2);
             item.addView(text, textLp);

@@ -1950,7 +1950,9 @@ public class MainActivity extends Activity {
             LinearLayout shell = ExpressiveUi.column(context);
             shell.setPadding(ExpressiveUi.dp(context, 20), ExpressiveUi.dp(context, 12),
                 ExpressiveUi.dp(context, 20), ExpressiveUi.dp(context, 10));
-            addView(shell, new FrameLayout.LayoutParams(-1, -1));
+            int shellWidth = context.getResources().getConfiguration().screenWidthDp > 640
+                ? ExpressiveUi.dp(context, 640) : -1;
+            addView(shell, new FrameLayout.LayoutParams(shellWidth, -1, Gravity.CENTER_HORIZONTAL));
 
             boolean largeText = getResources().getConfiguration().fontScale >= 1.3f;
             LinearLayout header = largeText ? ExpressiveUi.column(context) : ExpressiveUi.row(context);
@@ -2786,7 +2788,14 @@ public class MainActivity extends Activity {
         }
 
         private View bankBadge(String canonicalName) {
-            // The prototype's BankMark: full-bleed gradient tile with the bank's white glyph.
+            int bankIcon = BankIcon.iconFor(canonicalName);
+            if (bankIcon != 0) {
+                ImageView logo = new ImageView(this);
+                logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
+                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                logo.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
+                return logo;
+            }
             return new BankMarkView(MainActivity.this, canonicalName);
         }
 
@@ -4217,7 +4226,18 @@ public class MainActivity extends Activity {
         /** Uses the canonical (English) name so a bank's badge stays stable across languages: the bank's
          *  brand icon when one is available, otherwise the colored square with the bank's initials. */
         void bankBadge(Canvas c, String canonicalName, float x, float centerY) {
-            // The prototype's BankMark tile, drawn into this canvas at 36px.
+            int bankIcon = BankIcon.iconFor(canonicalName);
+            if (bankIcon != 0) {
+                android.graphics.drawable.Drawable logo = MainActivity.this.getResources()
+                    .getDrawable(bankIcon, MainActivity.this.getTheme());
+                c.save();
+                c.translate(x, centerY);
+                logo.setBounds(-18, -18, 18, 18);
+                logo.draw(c);
+                c.restore();
+                return;
+            }
+            // No shipped artwork for this bank: the BankMark tile into this canvas at 36px.
             BankMarkView mark = new BankMarkView(MainActivity.this, canonicalName);
             mark.measure(android.view.View.MeasureSpec.makeMeasureSpec(36,
                     android.view.View.MeasureSpec.EXACTLY),

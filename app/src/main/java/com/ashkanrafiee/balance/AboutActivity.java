@@ -113,6 +113,8 @@ public final class AboutActivity extends Activity {
         footerColor = color(R.color.footer);
         fg = color(R.color.fg);
         getWindow().setStatusBarColor(bg);
+        if (android.os.Build.VERSION.SDK_INT >= 30)
+            getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarColor(bg);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
         boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
@@ -141,7 +143,7 @@ public final class AboutActivity extends Activity {
         FrameLayout host = new FrameLayout(this);
         host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
-        int width = getResources().getConfiguration().screenWidthDp > 600 ? dp(600) : -1;
+        int width = getResources().getConfiguration().screenWidthDp > 640 ? dp(640) : -1;
         host.addView(root, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER_HORIZONTAL));
 
         lockOverlay = new LockOverlay(this);

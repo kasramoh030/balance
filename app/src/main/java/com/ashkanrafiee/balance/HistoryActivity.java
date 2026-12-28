@@ -717,6 +717,8 @@ public final class HistoryActivity extends Activity {
         warnFg = color(R.color.warn);
         warnBg = color(R.color.warn_bg);
         getWindow().setStatusBarColor(bg);
+        if (android.os.Build.VERSION.SDK_INT >= 30)
+            getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarColor(bg);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
         refreshDates();
@@ -726,23 +728,28 @@ public final class HistoryActivity extends Activity {
         root.setBackgroundColor(bg);
         root.setPadding(dp(20), dp(10), dp(20), dp(14));
         root.setOnApplyWindowInsetsListener((v, i) -> {
-            int top = 0, bottom = 0;
+            int top = 0, bottom = 0, left = 0, right = 0;
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets x = i.getInsets(android.view.WindowInsets.Type.systemBars());
                 top = x.top;
                 bottom = x.bottom;
+                left = x.left;
+                right = x.right;
             } else {
                 top = i.getSystemWindowInsetTop();
                 bottom = i.getSystemWindowInsetBottom();
+                left = i.getSystemWindowInsetLeft();
+                right = i.getSystemWindowInsetRight();
             }
-            v.setPadding(dp(20), top + dp(14), dp(20), bottom + dp(14));
+            v.setPadding(left + dp(20), top + dp(14), right + dp(20), bottom + dp(14));
             statusInsetTop = top;
             return i;
         });
         FrameLayout host = new FrameLayout(this);
         host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
-        host.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        int rootWidth = getResources().getConfiguration().screenWidthDp > 640 ? dp(640) : -1;
+        host.addView(root, new FrameLayout.LayoutParams(rootWidth, -1, Gravity.CENTER_HORIZONTAL));
 
         rootLayout = root;
         headerView = buildHeader();
@@ -1585,7 +1592,7 @@ public final class HistoryActivity extends Activity {
             ? ExpressiveUi.color(this, R.color.expressive_on_primary) : fg, medium());
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
+        chip.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         chip.setPadding(dp(12), dp(7), dp(12), dp(7));
         chip.setMinimumHeight(dp(40));
         if (icon != null) {
@@ -1938,7 +1945,7 @@ public final class HistoryActivity extends Activity {
             ? ExpressiveUi.color(this, R.color.expressive_on_primary) : fg, medium());
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
+        chip.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         chip.setPadding(dp(6), dp(8), dp(6), dp(8));
         if (id == DIR_DEPOSIT || id == DIR_WITHDRAWAL) {
             ProtoIcons.Icon seg = id == DIR_DEPOSIT ? ProtoIcons.Icon.DEPOSIT
@@ -1970,7 +1977,7 @@ public final class HistoryActivity extends Activity {
             ? ExpressiveUi.color(this, R.color.expressive_on_primary) : fg, medium());
         chip.setGravity(Gravity.CENTER);
         chip.setSingleLine(true);
-        chip.setAutoSizeTextTypeWithDefaults(android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
+        chip.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         chip.setPadding(dp(12), dp(7), dp(12), dp(7));
         chip.setMinimumHeight(dp(40));
         chip.setBackground(ExpressiveUi.ripple(this,
@@ -3392,6 +3399,8 @@ public final class HistoryActivity extends Activity {
         hero.addView(topRow, new LinearLayout.LayoutParams(-1, -2));
 
         TextView netView = bold(signedAmount(lists.total, lists.totalHasCash), 30, onPrimary);
+        netView.setSingleLine(true);
+        netView.setAutoSizeTextTypeUniformWithConfiguration(19, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams netLp = new LinearLayout.LayoutParams(-1, -2);
         netLp.topMargin = dp(6);
         hero.addView(netView, netLp);

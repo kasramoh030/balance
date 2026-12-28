@@ -295,6 +295,8 @@ public final class CommitmentsActivity extends Activity {
         super.onCreate(state);
         ThemeColorHelper.apply(this);
         LargeScreenOrientation.apply(this);
+        if (android.os.Build.VERSION.SDK_INT >= 30)
+            getWindow().setDecorFitsSystemWindows(false);
         // A draft snapshotted before rotation or process death comes back with the screen; the
         // next unlocked resume reopens it, exactly like a plain pause round-trip.
         if (state != null) pendingEditorDraft = Draft.readFrom(state);
@@ -337,7 +339,7 @@ public final class CommitmentsActivity extends Activity {
                 left = i.getSystemWindowInsetLeft();
                 right = i.getSystemWindowInsetRight();
             }
-            v.setPadding(left + dp(16), top + dp(12), right + dp(16), bottom + dp(24));
+            v.setPadding(left + dp(20), top + dp(12), right + dp(20), bottom + dp(24));
             return i;
         });
         scroll.addView(root, new LinearLayout.LayoutParams(-1, -2));
@@ -351,11 +353,11 @@ public final class CommitmentsActivity extends Activity {
             int bottom = android.os.Build.VERSION.SDK_INT >= 30
                 ? i.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
                 : i.getSystemWindowInsetBottom();
-            v.setPadding(0, 0, 0, bottom + dp(12));
+            v.setPadding(0, 0, 0, bottom + dp(14));
             return i;
         });
         column.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        column.addView(BottomNav.create(this, BottomNav.TAB_COMMITMENTS), margin(16, 10, 16, 0));
+        column.addView(BottomNav.create(this, BottomNav.TAB_COMMITMENTS), margin(20, 12, 20, 0));
         host.addView(column, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER_HORIZONTAL));
         lockOverlay = new LockOverlay(this);
         lockOverlay.setUnlockListener(() -> {
@@ -895,6 +897,8 @@ public final class CommitmentsActivity extends Activity {
         tileLabel.setCompoundDrawablePadding(dp(4));
         tile.addView(tileLabel);
         TextView amount = bold(signedAmount(value), overview ? 26 : 16, color(ink));
+        amount.setSingleLine(true);
+        amount.setAutoSizeTextTypeUniformWithConfiguration(11, overview ? 26 : 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         tile.addView(amount, margin(0, 3, 0, 0));
         return tile;
     }

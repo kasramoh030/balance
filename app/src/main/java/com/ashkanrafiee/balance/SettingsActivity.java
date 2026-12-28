@@ -74,6 +74,8 @@ public final class SettingsActivity extends Activity {
         divider = color(R.color.divider);
         negative = color(R.color.negative);
         getWindow().setStatusBarColor(bg);
+        if (android.os.Build.VERSION.SDK_INT >= 30)
+            getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarColor(bg);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
 
@@ -100,7 +102,7 @@ public final class SettingsActivity extends Activity {
         FrameLayout host = new FrameLayout(this);
         host.setBackground(GlowDrawables.aura(this));
         setContentView(host);
-        int width = getResources().getConfiguration().screenWidthDp > 600 ? dp(600) : -1;
+        int width = getResources().getConfiguration().screenWidthDp > 640 ? dp(640) : -1;
         host.addView(root, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER_HORIZONTAL));
 
         lockOverlay = new LockOverlay(this);
@@ -156,7 +158,7 @@ public final class SettingsActivity extends Activity {
         head.addView(tile, new LinearLayout.LayoutParams(dp(40), dp(40)));
         TextView headTitle = ExpressiveUi.heading(this, getString(titleRes), 19);
         headTitle.setTextColor(fg);
-        LinearLayout.LayoutParams headTitleLp = new LinearLayout.LayoutParams(-2, -2);
+        LinearLayout.LayoutParams headTitleLp = new LinearLayout.LayoutParams(0, -2, 1);
         headTitleLp.setMarginStart(dp(12));
         head.addView(headTitle, headTitleLp);
         sec.addView(head);
@@ -199,9 +201,11 @@ public final class SettingsActivity extends Activity {
             chip.setGravity(Gravity.CENTER);
             chip.setSingleLine(true);
             chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            chip.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             chip.setMinimumHeight(dp(44));
             chip.setPadding(dp(6), dp(10), dp(6), dp(10));
-            if (icons != null && icons[i] != null) {
+            if (icons != null && icons[i] != null
+                && getResources().getConfiguration().fontScale < 1.3f) {
                 // Selected sits on solid primary: detail flips to white (.bg-p rule).
                 android.graphics.drawable.Drawable icon = active
                     ? ProtoIcons.onSolid(this, icons[i], ink)
@@ -338,10 +342,11 @@ public final class SettingsActivity extends Activity {
         };
         String selected = ThemeColorHelper.themeColor(this);
         LinearLayout grid = ExpressiveUi.column(this);
-        for (int rowStart = 0; rowStart < choices.length; rowStart += 4) {
+        int columns = getResources().getConfiguration().screenWidthDp < 340 ? 2 : 4;
+        for (int rowStart = 0; rowStart < choices.length; rowStart += columns) {
             LinearLayout row = ExpressiveUi.row(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            for (int i = rowStart; i < Math.min(rowStart + 4, choices.length); i++) {
+            for (int i = rowStart; i < Math.min(rowStart + columns, choices.length); i++) {
                 boolean active = choices[i].equals(selected);
                 LinearLayout cell = ExpressiveUi.column(this);
                 cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -364,6 +369,7 @@ public final class SettingsActivity extends Activity {
                 TextView label = text(labels[i], 12, fg, medium());
                 label.setSingleLine(true);
                 label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                label.setMaxLines(2);
                 cell.addView(label, margin(0, 6, 0, 0));
                 final String choice = choices[i];
                 cell.setOnClickListener(v -> {
@@ -438,6 +444,8 @@ public final class SettingsActivity extends Activity {
         tile.setPadding(dp(8), dp(12), dp(8), dp(12));
         tile.setBackground(ExpressiveUi.shape(this, panel2, 16));
         TextView value = ExpressiveUi.heading(this, "…", 22);
+        value.setSingleLine(true);
+        value.setAutoSizeTextTypeUniformWithConfiguration(13, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         value.setTextColor(accent);
         value.setGravity(Gravity.CENTER_HORIZONTAL);
         tile.addView(value);
