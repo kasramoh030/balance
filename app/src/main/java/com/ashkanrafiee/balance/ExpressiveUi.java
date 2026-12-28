@@ -41,6 +41,34 @@ final class ExpressiveUi {
 
     static int dp(View view, float value) { return dp(view.getContext(), value); }
 
+    static final int ANIM_RISE = 0;
+    static final int ANIM_FADE_SCALE = 1;
+    static final int ANIM_SLIDE_END = 2;
+
+    /** One-shot entrance used across the screens: each surface gets its own motion (cards
+     *  rise, heroes settle from a slight scale, rows slide in from the end side), staggered
+     *  by index so a screen assembles instead of flashing in all at once. */
+    static void animateIn(View view, int kind, int index) {
+        if (view == null) return;
+        long delay = Math.min(index, 8) * 55L;
+        view.setAlpha(0f);
+        if (kind == ANIM_FADE_SCALE) {
+            view.setScaleX(.96f);
+            view.setScaleY(.96f);
+        } else if (kind == ANIM_SLIDE_END) {
+            boolean rtl = view.getContext().getResources().getConfiguration()
+                .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            view.setTranslationX(dp(view, 18) * (rtl ? -1f : 1f));
+        } else {
+            view.setTranslationY(dp(view, 18));
+        }
+        view.animate().alpha(1f).translationX(0f).translationY(0f)
+            .scaleX(1f).scaleY(1f)
+            .setDuration(340).setStartDelay(delay)
+            .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f))
+            .start();
+    }
+
     static GradientDrawable shape(Context context, int fill, float radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(fill);

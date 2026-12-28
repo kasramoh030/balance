@@ -7,6 +7,8 @@
         <item name="android:windowLightStatusBar">@bool/is_light_status_bar</item>
         <item name="android:statusBarColor">@color/status_bar</item>
         <item name="android:navigationBarColor">@color/nav_bar</item>
+        <item name="android:windowEnterAnimation">@anim/activity_enter</item>
+        <item name="android:windowExitAnimation">@anim/activity_exit</item>
     </style>
     <style name="BalanceNavigationTheme" parent="@style/BalanceBaseTheme" />
     <style name="AppTheme" parent="@style/BalanceNavigationTheme">

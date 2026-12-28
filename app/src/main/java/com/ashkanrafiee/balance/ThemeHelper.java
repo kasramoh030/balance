@@ -35,7 +35,7 @@ public final class ThemeHelper {
     /** The stored theme value (one of the {@code THEME_*} constants). Defaults to following the system. */
     public static String theme(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_THEME, THEME_SYSTEM);
+            .getString(KEY_THEME, THEME_LIGHT);
     }
 
     public static void setTheme(Context context, String value) {

@@ -141,6 +141,8 @@ public final class SettingsActivity extends Activity {
 
     /** A prototype Section card: rounded-[30px] panel, icon tile + 19px title, stacked content.
      *  Adds the card to {@code parent} and returns its body column. */
+    private int sectionAnimIndex;
+
     private LinearLayout section(LinearLayout parent, int titleRes, ProtoIcons.Icon iconRes, int topMargin) {
         LinearLayout sec = ExpressiveUi.column(this);
         sec.setBackground(ExpressiveUi.shape(this, panel, 30));
@@ -165,6 +167,7 @@ public final class SettingsActivity extends Activity {
         LinearLayout content = ExpressiveUi.column(this);
         sec.addView(content, margin(0, 16, 0, 0));
         parent.addView(sec, margin(0, topMargin, 0, 0));
+        ExpressiveUi.animateIn(sec, ExpressiveUi.ANIM_RISE, sectionAnimIndex++);
         return content;
     }
 
@@ -258,6 +261,7 @@ public final class SettingsActivity extends Activity {
         row.addView(labels, labelsLp);
         row.setOnClickListener(v -> action.run());
         parent.addView(row, margin(0, 12, 0, 0));
+        ExpressiveUi.animateIn(row, ExpressiveUi.ANIM_SLIDE_END, Math.min(parent.getChildCount(), 10));
         return row;
     }
 
@@ -285,7 +289,9 @@ public final class SettingsActivity extends Activity {
             }), margin(0, 8, 0, 0));
 
         sectionLabel(content, R.string.settings_color_label, 20);
-        content.addView(paletteGrid(), margin(0, 8, 0, 0));
+        View palette = paletteGrid();
+        ExpressiveUi.animateIn(palette, ExpressiveUi.ANIM_FADE_SCALE, 2);
+        content.addView(palette, margin(0, 8, 0, 0));
 
         sectionLabel(content, R.string.settings_currency_label, 20);
         String currency = CurrencyHelper.currency(this);
@@ -452,6 +458,7 @@ public final class SettingsActivity extends Activity {
         tile.addView(text(getString(labelRes), 12, muted), margin(0, 2, 0, 0));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         if (parent.getChildCount() > 0) lp.setMarginStart(dp(8));
+        ExpressiveUi.animateIn(tile, ExpressiveUi.ANIM_RISE, parent.getChildCount());
         parent.addView(tile, lp);
         return value;
     }

@@ -172,6 +172,7 @@ public final class AboutActivity extends Activity {
         aboutTitle.setTypeface(Fonts.medium(this));
         bar.addView(aboutTitle, titleParams);
         root.addView(bar, margin(0, 0, 0, 16));
+        bar.post(() -> ExpressiveUi.animateIn(bar, ExpressiveUi.ANIM_FADE_SCALE, 0));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
@@ -194,6 +195,10 @@ public final class AboutActivity extends Activity {
         body.addView(info(getString(R.string.about_website_label), "balance.ashkanrafiee.com", APP_WEBSITE), margin(0, 0, 0, 8));
         body.addView(info(getString(R.string.about_suggestions_label), "github.com/ashkanrafiee/balance/issues", ISSUES_URL), margin(0, 0, 0, 8));
         body.addView(info(getString(R.string.about_donate_label), "balance.ashkanrafiee.com/#donate", DONATION_URL), margin(0, 0, 0, 20));
+        body.post(() -> {
+            for (int i = 0; i < body.getChildCount(); i++)
+                ExpressiveUi.animateIn(body.getChildAt(i), ExpressiveUi.ANIM_RISE, i);
+        });
 
         TextView footerView = text(getString(R.string.about_footer, appVersion()), 11, footerColor);
         footerView.setGravity(Gravity.CENTER);

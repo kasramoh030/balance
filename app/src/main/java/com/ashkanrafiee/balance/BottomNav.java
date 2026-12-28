@@ -77,12 +77,21 @@ final class BottomNav {
             item.setFocusable(true);
             final int tab = i;
             item.setOnClickListener(v -> {
+                v.animate().scaleX(.9f).scaleY(.9f).setDuration(90)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(140).start())
+                    .start();
                 if (tab != activeTab) go(activity, tab);
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) lp.setMarginStart(ExpressiveUi.dp(activity, 4));
             bar.addView(item, lp);
         }
+        bar.post(() -> {
+            ExpressiveUi.animateIn(bar, ExpressiveUi.ANIM_RISE, 0);
+            for (int i = 0; i < bar.getChildCount(); i++)
+                ExpressiveUi.animateIn(bar.getChildAt(i), ExpressiveUi.ANIM_RISE, i + 1);
+        });
         return bar;
     }
 

@@ -196,6 +196,9 @@ public final class HistoryActivity extends Activity {
      *  Like the filter it shapes the hero, the breakdown and the export, and it survives rotation
      *  through the saved state; never persisted across sessions. */
     private String searchQuery = "";
+    private boolean historyEntranceDone;
+    private boolean filterBarAnimated;
+    private boolean animateNextExpand;
 
     /** The narrowing the breakdown was last expanded for. While any narrowing is active
      *  (text search, tags, banks, accounts, or the direction/date filter) every matching
@@ -1541,6 +1544,10 @@ public final class HistoryActivity extends Activity {
             sumLp.topMargin = dp(6);
             filterBar.addView(summary, sumLp);
         }
+        if (!filterBarAnimated) {
+            filterBarAnimated = true;
+            filterBar.post(() -> ExpressiveUi.animateIn(filterBar, ExpressiveUi.ANIM_RISE, 0));
+        }
     }
 
     /** One compact tag-filter action; the picker keeps the potentially long selection out of the
@@ -2213,6 +2220,25 @@ public final class HistoryActivity extends Activity {
     }
 
     /** Applies one of the clearly-bounded date presets, recomputing its bounds against "now". */
+    /** Clears every narrowing at once: the empty state's way back to the full history. */
+    private void clearAllFilters() {
+        selectedBanks.clear();
+        selectedAccounts.clear();
+        selectedTags.clear();
+        accountBank = null;
+        scopeChoicesCache = null;
+        filter = Filter.ALL;
+        rebuildHeader();
+        rebuildFilterBar();
+        if (searchInput != null) {
+            searchInput.setText("");
+            flushSearch();
+        } else {
+            searchQuery = "";
+            render();
+        }
+    }
+
     private void applyRange(int preset) {
         filter = rangePreset(filter, preset, now(), iranCalendar);
         render();
@@ -3056,6 +3082,11 @@ public final class HistoryActivity extends Activity {
                         expandForNarrowing(expansionKey, expansionActive, lists.years);
                         renderYears(body, allYears);
                     }
+                    if (!historyEntranceDone) {
+                        historyEntranceDone = true;
+                        for (int i = 0; i < body.getChildCount(); i++)
+                            ExpressiveUi.animateIn(body.getChildAt(i), ExpressiveUi.ANIM_RISE, i);
+                    }
                     body.setVisibility(View.VISIBLE);
                     if (resetScrollForScope) {
                         cancelPendingScroll();
@@ -3352,6 +3383,20 @@ public final class HistoryActivity extends Activity {
         msg.setGravity(Gravity.CENTER);
         msg.setPadding(dp(8), dp(18), dp(8), 0);
         wrap.addView(msg, new LinearLayout.LayoutParams(-2, -2));
+        if (filter.isActive() || filter.direction != DIR_ALL || isSearching()
+            || !selectedTags.isEmpty() || !selectedBanks.isEmpty() || !selectedAccounts.isEmpty()) {
+            TextView clear = text(getString(R.string.history_clear_filters), 14, accent, medium());
+            clear.setGravity(Gravity.CENTER);
+            clear.setPadding(dp(20), dp(10), dp(20), dp(11));
+            clear.setBackground(ExpressiveUi.ripple(this,
+                ExpressiveUi.shape(this, chipBg, ExpressiveUi.RADIUS_PILL)));
+            clear.setClickable(true);
+            clear.setFocusable(true);
+            LinearLayout.LayoutParams clearLp = new LinearLayout.LayoutParams(-2, -2);
+            clearLp.topMargin = dp(16);
+            clear.setOnClickListener(v -> clearAllFilters());
+            wrap.addView(clear, clearLp);
+        }
         body.addView(wrap, margin(12, 0, 12, 0));
     }
 
@@ -3597,6 +3642,9 @@ public final class HistoryActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(historyHeading(getString(R.string.history_breakdown), 18),
             new LinearLayout.LayoutParams(0, -2, 1));
+        TextView shownCount = text(getResources().getQuantityString(
+            R.plurals.history_n_tx, quantity(shown), shown), 12, muted, medium());
+        row.addView(shownCount);
 
 
 
@@ -3843,7 +3891,8 @@ public final class HistoryActivity extends Activity {
         head.setFocusable(true);
         head.setPaddingRelative(dp(4), dp(10), dp(4), dp(10));
         head.setOnClickListener(v -> {
-            if (open) expandedYears.remove(y.key()); else expandedYears.add(y.key());
+            if (open) expandedYears.remove(y.key());
+            else { expandedYears.add(y.key()); animateNextExpand = true; }
             renderYears((LinearLayout) box.getParent(), allYears);
         });
         ImageView chevron = new ImageView(this);
@@ -3882,6 +3931,10 @@ public final class HistoryActivity extends Activity {
             monthsHost.setOrientation(LinearLayout.VERTICAL);
             monthsHost.setPadding(0, dp(6), 0, dp(4));
             renderMonths(monthsHost, y.months);
+            if (animateNextExpand) {
+                animateNextExpand = false;
+                monthsHost.post(() -> ExpressiveUi.animateIn(monthsHost, ExpressiveUi.ANIM_RISE, 0));
+            }
             LinearLayout.LayoutParams monthsParams = new LinearLayout.LayoutParams(-1, -2);
             monthsParams.topMargin = dp(4);
             box.addView(monthsHost, monthsParams);
@@ -3920,7 +3973,8 @@ public final class HistoryActivity extends Activity {
         head.setClickable(true);
         head.setFocusable(true);
         head.setOnClickListener(v -> {
-            if (open) expandedMonths.remove(m.key()); else expandedMonths.add(m.key());
+            if (open) expandedMonths.remove(m.key());
+            else { expandedMonths.add(m.key()); animateNextExpand = true; }
             renderMonths(monthsHost, months);
         });
         ImageView chevron = new ImageView(this);
@@ -3966,12 +4020,24 @@ public final class HistoryActivity extends Activity {
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
             cp.topMargin = dp(12);
             box.addView(chips, cp);
+            if (m.dep.signum() > 0 && m.wit.signum() < 0) {
+                View track = depWitTrack(m.dep, m.wit);
+                if (track != null) {
+                    LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(6));
+                    tp.topMargin = dp(10);
+                    box.addView(track, tp);
+                }
+            }
         }
 
         if (open) {
             LinearLayout inner = new LinearLayout(this);
             inner.setOrientation(LinearLayout.VERTICAL);
             renderDays(inner, m.days);
+            if (animateNextExpand) {
+                animateNextExpand = false;
+                inner.post(() -> ExpressiveUi.animateIn(inner, ExpressiveUi.ANIM_RISE, 0));
+            }
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(-1, -2);
             ip.topMargin = dp(16);
             box.addView(inner, ip);
@@ -4029,8 +4095,10 @@ public final class HistoryActivity extends Activity {
                 renderDays(daysHost, days);
             } else if (loadedDayPages.containsKey(g.key())) {
                 expandedDays.add(g.key());
+                animateNextExpand = true;
                 renderDays(daysHost, days);
             } else {
+                animateNextExpand = true;
                 loadDayPage(g.key(), null, false);
             }
         });
@@ -4093,6 +4161,10 @@ public final class HistoryActivity extends Activity {
             LinearLayout.LayoutParams rowsLp = new LinearLayout.LayoutParams(-1, -2);
             rowsLp.topMargin = dp(12);
             box.addView(rows, rowsLp);
+            if (animateNextExpand) {
+                animateNextExpand = false;
+                rows.post(() -> ExpressiveUi.animateIn(rows, ExpressiveUi.ANIM_RISE, 0));
+            }
             box.addView(pageControls(g, page), margin(0, 4, 0, 2));
         }
         return box;

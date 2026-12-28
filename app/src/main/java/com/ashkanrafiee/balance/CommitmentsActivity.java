@@ -609,6 +609,8 @@ public final class CommitmentsActivity extends Activity {
         }
     }
 
+    private boolean entranceDone;
+
     private void render() {
         overviewGeneration++;
         overviewRefreshPending = true;
@@ -733,6 +735,11 @@ public final class CommitmentsActivity extends Activity {
                     yearReceive(summary, lastYear)), margin(4, 20, 4, 8));
             }
             root.addView(monthCard(group), margin(0, 0, 0, 16));
+        }
+        if (!entranceDone) {
+            entranceDone = true;
+            for (int i = 0; i < root.getChildCount(); i++)
+                ExpressiveUi.animateIn(root.getChildAt(i), ExpressiveUi.ANIM_RISE, i);
         }
         restorePendingEditor(overview.commitments);
     }

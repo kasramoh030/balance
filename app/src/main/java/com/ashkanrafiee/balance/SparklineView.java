@@ -24,6 +24,8 @@ final class SparklineView extends View {
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Shader fillShader;
     private int shaderHeight;
+    private float drawProgress = 1f;
+    private android.animation.ValueAnimator progressAnimator;
 
     SparklineView(Context context) {
         super(context);
@@ -54,6 +56,27 @@ final class SparklineView extends View {
 
     boolean hasSeries() {
         return values != null;
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (progressAnimator != null) progressAnimator.cancel();
+        drawProgress = 0f;
+        progressAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        progressAnimator.setDuration(750);
+        progressAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
+        progressAnimator.addUpdateListener(a -> {
+            drawProgress = (Float) a.getAnimatedValue();
+            invalidate();
+        });
+        progressAnimator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (progressAnimator != null) progressAnimator.cancel();
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -119,6 +142,8 @@ final class SparklineView extends View {
         }
         line.lineTo(xs[n - 1], ys[n - 1]);
 
+        canvas.save();
+        if (drawProgress < 1f) canvas.clipRect(0, 0, getWidth() * drawProgress, getHeight());
         Path fill = new Path(line);
         fill.lineTo(xs[n - 1], getHeight());
         fill.lineTo(xs[0], getHeight());
@@ -126,5 +151,6 @@ final class SparklineView extends View {
         canvas.drawPath(fill, fillPaint);
         canvas.drawPath(line, linePaint);
         canvas.drawCircle(xs[n - 1], ys[n - 1], 4 * density, dotPaint);
+        canvas.restore();
     }
 }

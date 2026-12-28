@@ -1923,6 +1923,7 @@ public class MainActivity extends Activity {
         private List<Object> renderedContent;
         private List<Object> renderedCommitments;
         private boolean renderedMaskIcon, renderedLockIcon;
+        private boolean entranceDone;
         private TextView heroStatus;
         private View commitmentsView;
 
@@ -2086,8 +2087,12 @@ public class MainActivity extends Activity {
             }
             renderedContent = state;
             content.removeAllViews();
-            content.addView(buildOverviewLabel(), ExpressiveUi.widthMatch(this, 4, 12));
-            content.addView(buildHeroCard(), ExpressiveUi.widthMatch(this, 0, 14));
+View overviewLabel = buildOverviewLabel();
+            content.addView(overviewLabel, ExpressiveUi.widthMatch(this, 4, 12));
+            if (!entranceDone) ExpressiveUi.animateIn(overviewLabel, ExpressiveUi.ANIM_FADE_SCALE, 0);
+LinearLayout heroCard = buildHeroCard();
+            content.addView(heroCard, ExpressiveUi.widthMatch(this, 0, 14));
+            if (!entranceDone) ExpressiveUi.animateIn(heroCard, ExpressiveUi.ANIM_FADE_SCALE, 1);
             addCommitments(commitments);
             if (view.smsBanner) content.addView(buildSmsBanner(),
                 ExpressiveUi.widthMatch(this, 0, 14));
@@ -2096,6 +2101,7 @@ public class MainActivity extends Activity {
             content.addView(buildBanksHeader(), ExpressiveUi.widthMatch(this, 4, 8));
             content.addView(buildBanks(), ExpressiveUi.widthMatch(this, 0, 0));
             content.addView(buildPrivacyLine(), ExpressiveUi.widthMatch(this, 0, 0));
+            entranceDone = true;
         }
 
         private void addCommitments(List<Object> state) {
@@ -2541,8 +2547,11 @@ public class MainActivity extends Activity {
             if (view.banks.isEmpty()) return buildEmptyBanks();
             LinearLayout list = ExpressiveUi.column(this);
             list.setId(R.id.dashboard_bank_list);
+            int bankIndex = 0;
             for (BalanceView.BankRow row : view.rows()) {
-                list.addView(buildBankRow(row), ExpressiveUi.widthMatch(this, 0, 10));
+                LinearLayout card = buildBankRow(row);
+                list.addView(card, ExpressiveUi.widthMatch(this, 0, 10));
+                if (!entranceDone) ExpressiveUi.animateIn(card, ExpressiveUi.ANIM_RISE, bankIndex++);
             }
             return list;
         }

@@ -403,6 +403,7 @@
     <string name="history_total">All time</string>
     <string name="history_net">Net</string>
     <string name="history_filtered">filtered</string>
+    <string name="history_clear_filters">Clear filters</string>
     <string name="history_row_identity">%1$s · %2$s · %3$s at %4$s.</string>
     <string name="history_row_amount">%1$s %2$s.</string>
     <string name="history_breakdown">BY YEAR</string>
