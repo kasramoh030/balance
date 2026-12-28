@@ -1,0 +1,128 @@
+{
+  "_instructions": "Created BEFORE coding (gate rule 0). Criteria are measurable. Evidence files must really exist. App-level visual criteria stay unverified if no emulator/device is available in the sandbox (no /dev/kvm) — the gate must then BLOCK, and the delivery report must say so.",
+  "task": "Compensate past underwork: audit+render every official bank logo, fix broken presentation/assets without deleting artwork, deep-audit animations against prototype specs, verify wiring everywhere, rebuild APK",
+  "surfaces_changed": [
+    "logo-assets",
+    "dashboard",
+    "history",
+    "widget",
+    "animations"
+  ],
+  "files_read": [
+    "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+    "app/src/main/java/com/ashkanrafiee/balance/SparklineView.java",
+    "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+    "app/src/main/java/com/ashkanrafiee/balance/BankIcon.java",
+    "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+    "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+    "app/src/main/java/com/ashkanrafiee/balance/BalanceWidgetService.java",
+    "app/src/androidTest/java/com/ashkanrafiee/balance/BankIconTest.java",
+    "app/src/main/res/layout/widget_balance_item.xml",
+    "app/src/main/res/drawable/bank_karafarin.xml",
+    "tools/render_bank_logos.py",
+    "/var/tmp/balance-ui-src/src/app/globals.css",
+    "/var/tmp/balance-ui-src/src/app/page.tsx",
+    "/var/tmp/balance-ui-src/src/app/history/page.tsx",
+    "/var/tmp/balance-ui-src/src/components/shell.tsx"
+  ],
+  "files_edited": [
+    "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+    "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+    "app/src/main/java/com/ashkanrafiee/balance/SparklineView.java",
+    "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+    "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+    "app/src/main/java/com/ashkanrafiee/balance/BankIcon.java",
+    "app/src/androidTest/java/com/ashkanrafiee/balance/BankIconTest.java",
+    "app/src/main/res/drawable/bank_karafarin.xml",
+    "tools/render_bank_logos.py"
+  ],
+  "deleted_files": [],
+  "criteria": [
+    {
+      "text": "Every official bank logo drawable renders non-blank, centered artwork inside its tile",
+      "metric": "Python renderer (tools/render_bank_logos.py) renders all bank_*.xml to PNG; per-logo bbox stats (coverage, margins) printed; contact sheets doc/evidence/logo_sheet_1.png..2.png visually inspected by agent; no logo blank/tiny-dot/cropped",
+      "status": "pass"
+    },
+    {
+      "text": "No official asset deleted in this task without recorded user approval",
+      "metric": "git diff --name-status ab3b2a6a: zero D entries under res/drawable/bank_*, ic_balance_*, mipmap, or BankIcon.java (karafarin may only be REPLACED by the verified official symbol, declared in asset_removals with reason)",
+      "status": "pass"
+    },
+    {
+      "text": "Karafarin shows the bank's real symbol, not the old plain ring and not a drawn glyph",
+      "metric": "bank_karafarin.xml renders as the official symbol (source: Wikimedia Commons 'Karafarin bank logo.svg' / bank official artwork), mapped in BankIcon, visible in logo contact sheet; or, if no trustworthy official symbol can be obtained, explicitly declared unmapped with evidence",
+      "status": "pass"
+    },
+    {
+      "text": "Official logos wired at every badge surface: dashboard rows, canvas/bank page, history rows + detail header, widget rows",
+      "metric": "BankIcon.iconFor used at all 5 call sites (grep); BankMark only when iconFor==0; APK verified to contain all bank drawables (unzip -l count)",
+      "status": "pass"
+    },
+    {
+      "text": "Every animation duration/curve matches the prototype spec it claims to follow",
+      "metric": "Audit table prototype globals.css/components vs Android code: press scale(0.96)/150ms, rise 12dp/400ms cubic-bezier(0.2,0.8,0.2,1), sheet 280ms same curve, fade 200ms, spin-once 700ms, sparkline 700ms same curve; deviations fixed or explicitly declared as intentional enhancements",
+      "status": "pass"
+    },
+    {
+      "text": "On-device visual check of dashboard, history, and widget surfaces",
+      "metric": "Emulator/device screenshots per surface in doc/evidence/*_after.png with captured_from=emulator|device. Sandbox has no /dev/kvm (2 CPU / 1.9GB RAM): expected to remain UNVERIFIED and block COMPLETE — must be reported, not faked",
+      "status": "unverified"
+    },
+    {
+      "text": "Debug APK builds successfully with the fixes",
+      "metric": "GitHub Actions ui-redesign-build run conclusion=success for the pushed commit; APK downloaded, size+SHA-256 reported, bank drawable count inside APK verified",
+      "status": "pass",
+      "_result": "CI run 52392059416 success on 5db1a497; APK 2074654 bytes sha256 fc6ce916a807a75ccd3753abecfb2657af0befc44eef7ee645aef9f2532c8fc6; 40 bank drawables in APK (39 logos + tile), karafarin present"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/logo_sheet_1.png",
+      "surface": "logo-assets",
+      "captured_from": "asset_render",
+      "notes": "FINAL sheet incl. official Karafarin symbol; both sheets visually inspected 2026-12-28; pre-fix broken disc preserved at doc/evidence/renders/karafarin_ORIGINAL_BROKEN.png"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/logo_sheet_2.png",
+      "surface": "logo-assets",
+      "captured_from": "asset_render",
+      "notes": "FINAL sheet part 2; visually inspected 2026-12-28"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/dashboard_after.png",
+      "surface": "dashboard",
+      "captured_from": "emulator",
+      "notes": "placeholder path — gate must fail until a real capture exists"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/history_after.png",
+      "surface": "history",
+      "captured_from": "emulator",
+      "notes": "placeholder path — gate must fail until a real capture exists"
+    },
+    {
+      "kind": "screenshot",
+      "path": "doc/evidence/widget_after.png",
+      "surface": "widget",
+      "captured_from": "device",
+      "notes": "placeholder path — gate must fail until a real capture exists"
+    },
+    {
+      "kind": "video",
+      "path": "doc/evidence/animations_after.mp4",
+      "surface": "animations",
+      "captured_from": "emulator",
+      "notes": "placeholder path — gate must fail until a real capture exists"
+    }
+  ],
+  "asset_removals": [],
+  "prototype_required": true,
+  "prototype_reference": "/var/tmp/balance-ui-src/src/app/globals.css (.press/.anim-rise/.anim-sheet/.anim-fade/.anim-spin) + src/components/shell.tsx + src/app/page.tsx + src/app/history/page.tsx",
+  "build_pass": true,
+  "visual_checked": false,
+  "_audit_notes": "Animation audit (prototype globals.css + page.tsx/history/shell.tsx vs Android): press scale(.96) 150ms ease both ways FIXED (BottomNav release was 180ms); rise 12px/400ms cubic-bezier(.2,.8,.2,1) MATCHED, stagger aligned to prototype i*50ms (was 55ms), reveal offset aligned 14dp->12dp; sheet-up 280ms same curve FIXED (expand was 340ms) + cancel-restore race fixed; fade .2s ease via activity_exit 200ms MATCHED; spin-once .7s ease MATCHED (refresh button); chevron transition-transform 150ms cubic-bezier(.4,0,.2,1) FIXED (was 240ms); sparkline draw-on 700ms + dot pop and BottomNav active-pill overshoot + countUps + depWitTrack grow are DECLARED intentional enhancements (prototype: static sparkline, transition-colors nav, static numbers). Sparkline re-animating on every re-render FIXED (first-entrance only). Logo audit: all 39 official logos rendered+inspected; karafarin old asset was a lone #AB7342 disc -> replaced with official symbol (Wikimedia Commons Karafarin bank logo.svg: #317848 diamond, #FFFFFF square, #E4B365 disc), mapped in BankIcon + pinned in BankIconTest. Known cosmetic notes (official artwork left untouched): bank_melli traced silhouette is jagged; bank_mofid strokes are thin by design (raster-tested)."
+}

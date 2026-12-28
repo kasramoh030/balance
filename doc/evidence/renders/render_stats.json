@@ -42,21 +42,21 @@
   "bank_blu": {
     "blank": false,
     "bbox_dp": [
-      0.0,
-      9.0,
-      48.0,
-      32.2
+      4.0,
+      11.8,
+      40.0,
+      24.5
     ],
     "margins_dp": [
-      0.0,
-      9.0,
-      0.0,
-      6.8
+      4.0,
+      11.8,
+      4.0,
+      11.8
     ],
-    "coverage_pct": 30.94,
+    "coverage_pct": 18.3,
     "center_offset_dp": [
       0.0,
-      1.1
+      0.0
     ]
   },
   "bank_dey": {
@@ -342,21 +342,21 @@
   "bank_melli": {
     "blank": false,
     "bbox_dp": [
-      6.0,
-      0.0,
-      36.0,
-      48.0
+      9.0,
+      4.5,
+      29.8,
+      39.5
     ],
     "margins_dp": [
-      6.0,
-      0.0,
-      6.0,
-      0.0
+      9.0,
+      4.5,
+      9.2,
+      4.0
     ],
-    "coverage_pct": 52.06,
+    "coverage_pct": 19.6,
     "center_offset_dp": [
-      0.0,
-      0.0
+      -0.1,
+      0.2
     ]
   },
   "bank_middle_east": {
@@ -522,20 +522,20 @@
   "bank_saderat": {
     "blank": false,
     "bbox_dp": [
-      0.5,
-      0.0,
-      47.0,
-      48.0
+      4.2,
+      4.0,
+      39.2,
+      40.0
     ],
     "margins_dp": [
-      0.5,
-      0.0,
-      0.5,
-      0.0
+      4.2,
+      4.0,
+      4.5,
+      4.0
     ],
-    "coverage_pct": 74.05,
+    "coverage_pct": 32.28,
     "center_offset_dp": [
-      0.0,
+      -0.1,
       0.0
     ]
   },

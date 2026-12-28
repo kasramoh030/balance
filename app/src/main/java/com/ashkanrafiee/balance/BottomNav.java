@@ -52,11 +52,11 @@ final class BottomNav {
             item.setMinimumHeight(ExpressiveUi.dp(activity, 56));
             item.setPadding(ExpressiveUi.dp(activity, 4), ExpressiveUi.dp(activity, 6),
                 ExpressiveUi.dp(activity, 4), ExpressiveUi.dp(activity, 6));
-            if (active) {
-                item.setBackground(ExpressiveUi.ripple(activity, ExpressiveUi.shape(activity,
-                    ExpressiveUi.color(activity, R.color.expressive_primary_container),
-                    ExpressiveUi.RADIUS_PILL)));
-            }
+            int itemFill = active
+                ? ExpressiveUi.color(activity, R.color.expressive_primary_container)
+                : 0x00000000; // inactive: transparent fill, ripple shows on press
+            item.setBackground(ExpressiveUi.ripple(activity,
+                ExpressiveUi.shape(activity, itemFill, ExpressiveUi.RADIUS_PILL)));
             ImageView icon = new ImageView(activity);
             // Prototype duotone: violet detail in both states (the active pill is the light
             // primary container, not a solid primary surface); active stroke is 2.1.
@@ -69,6 +69,8 @@ final class BottomNav {
             text.setTypeface(Fonts.medium(activity));
             text.setSingleLine(true);
             text.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            text.setAutoSizeTextTypeUniformWithConfiguration(9, 11, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
             LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(-2, -2);
             textLp.topMargin = ExpressiveUi.dp(activity, 2);
             item.addView(text, textLp);
@@ -77,36 +79,29 @@ final class BottomNav {
             item.setFocusable(true);
             final int tab = i;
             item.setOnClickListener(v -> {
-                v.animate().scaleX(.96f).scaleY(.96f).setDuration(150)
-                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
-                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                        .setDuration(150) // CSS .press transition runs both ways at .15s ease
+                android.view.ViewPropertyAnimator press = v.animate().scaleX(.96f).scaleY(.96f)
+                    .setDuration(150)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f));
+                if (tab != activeTab) {
+                    // Switching tabs: navigate now. The release animation would run on the
+                    // finishing activity, so it is skipped (prototype .press is transient).
+                    press.start();
+                    go(activity, tab);
+                } else {
+                    // Re-tapping the active tab: full press-and-release (.press both ways).
+                    press.withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(150)
                         .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
-                        .start())
-                    .start();
-                if (tab != activeTab) go(activity, tab);
+                        .start()).start();
+                }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) lp.setMarginStart(ExpressiveUi.dp(activity, 4));
             bar.addView(item, lp);
         }
-        bar.post(() -> {
-            ExpressiveUi.animateIn(bar, ExpressiveUi.ANIM_RISE, 0);
-            for (int i = 0; i < bar.getChildCount(); i++) {
-                View item = bar.getChildAt(i);
-                if (i == activeTab) {
-                    item.setAlpha(0f);
-                    item.setScaleX(.8f);
-                    item.setScaleY(.8f);
-                    item.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                        .setDuration(420).setStartDelay(140)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
-                        .start();
-                } else {
-                    ExpressiveUi.animateIn(item, ExpressiveUi.ANIM_RISE, i + 1);
-                }
-            }
-        });
+        // Single entrance: the bar rises 12dp once. (Previously the bar and every item
+        // animated together, doubling travel to 24dp and stacking two alpha fades.)
+        bar.post(() -> ExpressiveUi.animateIn(bar, ExpressiveUi.ANIM_RISE, 0));
         return bar;
     }
 
