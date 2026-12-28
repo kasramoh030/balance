@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Balance</string>
+    <string name="app_name">Jeyb</string>
     <string name="subtitle_offline_bank_balances">Offline bank balances</string>
     <string name="total_balance_label">Total balance</string>
     <string name="total_empty_value">—</string>
@@ -30,7 +30,7 @@
     <string name="dashboard_scan_action">Scan bank SMS</string>
     <string name="dashboard_bank_history">Open %1$s history</string>
     <string name="dashboard_bank_actions">More actions for %1$s</string>
-    <string name="dashboard_lock_action">Lock Balance</string>
+    <string name="dashboard_lock_action">Lock Jeyb</string>
     <string name="dashboard_mask_action">Show or hide balances</string>
     <string name="commitments_loading">Loading commitments…</string>
 
@@ -43,7 +43,7 @@
     <string name="permission_settings_message">SMS access is blocked by this device\'s system, and the normal dialog cannot grant it. On Android 13 and newer, apps installed from outside the Play Store usually need \'Allow restricted settings\' switched on first.\n\nTo allow it:\n1. App settings → Permissions → SMS → Allow\n2. If SMS is greyed out: More (⋮) → Allow restricted settings → then grant it from Permissions again.</string>
     <string name="permission_open_settings">Open settings</string>
     <string name="permission_rationale_title">SMS permission</string>
-    <string name="permission_rationale_message">Balance reads supported bank SMS locally on this device to show your balances. Only recognized bank balance messages are used, and nothing ever leaves the device. Grant SMS access to continue.</string>
+    <string name="permission_rationale_message">Jeyb reads supported bank SMS locally on this device to show your balances. Only recognized bank balance messages are used, and nothing ever leaves the device. Grant SMS access to continue.</string>
     <string name="permission_ask_again">Request again</string>
     <string name="status_refreshing">Refreshing balances…</string>
     <string name="status_no_sms_found">No supported bank balance SMS found yet</string>
@@ -120,7 +120,7 @@
     <string name="widget_empty">No balances yet — tap refresh to scan your bank SMS</string>
     <string name="widget_action_refresh">Refresh</string>
     <string name="widget_action_mask">Show or hide balances</string>
-    <string name="widget_permission_hint">Open Balance to allow SMS access</string>
+    <string name="widget_permission_hint">Open Jeyb to allow SMS access</string>
     <string name="language_system_default">System default</string>
 
     <string name="settings_calendar_label">Calendar</string>
@@ -133,16 +133,17 @@
     <string name="display_section_formats">Language and formats</string>
     <string name="display_section_dashboard">Dashboard</string>
     <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_progress">Step %1$d of %2$d</string>
     <string name="onboarding_progress_topic">%1$s: %2$s</string>
-    <string name="onboarding_continue">Open Balance</string>
+    <string name="onboarding_continue">Open Jeyb</string>
     <string name="onboarding_done">Done</string>
     <string name="onboarding_allow_sms">Allow SMS access</string>
-    <string name="onboarding_welcome_title">Welcome to Balance</string>
+    <string name="onboarding_welcome_title">Welcome to Jeyb</string>
     <string name="onboarding_welcome_body">See your bank balances, track your cash, and keep up with what you owe and what you’re owed.</string>
     <string name="onboarding_sms_title">SMS access for bank balances</string>
-    <string name="onboarding_sms_body">Balance uses SMS access to find bank balances and transactions. It processes messages from supported banks on this phone, without uploading them or needing an internet connection.</string>
+    <string name="onboarding_sms_body">Jeyb uses SMS access to find bank balances and transactions. It processes messages from supported banks on this phone, without uploading them or needing an internet connection.</string>
     <string name="onboarding_sms_granted">SMS access is already enabled.</string>
     <string name="onboarding_sms_denied">You can enable SMS access later. Cash and commitments still work.</string>
     <string name="onboarding_banks_title">Bank balances</string>
@@ -236,9 +237,9 @@
     <string name="backup_validate_empty">Enter a password</string>
     <string name="backup_validate_short">Password must be at least 8 characters</string>
     <string name="backup_validate_mismatch">Passwords do not match</string>
-    <string name="backup_error_not_backup">This file is not a Balance backup</string>
+    <string name="backup_error_not_backup">This file is not a Jeyb backup</string>
     <string name="backup_error_unsupported">This backup uses an unsupported format</string>
-    <string name="backup_error_newer_version">Update Balance before restoring this backup</string>
+    <string name="backup_error_newer_version">Update Jeyb before restoring this backup</string>
     <string name="backup_error_password">Wrong password or corrupted backup</string>
     <string name="backup_error_generic">Backup operation failed</string>
 
@@ -252,7 +253,7 @@
     <string name="about_show_intro_value">Show the guide to banks, history, cash, and commitments</string>
     <string name="tagline_offline_bank_balance">Offline bank balance</string>
     <string name="about_section_heading">ABOUT THIS APP</string>
-    <string name="about_section_body">Balance is a private, offline dashboard for the latest balances reported by supported banks. It reads supported bank SMS messages locally and does not upload your data. If you explicitly use Report, sharing, CSV export or backup, selected data goes to the app or location you choose.</string>
+    <string name="about_section_body">Jeyb is a private, offline dashboard for the latest balances reported by supported banks. It reads supported bank SMS messages locally and does not upload your data. If you explicitly use Report, sharing, CSV export or backup, selected data goes to the app or location you choose.</string>
     <string name="about_created_by_label">Created by</string>
     <string name="about_website_label">Website</string>
     <string name="about_license_label">License</string>
@@ -261,7 +262,7 @@
     <string name="about_privacy_value">Offline by design · no cloud · no account</string>
     <string name="about_suggestions_label">Suggestions</string>
     <string name="about_donate_label">Donate</string>
-    <string name="about_footer">Balance · Version %1$s</string>
+    <string name="about_footer">Jeyb · Version %1$s</string>
     <string name="footer_report">Report</string>
     <string name="section_commitments">Commitments</string>
 
@@ -354,7 +355,7 @@
     <string name="scan_diag_recognized">Recognized bank messages</string>
     <string name="scan_diag_summary">%1$d SMS read · %2$d not recognized</string>
     <string name="scan_diag_summary_restricted">%1$d accessible SMS read · %2$d not recognized</string>
-    <string name="scan_diag_restricted_messages">Android 17 may hide some restricted SMS from apps like Balance. SMS read permission cannot grant access to them. The results below cover accessible SMS only; an empty result does not mean your inbox is empty.</string>
+    <string name="scan_diag_restricted_messages">Android 17 may hide some restricted SMS from apps like Jeyb. SMS read permission cannot grant access to them. The results below cover accessible SMS only; an empty result does not mean your inbox is empty.</string>
     <string name="scan_diag_recognized_banks">Recognized banks</string>
     <string name="scan_diag_recognized_hint">Tap a sender to report a wrong amount, date, account, reason, channel or merchant in a message that parsed.</string>
     <string name="scan_diag_all_recognized">Every message is recognized. If an amount, date, account, reason, channel or merchant looks wrong, tap its sender above to report it.</string>
@@ -371,7 +372,7 @@
 
     <string name="sender_share_note">%1$d SMS from this sender — tick the samples to include.</string>
     <string name="sender_share_known_bank">Known bank: %1$s</string>
-    <string name="sender_share_unknown_sender">Sender number not recognized by Balance\'s bank-sender rules.</string>
+    <string name="sender_share_unknown_sender">Sender number not recognized by Jeyb\'s bank-sender rules.</string>
     <string name="sender_share_select_all">Select all</string>
     <string name="sender_share_select_none">Select none</string>
     <string name="sender_share_copy">Copy selected (%1$d)</string>
@@ -380,7 +381,7 @@
     <string name="sender_share_send_via">Send report via</string>
     <string name="sender_share_pick_one">Select at least one message</string>
     <string name="sender_share_pick_issue">Select at least one issue — the sender can\'t be diagnosed otherwise</string>
-    <string name="sender_share_privacy">Nothing is sent until you choose an app and confirm there. OTP values are removed from shared samples. The report also includes the latest Balance and History scan results and the last saved failure, when available.</string>
+    <string name="sender_share_privacy">Nothing is sent until you choose an app and confirm there. OTP values are removed from shared samples. The report also includes the latest Jeyb and History scan results and the last saved failure, when available.</string>
     <string name="sender_share_no_messages">No message samples are stored.</string>
     <string name="sender_share_issue_title">What\'s wrong with this sender? (choose at least one)</string>
     <string name="sender_share_issue_account">Account detection</string>
@@ -568,7 +569,7 @@
 
     <string name="lock_button_desc">App lock</string>
     <string name="lock_enable_title">Enable app lock</string>
-    <string name="lock_enable_message">Balance will ask for a code, then unlock with your fingerprint on supported devices, before showing your balances. Nothing ever leaves this device.\n\nWhile the app lock is on, the home-screen widget hides your balances and shows a lock instead, and it only works again once the lock is off. This is a choice, not a warning: the widget is built for quick unlocked glances, while the lock protects everything. They cannot both show balances — pick whichever fits you, and switch whenever you like.</string>
+    <string name="lock_enable_message">Jeyb will ask for a code, then unlock with your fingerprint on supported devices, before showing your balances. Nothing ever leaves this device.\n\nWhile the app lock is on, the home-screen widget hides your balances and shows a lock instead, and it only works again once the lock is off. This is a choice, not a warning: the widget is built for quick unlocked glances, while the lock protects everything. They cannot both show balances — pick whichever fits you, and switch whenever you like.</string>
     <string name="lock_continue">Continue</string>
     <string name="lock_cancel">Cancel</string>
     <string name="lock_setup_title">Set your lock code</string>
@@ -589,7 +590,7 @@
     <string name="lock_validate_pin_length">PIN must be 4 to 6 digits</string>
     <string name="lock_validate_password_length">Password must be at least 6 characters</string>
     <string name="lock_validate_mismatch">Codes do not match</string>
-    <string name="lock_title">Balance is locked</string>
+    <string name="lock_title">Jeyb is locked</string>
     <string name="lock_subtitle_pin">Enter your PIN to see your balances</string>
     <string name="lock_subtitle_password">Enter your password to see your balances</string>
     <string name="lock_verify_title">Verify to change lock settings</string>
@@ -616,7 +617,7 @@
     <string name="lock_settings_fp_off">Turn on fingerprint unlock</string>
     <string name="lock_settings_disable">Disable app lock</string>
     <string name="lock_disable_title">Disable app lock?</string>
-    <string name="lock_disable_message">Balance will open without asking for a code, and the home-screen widget will show your balances again. You can turn the lock back on at any time.</string>
+    <string name="lock_disable_message">Jeyb will open without asking for a code, and the home-screen widget will show your balances again. You can turn the lock back on at any time.</string>
     <string name="lock_disable_action">Disable lock</string>
     <string name="lock_change_title">Choose a new lock code</string>
     <string name="lock_fp_on_toast">Fingerprint unlock enabled</string>
@@ -625,7 +626,7 @@
     <string name="lock_progress_saving">Saving…</string>
     <string name="lock_error_generic">Could not save the lock. Please try again.</string>
     <string name="lock_fingerprint_negative_button">Use PIN or password</string>
-    <string name="widget_locked_message">Balance is locked — balances stay hidden while the app lock is on</string>
+    <string name="widget_locked_message">Jeyb is locked — balances stay hidden while the app lock is on</string>
     <string name="toast_auto_hide_on">Auto-mask turned on</string>
     <string name="toast_auto_hide_off">Auto-mask turned off</string>
     <string name="nav_home">Home</string>
@@ -635,7 +636,7 @@
     <string name="dashboard_privacy_line">Offline · No sign-up · No ads or tracking</string>
     <string name="settings_subtitle">Display · Security · Data · About</string>
     <string name="settings_section_security">Security</string>
-    <string name="settings_section_about">About Balance</string>
+    <string name="settings_section_about">About Jeyb</string>
     <string name="settings_hide_balances_title">Hide balances</string>
     <string name="settings_hide_balances_text">Amounts are replaced with dots on every screen</string>
     <string name="settings_more_display_text">Theme, language, calendar and text size</string>
