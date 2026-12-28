@@ -2790,7 +2790,7 @@ public class MainActivity extends Activity {
         private View bankBadge(String canonicalName) {
             int bankIcon = BankIcon.iconFor(canonicalName);
             if (bankIcon != 0) {
-                ImageView logo = new ImageView(this);
+                ImageView logo = new ImageView(getContext());
                 logo.setImageDrawable(getResources().getDrawable(bankIcon, getTheme()));
                 logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 logo.setContentDescription(BankRules.displayName(MainActivity.this, canonicalName));
