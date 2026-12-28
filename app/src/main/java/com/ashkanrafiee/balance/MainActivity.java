@@ -2143,9 +2143,9 @@ public class MainActivity extends Activity {
             // The prototype's RoundBtn: quiet muted ink on panel2, or white-on-primary when
             // active (the duotone detail flips to white on the solid primary, per .bg-p).
             button.setImageDrawable(selected
-                ? ProtoIcons.onSolid(this, icon,
+                ? ProtoIcons.onSolid(getContext(), icon,
                     ExpressiveUi.color(this, R.color.expressive_on_primary))
-                : ProtoIcons.of(this, icon, ExpressiveUi.color(this, R.color.muted)));
+                : ProtoIcons.of(getContext(), icon, ExpressiveUi.color(this, R.color.muted)));
             int fill = ExpressiveUi.color(this, selected
                 ? R.color.expressive_primary : R.color.ui_panel2);
             button.setBackground(ExpressiveUi.ripple(this,
@@ -2476,7 +2476,7 @@ public class MainActivity extends Activity {
                 int labelInk, String sign, int iconRes) {
             LinearLayout column = ExpressiveUi.column(this);
             TextView label = ExpressiveUi.label(this, getString(labelRes), 12.5f, labelInk);
-            Drawable icon = ProtoIcons.of(this,
+            Drawable icon = ProtoIcons.of(getContext(),
                 iconRes == R.drawable.ic_withdraw ? ProtoIcons.Icon.WITHDRAW
                     : ProtoIcons.Icon.DEPOSIT, labelInk);
             int iconSize = ExpressiveUi.dp(this, 16);
@@ -2506,7 +2506,7 @@ public class MainActivity extends Activity {
             TextView line = ExpressiveUi.label(this, getString(R.string.dashboard_privacy_line), 12,
                 ExpressiveUi.color(this, R.color.muted));
             line.setGravity(Gravity.CENTER);
-            Drawable icon = ProtoIcons.of(this, ProtoIcons.Icon.OFFLINE,
+            Drawable icon = ProtoIcons.of(getContext(), ProtoIcons.Icon.OFFLINE,
                 ExpressiveUi.color(this, R.color.muted));
             int iconSize = ExpressiveUi.dp(this, 16);
             icon.setBounds(0, 0, iconSize, iconSize);
@@ -2520,7 +2520,7 @@ public class MainActivity extends Activity {
             TextView title = ExpressiveUi.heading(this, getString(R.string.section_banks), 24);
             header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
             TextView sort = ExpressiveUi.button(this, view.sortLabel(), false);
-            Drawable sortIcon = ProtoIcons.of(this, ProtoIcons.Icon.SORT,
+            Drawable sortIcon = ProtoIcons.of(getContext(), ProtoIcons.Icon.SORT,
                 ExpressiveUi.color(this, R.color.fg));
             int iconSize = ExpressiveUi.dp(this, 18);
             sortIcon.setBounds(0, 0, iconSize, iconSize);
@@ -2664,7 +2664,7 @@ public class MainActivity extends Activity {
                 top.addView(amountColumn, amountLp);
             }
             ImageView menu = new ImageView(MainActivity.this);
-            menu.setImageDrawable(ProtoIcons.of(this, ProtoIcons.Icon.MORE,
+            menu.setImageDrawable(ProtoIcons.of(getContext(), ProtoIcons.Icon.MORE,
                 ExpressiveUi.color(this, R.color.muted)));
             menu.setScaleType(ImageView.ScaleType.CENTER);
             menu.setContentDescription(getString(R.string.dashboard_bank_actions,
@@ -2764,7 +2764,7 @@ public class MainActivity extends Activity {
             // The redesign's warning pill: amber fill, no outline.
             badge.setBackground(ExpressiveUi.shape(this,
                 ExpressiveUi.color(this, R.color.warn_bg), ExpressiveUi.RADIUS_PILL));
-            Drawable alertIcon = ProtoIcons.of(this, ProtoIcons.Icon.ALERT,
+            Drawable alertIcon = ProtoIcons.of(getContext(), ProtoIcons.Icon.ALERT,
                 ExpressiveUi.color(this, R.color.warn));
             int iconSize = ExpressiveUi.dp(this, 12);
             alertIcon.setBounds(0, 0, iconSize, iconSize);
