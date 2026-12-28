@@ -107,10 +107,14 @@ final class ExpressiveUi {
                         java.util.function.LongFunction<String> formatter, long durationMs) {
         view.post(() -> {
             android.animation.ValueAnimator anim =
-                android.animation.ValueAnimator.ofLong(0L, target);
+                android.animation.ValueAnimator.ofFloat(0f, 1f);
             anim.setDuration(durationMs);
             anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
-            anim.addUpdateListener(a -> view.setText(formatter.apply((Long) a.getAnimatedValue())));
+            anim.addUpdateListener(a -> {
+                float fraction = (Float) a.getAnimatedValue();
+                long current = fraction >= 1f ? target : Math.round((double) target * fraction);
+                view.setText(formatter.apply(current));
+            });
             anim.start();
         });
     }
