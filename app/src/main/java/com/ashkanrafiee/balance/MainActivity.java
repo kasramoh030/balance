@@ -3263,12 +3263,6 @@ public class MainActivity extends Activity {
                     + CurrencyHelper.label(MainActivity.this);
             int staleCount = cash != null && BalanceData.isStale(MainActivity.this, cash.date) ? 1 : 0;
             for (java.util.Map.Entry<String, Bank> e : banks.entrySet())
-                if (!Bala totalText = totalUnavailable() ? getString(R.string.total_empty_value)
-                : hidden ? getString(R.string.accessibility_total_masked)
-                : totalAmountText() + " "
-                    + CurrencyHelper.label(MainActivity.this);
-            int staleCount = cash != null && BalanceData.isStale(MainActivity.this, cash.date) ? 1 : 0;
-            for (java.util.Map.Entry<String, Bank> e : banks.entrySet())
                 if (!BalanceData.isExcluded(excluded, e.getKey()) && BalanceData.isStale(MainActivity.this, e.getValue().date))
                     staleCount++;
             String note = staleCount > 0
