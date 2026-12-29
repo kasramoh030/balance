@@ -21,34 +21,34 @@
  "surfaces_changed": [
   "store-release-build"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_default_light_ocean_manifest.json. Remaining roadmap steps (icon/banner/screenshots/texts/privacy/age-rating/uploads) are subsequent turns; uploads are user-in-panel with agent guidance. On-device smoke test of store build UNVERIFIED pending user install.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_default_light_ocean_manifest.json. CI run 52505090238 success (debug+release jobs); artifact balance-store-release 18137428642. Release APK (assembleRelease, minify off) signed locally with permanent key: cert 9712d40f...8301, v2+v3 verified, aapt2 com.ashkanrafiee.balance 37904/1.31.8, not debuggable, 1760212 bytes. Remaining roadmap: 3 icon512/banner, 4 screenshots, 5 fa/en texts, 6 privacy policy URL, 7 age rating, 8 Bazaar upload (guided), 9 Myket upload (guided). On-device smoke test UNVERIFIED pending user.",
  "criteria": [
   {
    "text": "Output format locked: single signed APK for both stores (Myket APK-only practice; Bazaar APK accepted <=150MB), recorded in manifest task",
    "metric": "manifest + store docs citations in final report",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Release safety: release buildType minifyEnabled false (no app proguard-rules.pro exists; ScanDiagnostics reflection risk removed)",
    "metric": "grep build.gradle release block",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "CI release job builds unsigned release APK: ui-redesign-build.yml release job run success with balance-store-release artifact",
    "metric": "CI run id + artifact name",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Store APK signed locally with permanent key: cert SHA-256 9712d40f...8301, v2+v3, aapt2 com.ashkanrafiee.balance 37904/1.31.8, not debuggable",
    "metric": "apksigner verify + aapt2 badging",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; no signing files tracked",
    "metric": "git diff no D; git ls-files grep jks empty",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device smoke test of the store (release, non-debuggable) build (expected UNVERIFIED: no emulator; user installs and checks before uploading)",
