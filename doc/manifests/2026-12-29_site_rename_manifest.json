@@ -1,0 +1,48 @@
+{
+ "task": "User: site name AND address should be جیب (Jib), repo name also جیب. GitHub API rename balance->jib SUCCEEDED (token had admin for this). Latin slug 'jib' used for URL sanity (percent-encoded Persian would break links/panels). Now: site <title>/H1 pure «جیب» (drop '(Jeyb)'), footer repo link -> kasramoh030/jib, verify https://kasramoh030.github.io/jib/ live (old /balance/ auto-redirects by GitHub). Push URL now /jib.git.",
+ "created_before_coding": true,
+ "baseline_commit": "a79bc268",
+ "files_read": [
+  "index.html",
+  "docs/index.html",
+  "delivery_manifest.json"
+ ],
+ "files_edited": [
+  "index.html",
+  "docs/index.html",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "site-name-url"
+ ],
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "Verified live: https://kasramoh030.github.io/jib/ title 'جیب | مدیریت مالی آفلاین', H1 'جیب'; /jib/privacy-policy.html HTTP 200. Old /balance/ URLs now 404 (no Pages redirect after rename) — use /jib/ everywhere. Repo renamed balance->jib via API (kasramoh030/jib); pushes now use /jib.git. CI run 52556590848 success (docs-only change). Bazaar stage-1 retry pending user (APK ir.jeybkasra.app from previous turn unchanged).",
+ "criteria": [
+  {
+   "text": "Repo renamed to jib via GitHub API (full_name kasramoh030/jib)",
+   "metric": "API response + curl new Pages URL",
+   "status": "pass"
+  },
+  {
+   "text": "Site title/H1 pure «جیب» in index.html and docs/index.html; footer link kasramoh030/jib",
+   "metric": "grep titles; live curl title",
+   "status": "pass"
+  },
+  {
+   "text": "https://kasramoh030.github.io/jib/ and /jib/privacy-policy.html return HTTP 200",
+   "metric": "curl statuses",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; CI green on push (new remote URL)",
+   "metric": "git diff no D; CI run",
+   "status": "pass"
+  }
+ ]
+}
