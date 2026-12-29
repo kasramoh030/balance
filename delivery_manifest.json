@@ -19,24 +19,24 @@
  "surfaces_changed": [
   "site-landing"
  ],
- "build_pass": false,
- "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_package_rename2_manifest.json.",
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "Root landing verified live: https://kasramoh030.github.io/balance/ title 'جیب (Jeyb) | مدیریت مالی آفلاین'. Privacy URL /privacy-policy.html still HTTP 200. Use root URL as official website in Bazaar/Myket panels; privacy URL in privacy/website fields as applicable.",
  "criteria": [
   {
    "text": "Root index.html landing committed; https://kasramoh030.github.io/balance/ serves it (title contains جیب)",
    "metric": "curl title grep after Pages rebuild",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Privacy URL still 200",
    "metric": "curl status",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline",
    "metric": "git diff --diff-filter=D empty",
-   "status": "unverified"
+   "status": "pass"
   }
  ]
 }

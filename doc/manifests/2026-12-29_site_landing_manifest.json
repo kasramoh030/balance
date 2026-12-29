@@ -1,0 +1,42 @@
+{
+ "task": "User asked for the app's main website address (for Bazaar panel website field). Pages root currently renders the dev-era README (title mentions ui-redesign branch). Add a clean root index.html product landing (Jeyb fa/en tagline, privacy buttons, GitHub repo link) so https://kasramoh030.github.io/balance/ looks like the official site. Privacy URL unchanged: /privacy-policy.html.",
+ "created_before_coding": true,
+ "baseline_commit": "443955f8",
+ "files_read": [
+  "docs/index.html",
+  "delivery_manifest.json",
+  "index.html"
+ ],
+ "files_edited": [
+  "index.html",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "site-landing"
+ ],
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "Root landing verified live: https://kasramoh030.github.io/balance/ title 'جیب (Jeyb) | مدیریت مالی آفلاین'. Privacy URL /privacy-policy.html still HTTP 200. Use root URL as official website in Bazaar/Myket panels; privacy URL in privacy/website fields as applicable.",
+ "criteria": [
+  {
+   "text": "Root index.html landing committed; https://kasramoh030.github.io/balance/ serves it (title contains جیب)",
+   "metric": "curl title grep after Pages rebuild",
+   "status": "pass"
+  },
+  {
+   "text": "Privacy URL still 200",
+   "metric": "curl status",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline",
+   "metric": "git diff --diff-filter=D empty",
+   "status": "pass"
+  }
+ ]
+}
