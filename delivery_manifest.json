@@ -1,14 +1,15 @@
 {
- "task": "User asked for the app's main website address (for Bazaar panel website field). Pages root currently renders the dev-era README (title mentions ui-redesign branch). Add a clean root index.html product landing (Jeyb fa/en tagline, privacy buttons, GitHub repo link) so https://kasramoh030.github.io/balance/ looks like the official site. Privacy URL unchanged: /privacy-policy.html.",
+ "task": "User: site name AND address should be جیب (Jib), repo name also جیب. GitHub API rename balance->jib SUCCEEDED (token had admin for this). Latin slug 'jib' used for URL sanity (percent-encoded Persian would break links/panels). Now: site <title>/H1 pure «جیب» (drop '(Jeyb)'), footer repo link -> kasramoh030/jib, verify https://kasramoh030.github.io/jib/ live (old /balance/ auto-redirects by GitHub). Push URL now /jib.git.",
  "created_before_coding": true,
- "baseline_commit": "443955f8",
+ "baseline_commit": "a79bc268",
  "files_read": [
+  "index.html",
   "docs/index.html",
-  "delivery_manifest.json",
-  "index.html"
+  "delivery_manifest.json"
  ],
  "files_edited": [
   "index.html",
+  "docs/index.html",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
@@ -17,26 +18,31 @@
  "prototype_reference": "",
  "ui_change": false,
  "surfaces_changed": [
-  "site-landing"
+  "site-name-url"
  ],
- "build_pass": true,
- "visual_checked": true,
- "_notes": "Root landing verified live: https://kasramoh030.github.io/balance/ title 'جیب (Jeyb) | مدیریت مالی آفلاین'. Privacy URL /privacy-policy.html still HTTP 200. Use root URL as official website in Bazaar/Myket panels; privacy URL in privacy/website fields as applicable.",
+ "build_pass": false,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_site_landing_manifest.json. Repo renamed via API: kasramoh030/balance -> kasramoh030/jib (response name=jib).",
  "criteria": [
   {
-   "text": "Root index.html landing committed; https://kasramoh030.github.io/balance/ serves it (title contains جیب)",
-   "metric": "curl title grep after Pages rebuild",
-   "status": "pass"
+   "text": "Repo renamed to jib via GitHub API (full_name kasramoh030/jib)",
+   "metric": "API response + curl new Pages URL",
+   "status": "unverified"
   },
   {
-   "text": "Privacy URL still 200",
-   "metric": "curl status",
-   "status": "pass"
+   "text": "Site title/H1 pure «جیب» in index.html and docs/index.html; footer link kasramoh030/jib",
+   "metric": "grep titles; live curl title",
+   "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline",
-   "metric": "git diff --diff-filter=D empty",
-   "status": "pass"
+   "text": "https://kasramoh030.github.io/jib/ and /jib/privacy-policy.html return HTTP 200",
+   "metric": "curl statuses",
+   "status": "unverified"
+  },
+  {
+   "text": "Zero deletions vs baseline; CI green on push (new remote URL)",
+   "metric": "git diff no D; CI run",
+   "status": "unverified"
   }
  ]
 }
