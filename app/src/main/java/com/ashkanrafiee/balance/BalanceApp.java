@@ -24,7 +24,12 @@ public final class BalanceApp extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                attach(activity);
+                // Attach after the window's first layout pass instead of mutating the
+                // hierarchy from inside the creation callback.
+                try {
+                    android.view.View decor = activity.getWindow().getDecorView();
+                    if (decor != null) decor.post(() -> attach(activity));
+                } catch (Throwable ignored) { }
             }
 
             @Override public void onActivityStarted(Activity activity) { }

@@ -56,6 +56,13 @@ final class SeasonOverlayView extends View {
     private final Path leafPath = new Path();
     private final android.graphics.RectF smileRect = new android.graphics.RectF();
     private final Path cardClip = new Path();
+    private final Path capBandPath = new Path();
+    private final Path capShadowPath = new Path();
+    private LinearGradient capBandGradient;
+    private LinearGradient capShadowGradient;
+    private int capBucket = -1;
+    private int capW;
+    private int capH;
     private float topPad; // height of the transparent sky band above the hero card
     private final List<Particle> particles = new ArrayList<>();
     private final List<Particle> gustLeaves = new ArrayList<>();
@@ -237,15 +244,21 @@ final class SeasonOverlayView extends View {
         int w = getWidth();
         int h = getHeight();
         if (!effectsEnabled || w == 0 || h == 0) return;
-        long now = SystemClock.uptimeMillis();
-        float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
-        lastFrameMs = now;
-        elapsed += dt;
-        switch (season) {
-            case WINTER: drawWinter(canvas, w, h, dt); break;
-            case AUTUMN: drawAutumn(canvas, w, h, dt); break;
-            case SPRING: drawSpring(canvas, w, h, dt); break;
-            default: drawSummer(canvas, w, h, dt); break;
+        try {
+            long now = SystemClock.uptimeMillis();
+            float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
+            lastFrameMs = now;
+            elapsed += dt;
+            switch (season) {
+                case WINTER: drawWinter(canvas, w, h, dt); break;
+                case AUTUMN: drawAutumn(canvas, w, h, dt); break;
+                case SPRING: drawSpring(canvas, w, h, dt); break;
+                default: drawSummer(canvas, w, h, dt); break;
+            }
+        } catch (Throwable ignored) {
+            // Decoration must never crash the dashboard: stop the frame loop.
+            removeCallbacks(ticker);
+            tickerRunning = false;
         }
     }
 
@@ -275,6 +288,38 @@ final class SeasonOverlayView extends View {
 
     private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {
         if (accum <= 0.01f) return;
+        // Paths/gradients rebuild only when the accumulation bucket or size changes
+        // (accumulation creeps; the scoop phase changes it fast but briefly).
+        int bucket = Math.round(accum * 160f);
+        if (bucket != capBucket || capW != w || capH != h) {
+            capBucket = bucket;
+            capW = w;
+            capH = h;
+            capBandGradient = new LinearGradient(0, topPad, 0, topPad + dp(26),
+                    Color.WHITE, Color.rgb(231, 240, 247), Shader.TileMode.CLAMP);
+            capShadowGradient = new LinearGradient(0, topPad, 0, topPad + dp(20),
+                    Color.argb((int) (52 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
+                    Shader.TileMode.CLAMP);
+            float step = dp(6);
+            capBandPath.reset();
+            capBandPath.moveTo(0, topPad + capDepthAt(0, w, accum));
+            for (float x = step; x < w; x += step) {
+                capBandPath.lineTo(x, topPad + capDepthAt(x, w, accum));
+            }
+            capBandPath.lineTo(w, topPad + capDepthAt(w, w, accum));
+            capBandPath.lineTo(w, topPad);
+            capBandPath.lineTo(0, topPad);
+            capBandPath.close();
+            capShadowPath.reset();
+            capShadowPath.moveTo(0, topPad + capDepthAt(0, w, accum) + dp(1));
+            for (float x = step; x < w; x += step) {
+                capShadowPath.lineTo(x, topPad + capDepthAt(x, w, accum) + dp(1));
+            }
+            capShadowPath.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(1));
+            capShadowPath.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(9));
+            capShadowPath.lineTo(0, topPad + capDepthAt(0, w, accum) + dp(9));
+            capShadowPath.close();
+        }
         // Clip settled snow to the hero card's rounded outline (RADIUS_HERO = 36dp,
         // offset by the sky band above the card) so the cap follows the circular
         // corners instead of assuming a square card.
@@ -283,33 +328,10 @@ final class SeasonOverlayView extends View {
         canvas.save();
         canvas.clipPath(cardClip);
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(0, topPad, 0, topPad + dp(26),
-                Color.WHITE, Color.rgb(231, 240, 247), Shader.TileMode.CLAMP));
-        path.reset();
-        float step = dp(6);
-        path.moveTo(0, topPad + capDepthAt(0, w, accum));
-        for (float x = step; x < w; x += step) {
-            path.lineTo(x, topPad + capDepthAt(x, w, accum));
-        }
-        path.lineTo(w, topPad + capDepthAt(w, w, accum));
-        path.lineTo(w, topPad);
-        path.lineTo(0, topPad);
-        path.close();
-        canvas.drawPath(path, paint);
-        // Soft shadow the cap casts on the card just below its edge (grounds the snow).
-        paint.setShader(new LinearGradient(0, topPad, 0, topPad + dp(20),
-                Color.argb((int) (52 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
-                Shader.TileMode.CLAMP));
-        path.reset();
-        path.moveTo(0, topPad + capDepthAt(0, w, accum) + dp(1));
-        for (float x = step; x < w; x += step) {
-            path.lineTo(x, topPad + capDepthAt(x, w, accum) + dp(1));
-        }
-        path.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(1));
-        path.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(9));
-        path.lineTo(0, topPad + capDepthAt(0, w, accum) + dp(9));
-        path.close();
-        canvas.drawPath(path, paint);
+        paint.setShader(capBandGradient);
+        canvas.drawPath(capBandPath, paint);
+        paint.setShader(capShadowGradient);
+        canvas.drawPath(capShadowPath, paint);
         paint.setShader(null);
         if (accum > 0.25f) {
             paint.setColor(Color.WHITE);

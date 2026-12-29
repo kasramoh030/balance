@@ -51,6 +51,9 @@ final class PlanningSidebar extends FrameLayout {
     private float fraction;
     private boolean openTarget;
     private ValueAnimator animator;
+    private static final java.util.concurrent.ExecutorService SUMMARY_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private volatile int summaryGeneration;
 
     /** Small directional chevron (points toward the reading end: left in RTL, right in LTR). */
     static final class ChevronView extends View {
@@ -362,37 +365,55 @@ final class PlanningSidebar extends FrameLayout {
         return row;
     }
 
-    /** Re-reads commitments and shows the soonest due within 45 days (card hidden otherwise). */
+    /** Re-reads commitments and shows the soonest due within 45 days (card hidden otherwise).
+     *  The store read happens on a background thread: CommitmentStore.access synchronizes on
+     *  the BalanceData monitor and opens a writable database, so calling it from the UI thread
+     *  (constructor / sidebar open) could block the interface behind background reminder work. */
     private void refreshSummary() {
-        try {
-            List<Commitment> list = CommitmentStore.read(activity);
-            CalendarSystem cal = PlanningFormats.displayCalendar(activity);
-            long now = System.currentTimeMillis();
-            Commitment best = null;
-            long bestDue = Long.MAX_VALUE;
-            for (Commitment c : list) {
-                Long due = Commitment.nextDue(c, cal, now);
-                if (due != null && due.longValue() < bestDue) {
-                    bestDue = due.longValue();
-                    best = c;
+        final int generation = ++summaryGeneration;
+        SUMMARY_EXECUTOR.execute(() -> {
+            String name = null;
+            String amount = null;
+            String chip = null;
+            try {
+                List<Commitment> list = CommitmentStore.read(activity);
+                CalendarSystem cal = PlanningFormats.displayCalendar(activity);
+                long now = System.currentTimeMillis();
+                Commitment best = null;
+                long bestDue = Long.MAX_VALUE;
+                for (Commitment c : list) {
+                    Long due = Commitment.nextDue(c, cal, now);
+                    if (due != null && due.longValue() < bestDue) {
+                        bestDue = due.longValue();
+                        best = c;
+                    }
                 }
-            }
-            if (best == null || bestDue - now > 45L * 86400000L) {
-                summaryCard.setVisibility(View.GONE);
-                return;
-            }
-            summaryName.setText(best.name);
-            summaryAmount.setText(PlanningFormats.amount(activity, best.amount));
-            long days = bestDue <= now ? 0 : (bestDue - now + 86399999L) / 86400000L;
-            summaryChip.setText(days == 0
-                    ? activity.getString(R.string.sidebar_due_today)
-                    : days == 1
-                            ? activity.getString(R.string.sidebar_due_tomorrow)
-                            : activity.getString(R.string.sidebar_due_in_days, days));
-            summaryCard.setVisibility(View.VISIBLE);
-        } catch (Exception ignored) {
-            summaryCard.setVisibility(View.GONE);
-        }
+                if (best != null && bestDue - now <= 45L * 86400000L) {
+                    name = best.name;
+                    amount = PlanningFormats.amount(activity, best.amount);
+                    long days = bestDue <= now ? 0 : (bestDue - now + 86399999L) / 86400000L;
+                    chip = days == 0
+                            ? activity.getString(R.string.sidebar_due_today)
+                            : days == 1
+                                    ? activity.getString(R.string.sidebar_due_tomorrow)
+                                    : activity.getString(R.string.sidebar_due_in_days, days);
+                }
+            } catch (Exception ignored) { }
+            final String fName = name;
+            final String fAmount = amount;
+            final String fChip = chip;
+            panelBody.post(() -> {
+                if (generation != summaryGeneration || panelBody == null) return;
+                if (fName == null) {
+                    summaryCard.setVisibility(View.GONE);
+                } else {
+                    summaryName.setText(fName);
+                    summaryAmount.setText(fAmount);
+                    summaryChip.setText(fChip);
+                    summaryCard.setVisibility(View.VISIBLE);
+                }
+            });
+        });
     }
 
     private String versionFooter() {

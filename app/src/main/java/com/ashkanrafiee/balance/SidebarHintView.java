@@ -123,28 +123,32 @@ final class SidebarHintView extends View {
         int w = getWidth();
         int h = getHeight();
         if (w == 0 || h == 0 || seen) return;
-        float pulse = 0.5f + 0.5f * (float) Math.sin(elapsed * 2.2f);
-        float sway = -(float) Math.sin(elapsed * 2.2f) * dp(2.5f); // nudges left, open direction
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(accentColor);
-        paint.setAlpha((int) (190 + 65 * pulse));
-        float tabW = dp(13);
-        pillRect.set(w - tabW + sway, dp(10), w + sway, h - dp(10));
-        canvas.drawRoundRect(pillRect, dp(6.5f), dp(6.5f), paint);
-        // chevron pointing left (the open gesture direction)
-        float cx = w - tabW * 0.5f + sway;
-        float cy = h / 2f;
-        chevron.reset();
-        chevron.moveTo(cx + dp(3f), cy - dp(7f));
-        chevron.lineTo(cx - dp(3f), cy);
-        chevron.lineTo(cx + dp(3f), cy + dp(7f));
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeJoin(Paint.Join.ROUND);
-        paint.setStrokeWidth(dp(2f));
-        paint.setColor(android.graphics.Color.WHITE);
-        paint.setAlpha((int) (215 + 40 * pulse));
-        canvas.drawPath(chevron, paint);
-        paint.setAlpha(255);
+        try {
+            float pulse = 0.5f + 0.5f * (float) Math.sin(elapsed * 2.2f);
+            float sway = -(float) Math.sin(elapsed * 2.2f) * dp(2.5f); // nudges left, open direction
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(accentColor);
+            paint.setAlpha((int) (190 + 65 * pulse));
+            float tabW = dp(13);
+            pillRect.set(w - tabW + sway, dp(10), w + sway, h - dp(10));
+            canvas.drawRoundRect(pillRect, dp(6.5f), dp(6.5f), paint);
+            // chevron pointing left (the open gesture direction)
+            float cx = w - tabW * 0.5f + sway;
+            float cy = h / 2f;
+            chevron.reset();
+            chevron.moveTo(cx + dp(3f), cy - dp(7f));
+            chevron.lineTo(cx - dp(3f), cy);
+            chevron.lineTo(cx + dp(3f), cy + dp(7f));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStrokeWidth(dp(2f));
+            paint.setColor(android.graphics.Color.WHITE);
+            paint.setAlpha((int) (215 + 40 * pulse));
+            canvas.drawPath(chevron, paint);
+            paint.setAlpha(255);
+        } catch (Throwable ignored) {
+            stopTicker();
+        }
     }
 }

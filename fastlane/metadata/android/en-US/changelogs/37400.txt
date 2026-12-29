@@ -1,0 +1,1 @@
+Stability fix: the planning sidebar summary no longer reads the commitment database on the UI thread (a source of freezes), seasonal decorations are fail-safe and cheaper to draw, and the previous startup issue is covered by additional guards.

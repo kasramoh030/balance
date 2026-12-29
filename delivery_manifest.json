@@ -1,82 +1,59 @@
 {
- "task": "User reports build does not launch (crash at start) + accumulated snow looks unnatural + add a sidebar indicator. Root cause of launch crash identified in code: BalanceApp was declared package-private (final class) while AndroidManifest registers it as Application; the framework instantiates Application reflectively and requires a public class with public no-arg constructor, so startup throws before any activity. Fix public + defensive try/catch around overlay attach so seasonal layer can never break launch again. Snow accumulation rebuilt procedurally: new SnowSurface seeded heightfield (26 gaussian anchor mounds with staggered growth thresholds + smoothstep easing + 3-octave fine noise + corner piles/drapes), shared by hero cap and screen snowline; plus a soft ambient-occlusion shadow the cap casts on the card below its edge. Sidebar indicator: pulsing edge tab with chevron on the dashboard's right edge (physical) that opens the sidebar on tap and hides permanently after first open (persisted pref, set from PlanningSidebar.snapTo). Version bumped 37300/1.30.0 so this build supersedes the crashing one.",
+ "task": "Debug crash/hang reported on device. Precise static audit findings: (1) HANG root cause: PlanningSidebar.refreshSummary() calls CommitmentStore.read() on the MAIN thread - in the constructor (i.e. during MainActivity.onCreate) and on every sidebar open. CommitmentStore.access() synchronizes on BalanceData.class, opens a WRITABLE SQLite database and begins a transaction before querying/decrypting rows; background reminder evaluation uses the same monitor, so the UI thread can block behind it (intermittent freeze/ANR). Fix: summary read moves to a background executor, results posted back to views, generation-guarded. (2) CRASH surface: all three decorative views (SeasonalScreenView installed on EVERY activity, SeasonOverlayView, SidebarHintView) had unguarded onDraw - any exception in seasonal drawing crashes the host screen. Fix: onDraw wrapped in try/catch(Throwable) that stops the ticker (fail-silent decoration). (3) PERF: SeasonalScreenView invalidated every 33ms and rebuilt snowline paths + allocated 2 LinearGradients per frame in every window; hero cap likewise. Fix: paths/gradients cached by accumulation bucket (accum*160) and size, ticker 50ms, invalidate skipped while window not visible, BalanceApp attach posted to decor instead of mutating hierarchy during creation callback. Version 37400/1.30.1.",
  "created_before_coding": true,
- "baseline_commit": "65267e73",
+ "baseline_commit": "cc82e3b4",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SnowSurface.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37300.txt",
-  "fastlane/metadata/android/fa/changelogs/37300.txt",
-  "delivery_manifest.json"
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java (full audit)",
+  "app/src/main/java/com/ashkanrafiee/balance/CommitmentStore.java (access(): synchronized(BalanceData.class) + getWritableDatabase + beginTransaction)",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java (refreshSummary call sites: constructor + snapTo)",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (onDraw/ticker, per-frame cap rebuild)",
+  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java (ticker/onDraw)"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SnowSurface.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37300.txt",
-  "fastlane/metadata/android/fa/changelogs/37300.txt",
-  "delivery_manifest.json"
- ],
+ "files_edited": [],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
-  "app-launch",
-  "season-snow-surface",
-  "sidebar-hint"
+  "planning-sidebar-summary",
+  "seasonal-overlay-perf",
+  "app-stability"
  ],
- "_notes": "React note for user: this app is native Java/Android with no web runtime; snow in React apps is itself Canvas/WebGL procedural drawing - the same technique now used here natively (seeded noise heightfield), with zero added dependencies. Previous task's signed-release blocker (BALANCE_* secrets) unchanged. CI run 52425100289 SUCCESS on 559ea41e; APK sha256 in report. Root cause of previous non-launch: package-private BalanceApp (framework requires public Application). Attach now try/catch-guarded.",
+ "_notes": "No device/emulator available to capture a stack trace; diagnosis is from code audit of every path added since the last known-good build (settings screenshot build). Intermittent nature explained by monitor contention timing. If crash persists after this build, next step needs the device logcat from the user (adb logcat | grep -i AndroidRuntime or Android Studio Logcat) - stated in report, criterion stays unverified until user confirms clean launch. Signed-release BALANCE_* blocker unchanged.",
  "criteria": [
   {
-   "text": "Build launches: BalanceApp declared public (framework-instantiable Application) and overlay attach wrapped in try/catch so seasonal decoration can never crash startup",
-   "metric": "grep 'public final class BalanceApp'; attach() try/catch in code; CI compile (on-device launch remains UNVERIFIED - no emulator)",
-   "status": "pass"
+   "text": "Hang root cause removed: PlanningSidebar summary no longer touches CommitmentStore on the main thread (background single-thread executor does read+nextDue+formatting, result posted to views, generation counter drops stale results); MainActivity.onCreate no longer blocks on DB open",
+   "metric": "refreshSummary async code (SUMMARY_EXECUTOR.execute + panelBody.post) in PlanningSidebar.java; no CommitmentStore.read call on caller thread",
+   "status": "unverified"
   },
   {
-   "text": "Procedural snow surface: SnowSurface heightfield = seeded anchor gaussian mounds (26, staggered thresholds 0-0.55, smoothstep growth) + 3-octave fine noise + corner piles (screen) / corner drape (hero); hero capDepthAt and screen snowlineDepth both delegate to it",
-   "metric": "SnowSurface.java anchors/depthAt in code; both call sites delegated",
-   "status": "pass"
+   "text": "Decorative views fail-silent: SeasonalScreenView, SeasonOverlayView and SidebarHintView onDraw bodies wrapped in try/catch(Throwable) that stops their ticker - seasonal drawing can never crash a host screen",
+   "metric": "try/catch guards present in all three onDraw methods",
+   "status": "unverified"
   },
   {
-   "text": "Accumulated snow reads natural: uneven mound growth instead of uniform slab, soft AO shadow band under hero cap edge (and screen snowline), sparkles retained, rounded-corner clip retained from previous task",
-   "metric": "AO shadow bands in drawSnowAccumulation/drawSnowline code",
-   "status": "pass"
+   "text": "Seasonal draw cost cut: snowline and hero-cap paths+gradients cached by accumulation bucket (accum*160) and size (rebuilt only on bucket/size change, not per frame); SeasonalScreenView ticker 50ms and skips invalidate while window visibility != VISIBLE; BalanceApp attaches via decor.post",
+   "metric": "cache fields/rebuild guards + ticker changes in code",
+   "status": "unverified"
   },
   {
-   "text": "Sidebar indicator: pulsing edge tab (pill + left chevron) on dashboard right edge, tap opens sidebar, gentle sway/pulse loop stops when hidden/detached, permanently hidden after first sidebar open via persisted ui_hints pref set in snapTo; refreshed on MainActivity.onResume",
-   "metric": "SidebarHintView + MainActivity mount/refresh + PlanningSidebar.markHintSeen code",
-   "status": "pass"
-  },
-  {
-   "text": "Version supersedes crashing build: versionCode 37300 (>37200), versionName 1.30.0, fastlane changelogs 37300.txt en+fa",
+   "text": "Version supersedes crashing build: versionCode 37400 (>37300), versionName 1.30.1, fastlane changelogs 37400.txt en+fa",
    "metric": "build.gradle + both changelog files",
-   "status": "pass"
+   "status": "unverified"
   },
   {
    "text": "Zero deletions vs baseline; bank logos untouched; CI green; APK hash recorded",
    "metric": "git diff --name-status baseline has no D; APK bank count=40",
-   "status": "pass"
+   "status": "unverified"
   },
   {
-   "text": "On-device verification: app launches without crash, snow accumulation looks natural (hero + screen top), sidebar hint pulses and disappears after first open (expected UNVERIFIED: no emulator/KVM; user device is the test)",
-   "metric": "user device launch + visual check",
+   "text": "On-device confirmation: app launches without crash and without freeze during launch, tab switches, sidebar open, pull-refresh (expected UNVERIFIED until user confirms on device; if crash persists, user logcat required for stack trace)",
+   "metric": "user device test report",
    "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": []
 }

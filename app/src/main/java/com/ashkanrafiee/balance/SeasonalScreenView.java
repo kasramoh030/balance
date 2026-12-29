@@ -62,6 +62,13 @@ final class SeasonalScreenView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Path leafPath = new Path();
+    private final Path snowBandPath = new Path();
+    private final Path snowShadowPath = new Path();
+    private LinearGradient snowBandGradient;
+    private LinearGradient snowShadowGradient;
+    private int snowBucket = -1;
+    private int snowW;
+    private int snowH;
     private final List<Particle> particles = new ArrayList<>();
     private final Random random = new Random(2311);
     private final float density;
@@ -79,8 +86,8 @@ final class SeasonalScreenView extends View {
                 tickerRunning = false;
                 return;
             }
-            invalidate();
-            postDelayed(this, 33);
+            if (getWindowVisibility() == View.VISIBLE) invalidate();
+            postDelayed(this, 50);
         }
     };
 
@@ -251,21 +258,27 @@ final class SeasonalScreenView extends View {
         int w = getWidth();
         int h = getHeight();
         if (!effectsEnabled || w == 0 || h == 0) return;
-        if (particles.isEmpty()) initParticles(w, h);
-        long now = SystemClock.uptimeMillis();
-        float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
-        lastFrameMs = now;
-        elapsed += dt;
-        float wind = ((float) Math.sin(elapsed * 0.23f)
-                + 0.6f * (float) Math.sin(elapsed * 0.071f + 1.7f)) * dp(9f);
-        switch (season) {
-            case WINTER: drawWinter(canvas, w, h, dt, wind); break;
-            case AUTUMN: drawAutumn(canvas, w, h, dt, wind); break;
-            case SPRING: drawSpring(canvas, w, h, dt, wind); break;
-            default: drawSummer(canvas, w, h, dt); break;
+        try {
+            if (particles.isEmpty()) initParticles(w, h);
+            long now = SystemClock.uptimeMillis();
+            float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
+            lastFrameMs = now;
+            elapsed += dt;
+            float wind = ((float) Math.sin(elapsed * 0.23f)
+                    + 0.6f * (float) Math.sin(elapsed * 0.071f + 1.7f)) * dp(9f);
+            switch (season) {
+                case WINTER: drawWinter(canvas, w, h, dt, wind); break;
+                case AUTUMN: drawAutumn(canvas, w, h, dt, wind); break;
+                case SPRING: drawSpring(canvas, w, h, dt, wind); break;
+                default: drawSummer(canvas, w, h, dt); break;
+            }
+            paint.setAlpha(255);
+            paint.setShader(null);
+        } catch (Throwable ignored) {
+            // Decoration must never crash the host screen: stop drawing seasonals.
+            removeCallbacks(ticker);
+            tickerRunning = false;
         }
-        paint.setAlpha(255);
-        paint.setShader(null);
     }
 
     // --- Winter: tiered snow + snowline settling along the screen top ---
@@ -306,31 +319,43 @@ final class SeasonalScreenView extends View {
 
     private void drawSnowline(Canvas canvas, int w, int h, float accum) {
         if (accum > 0.02f) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new LinearGradient(0, 0, 0, dp(34),
-                    Color.WHITE, Color.rgb(233, 243, 249), Shader.TileMode.CLAMP));
-            path.reset();
-            float step = dp(8);
-            path.moveTo(0, snowlineDepth(0, w, accum));
-            for (float x = step; x < w; x += step) path.lineTo(x, snowlineDepth(x, w, accum));
-            path.lineTo(w, snowlineDepth(w, w, accum));
-            path.lineTo(w, 0);
-            path.lineTo(0, 0);
-            path.close();
-            canvas.drawPath(path, paint);
-            paint.setShader(new LinearGradient(0, 0, 0, dp(26),
-                    Color.argb((int) (40 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
-                    Shader.TileMode.CLAMP));
-            path.reset();
-            path.moveTo(0, snowlineDepth(0, w, accum) + dp(1));
-            for (float x = step; x < w; x += step) {
-                path.lineTo(x, snowlineDepth(x, w, accum) + dp(1));
+            // Paths/gradients are rebuilt only when the accumulation bucket or size
+            // changes - accumulation creeps, so this avoids per-frame allocations.
+            int bucket = Math.round(accum * 160f);
+            if (bucket != snowBucket || snowW != w || snowH != h) {
+                snowBucket = bucket;
+                snowW = w;
+                snowH = h;
+                snowBandGradient = new LinearGradient(0, 0, 0, dp(34),
+                        Color.WHITE, Color.rgb(233, 243, 249), Shader.TileMode.CLAMP);
+                snowShadowGradient = new LinearGradient(0, 0, 0, dp(26),
+                        Color.argb((int) (40 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
+                        Shader.TileMode.CLAMP);
+                float step = dp(8);
+                snowBandPath.reset();
+                snowBandPath.moveTo(0, snowlineDepth(0, w, accum));
+                for (float x = step; x < w; x += step) {
+                    snowBandPath.lineTo(x, snowlineDepth(x, w, accum));
+                }
+                snowBandPath.lineTo(w, snowlineDepth(w, w, accum));
+                snowBandPath.lineTo(w, 0);
+                snowBandPath.lineTo(0, 0);
+                snowBandPath.close();
+                snowShadowPath.reset();
+                snowShadowPath.moveTo(0, snowlineDepth(0, w, accum) + dp(1));
+                for (float x = step; x < w; x += step) {
+                    snowShadowPath.lineTo(x, snowlineDepth(x, w, accum) + dp(1));
+                }
+                snowShadowPath.lineTo(w, snowlineDepth(w, w, accum) + dp(1));
+                snowShadowPath.lineTo(w, snowlineDepth(w, w, accum) + dp(10));
+                snowShadowPath.lineTo(0, snowlineDepth(0, w, accum) + dp(10));
+                snowShadowPath.close();
             }
-            path.lineTo(w, snowlineDepth(w, w, accum) + dp(1));
-            path.lineTo(w, snowlineDepth(w, w, accum) + dp(10));
-            path.lineTo(0, snowlineDepth(0, w, accum) + dp(10));
-            path.close();
-            canvas.drawPath(path, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(snowBandGradient);
+            canvas.drawPath(snowBandPath, paint);
+            paint.setShader(snowShadowGradient);
+            canvas.drawPath(snowShadowPath, paint);
             paint.setShader(null);
             if (accum > 0.3f) {
                 paint.setColor(Color.WHITE);
