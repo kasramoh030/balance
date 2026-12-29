@@ -111,7 +111,6 @@ public class MainActivity extends Activity {
         super.attachBaseContext(LocaleHelper.wrap(ThemeHelper.wrap(base)));
     }
 
-    @Override
     private PlanningSidebar planningSidebar;
     private VelocityTracker sidebarTracker;
     private float sidebarDownX;
@@ -119,6 +118,7 @@ public class MainActivity extends Activity {
     private boolean sidebarDragging;
     private boolean sidebarDragOpening;
 
+    @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
         if (state != null) {
@@ -316,7 +316,7 @@ public class MainActivity extends Activity {
                     if (sidebarDragging) {
                         float vx = 0f;
                         if (sidebarTracker != null) {
-                            sidebarTracker.computeVelocity(1000);
+                            sidebarTracker.computeCurrentVelocity(1000, 20000f);
                             vx = sidebarTracker.getXVelocity();
                         }
                         boolean open;
