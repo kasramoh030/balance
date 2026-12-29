@@ -104,6 +104,11 @@ Jeyb is made for everyday money: see where your money is, where it goes, and wha
 FA: این برنامه برای خواندن موجودی و تراکنش‌ها، پیامک‌های بانکی را می‌خواند. مجوز اینترنت ندارد؛ پیامک‌ها فقط روی دستگاه کاربر بررسی می‌شوند و هیچ داده‌ای به سرور یا شخص ثالث ارسال نمی‌شود. برنامه حساب کاربری، تبلیغات و ردیابی ندارد.
 EN: This app reads bank SMS messages to extract balances and transactions. It has no INTERNET permission; messages are processed only on the user's device and no data is ever sent to a server or third party. The app has no accounts, ads or tracking.
 
-## Pricing decision reminder (Myket)
-Free now = cannot become paid later on Myket. Default plan: رایگان (free). Confirm before submitting on Myket.
-Bazaar first-publish and Myket first-publish (445k Toman, 1405 tariff) fees are paid inside the panels at upload time.
+## Pricing — DECIDED 2026-12-29: FREE launch on both stores (Option A)
+Launch 1.0.0.0 fully free: no ads, no paywalls. Monetization path: a one-time "Jeyb Pro" in-app unlock
+(Planning + Commitments) planned for update 1.1.0, grandfathering early installers.
+Billing research: both stores' IAP works via IPC through the store app — Jeyb needs no INTERNET
+permission, only the store BILLING permission (Myket: ir.mservices.market.BILLING;
+Bazaar: com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR). Privacy policy will be amended at 1.1.0.
+Myket note: a free listing cannot later be converted to a paid listing, but in-app products remain
+available on a free listing. Panel publish/subscription fees are paid inside the panels at upload time.
