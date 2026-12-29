@@ -1,54 +1,65 @@
 {
- "task": "User: make this version install OVER the old version with no need to uninstall the old one. Root cause: presented APKs are CI debug builds signed with each runner's ephemeral debug key, so Android rejects them as an update (signature mismatch) and forces uninstall. Permanent fix: sign with the user's permanent release keystore (/home/user/jeyb-signing/jeyb-release.jks, cert SHA-256 97:12:D4:0F:D6:00:0F:08:D1:47:BB:46:C8:7C:59:08:DC:84:8C:6D:C0:69:BF:94:F4:7A:8B:63:F7:18:83:01, created earlier and delivered to user in jeyb-release-files; never committed, repo is public). Plan: bump versionCode 37900->37901 (1.31.4->1.31.5) so it exceeds the installed build, let CI build the base APK, then locally strip the debug signature, zipalign, and re-sign with the release key using apksigner from downloaded build-tools (Java 21 present in sandbox), verify cert + package + versionCode. Same applicationId com.ashkanrafiee.balance and same key for every future release-signed build = in-place updates forever after. Honest caveat: if the currently installed build is debug-signed, Android's signature rule still forces ONE uninstall for this transition; after that, updates install in-place. Keystore/passwords are read from the workspace signing-info into shell env only, never printed or committed.",
+ "task": "User: the seasonal-effect buttons (Settings season segmented control: auto/spring/summer/autumn/winter, written via SeasonMode.setMode) act late on the hero. Root cause: SeasonalScreenView and SeasonOverlayView read SeasonMode.current() ONLY in onAttachedToWindow. The hero overlay stays attached across a Settings visit because DashboardController.render() early-returns when contentState() is unchanged (hero subtree not rebuilt), and the app-wide SeasonalScreenView stays attached to the existing MainActivity decor — so a season change applies only after some later rebuild/recreate, if ever. Fix: both views re-read the mode in their tickers, throttled to once per second (avoids Jalali conversion per tick), and switch in place via applySeason() (clear particles; hero also resets snowman/gust/puffs/sharedAccumulation/cap cache). No activity recreation, no dashboard rebuild needed. Bump 37902/1.31.6 and deliver release-signed with the permanent key (same local apksigner pipeline as 1.31.5) so it installs over 1.31.5 in place.",
  "created_before_coding": true,
- "baseline_commit": "f686b54d",
+ "baseline_commit": "621fe45b",
  "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonMode.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
   "app/build.gradle",
   "delivery_manifest.json",
-  "fastlane/metadata/android/en-US/changelogs/37901.txt",
-  "fastlane/metadata/android/fa/changelogs/37901.txt"
+  "fastlane/metadata/android/en-US/changelogs/37902.txt",
+  "fastlane/metadata/android/fa/changelogs/37902.txt"
  ],
  "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
   "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37901.txt",
-  "fastlane/metadata/android/fa/changelogs/37901.txt",
+  "fastlane/metadata/android/en-US/changelogs/37902.txt",
+  "fastlane/metadata/android/fa/changelogs/37902.txt",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
- "ui_change": false,
+ "ui_change": true,
  "surfaces_changed": [
-  "signing-identity"
+  "seasonal-effects"
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_seasonal_envelope_manifest.json. Its device-visual criterion (seasonal fade timing) remains UNVERIFIED on-device; this task does not change UI behavior, only signing identity + version bump. CI base run 52500281020 SUCCESS on 9287846d; locally stripped debug signature, zipaligned, signed with permanent release keystore via apksigner (v2+v3 verified); cert SHA-256 normalized match 9712d40f...8301; aapt2: com.ashkanrafiee.balance 37901/1.31.5; signed APK /home/user/balance-1.31.5-signed.apk. Device in-place install UNVERIFIED (one uninstall may be required for this transition if current install is debug-signed).",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_signing_manifest.json; its device-install criterion remains the user's to confirm. No emulator in sandbox: live-switch timing UNVERIFIED on device.",
  "criteria": [
   {
-   "text": "Final APK signed with the permanent release keystore: apksigner verify --print-certs signer SHA-256 equals the jeyb-release.jks certificate fingerprint (97:12:D4:...:83:01)",
-   "metric": "apksigner verify output + keytool -list fingerprint match",
-   "status": "pass"
+   "text": "SeasonalScreenView switches season live: ticker re-reads SeasonMode.current() at most once per second and applySeason() clears particles + snow bucket cache on change, without activity recreation",
+   "metric": "SeasonalScreenView ticker throttle + applySeason code",
+   "status": "unverified"
   },
   {
-   "text": "Same applicationId com.ashkanrafiee.balance and versionCode 37901 > installed 37900 (versionName 1.31.5), verified from the signed APK itself",
-   "metric": "aapt2 dump badging package/versionCode",
-   "status": "pass"
+   "text": "Hero SeasonOverlayView switches season live the same way: applySeason() resets snowman state, gust state, puffs, particles, sharedAccumulation and cap cache on change",
+   "metric": "SeasonOverlayView ticker throttle + applySeason code",
+   "status": "unverified"
   },
   {
-   "text": "Keystore and passwords never enter git: no .jks tracked, signing-info values never printed/committed; base build from CI then locally re-signed",
-   "metric": "git ls-files | grep -i jks = empty; git status clean of secrets",
-   "status": "pass"
+   "text": "Attach-time behavior unchanged (onAttachedToWindow still reads current season and resets frame state); re-read throttled to 1000ms so auto/Jalali conversion does not run per tick",
+   "metric": "onAttached code + 1000L throttle constant in both tickers",
+   "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline; changelogs 37901 en/fa present",
-   "metric": "git diff --name-status vs baseline; changelog files",
-   "status": "pass"
+   "text": "Delivered signed in place: versionCode 37902/1.31.6 (> installed 37901), apksigner verify cert = permanent release key fingerprint, same applicationId",
+   "metric": "aapt2 badging + apksigner verify output",
+   "status": "unverified"
   },
   {
-   "text": "On-device in-place install (expected UNVERIFIED here): after this first release-signed install, future signed updates install over without uninstall; if current install is debug-signed, Android forces one uninstall for this transition (user to confirm, and to export an in-app backup first if they want notes/tags preserved)",
-   "metric": "user device install attempt",
+   "text": "Zero deletions vs baseline; changelogs 37902 en/fa; CI base build green; no signing files tracked in git",
+   "metric": "git diff no D; git ls-files grep jks empty; CI run id",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator): change season in Settings, return to home — hero/app effects switch within ~1s; in Settings itself the background effect also switches live",
+   "metric": "user device check after install",
    "status": "unverified"
   }
  ]

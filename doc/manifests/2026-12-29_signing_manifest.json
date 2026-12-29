@@ -1,0 +1,55 @@
+{
+ "task": "User: make this version install OVER the old version with no need to uninstall the old one. Root cause: presented APKs are CI debug builds signed with each runner's ephemeral debug key, so Android rejects them as an update (signature mismatch) and forces uninstall. Permanent fix: sign with the user's permanent release keystore (/home/user/jeyb-signing/jeyb-release.jks, cert SHA-256 97:12:D4:0F:D6:00:0F:08:D1:47:BB:46:C8:7C:59:08:DC:84:8C:6D:C0:69:BF:94:F4:7A:8B:63:F7:18:83:01, created earlier and delivered to user in jeyb-release-files; never committed, repo is public). Plan: bump versionCode 37900->37901 (1.31.4->1.31.5) so it exceeds the installed build, let CI build the base APK, then locally strip the debug signature, zipalign, and re-sign with the release key using apksigner from downloaded build-tools (Java 21 present in sandbox), verify cert + package + versionCode. Same applicationId com.ashkanrafiee.balance and same key for every future release-signed build = in-place updates forever after. Honest caveat: if the currently installed build is debug-signed, Android's signature rule still forces ONE uninstall for this transition; after that, updates install in-place. Keystore/passwords are read from the workspace signing-info into shell env only, never printed or committed.",
+ "created_before_coding": true,
+ "baseline_commit": "f686b54d",
+ "files_read": [
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37901.txt",
+  "fastlane/metadata/android/fa/changelogs/37901.txt"
+ ],
+ "files_edited": [
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37901.txt",
+  "fastlane/metadata/android/fa/changelogs/37901.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "signing-identity"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_seasonal_envelope_manifest.json. Its device-visual criterion (seasonal fade timing) remains UNVERIFIED on-device; this task does not change UI behavior, only signing identity + version bump. CI base run 52500281020 SUCCESS on 9287846d; locally stripped debug signature, zipaligned, signed with permanent release keystore via apksigner (v2+v3 verified); cert SHA-256 normalized match 9712d40f...8301; aapt2: com.ashkanrafiee.balance 37901/1.31.5; signed APK /home/user/balance-1.31.5-signed.apk. Device in-place install UNVERIFIED (one uninstall may be required for this transition if current install is debug-signed).",
+ "criteria": [
+  {
+   "text": "Final APK signed with the permanent release keystore: apksigner verify --print-certs signer SHA-256 equals the jeyb-release.jks certificate fingerprint (97:12:D4:...:83:01)",
+   "metric": "apksigner verify output + keytool -list fingerprint match",
+   "status": "pass"
+  },
+  {
+   "text": "Same applicationId com.ashkanrafiee.balance and versionCode 37901 > installed 37900 (versionName 1.31.5), verified from the signed APK itself",
+   "metric": "aapt2 dump badging package/versionCode",
+   "status": "pass"
+  },
+  {
+   "text": "Keystore and passwords never enter git: no .jks tracked, signing-info values never printed/committed; base build from CI then locally re-signed",
+   "metric": "git ls-files | grep -i jks = empty; git status clean of secrets",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; changelogs 37901 en/fa present",
+   "metric": "git diff --name-status vs baseline; changelog files",
+   "status": "pass"
+  },
+  {
+   "text": "On-device in-place install (expected UNVERIFIED here): after this first release-signed install, future signed updates install over without uninstall; if current install is debug-signed, Android forces one uninstall for this transition (user to confirm, and to export an in-app backup first if they want notes/tags preserved)",
+   "metric": "user device install attempt",
+   "status": "unverified"
+  }
+ ]
+}

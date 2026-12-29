@@ -98,6 +98,7 @@ final class SeasonalScreenView extends View {
     private long lastFrameMs;
     private float elapsed;
     private float drawIntensity = 1f;
+    private long lastSeasonCheckMs;
     private boolean tickerRunning;
 
     private final Runnable ticker = new Runnable() {
@@ -106,6 +107,14 @@ final class SeasonalScreenView extends View {
             if (!isAttachedToWindow()) {
                 tickerRunning = false;
                 return;
+            }
+            // Settings can change the season while this view stays attached (the host
+            // activity is not recreated); re-read at most once a second and switch live.
+            long nowMs = SystemClock.uptimeMillis();
+            if (nowMs - lastSeasonCheckMs >= 1000L) {
+                lastSeasonCheckMs = nowMs;
+                SeasonMode.Season ready = SeasonMode.current(getContext());
+                if (ready != season) applySeason(ready);
             }
             float intensity = sessionIntensity();
             if (intensity <= 0f) {
@@ -159,6 +168,7 @@ final class SeasonalScreenView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         season = SeasonMode.current(getContext());
+        lastSeasonCheckMs = SystemClock.uptimeMillis();
         lastFrameMs = SystemClock.uptimeMillis();
         elapsed = 0f;
         particles.clear();
@@ -173,6 +183,14 @@ final class SeasonalScreenView extends View {
         removeCallbacks(ticker);
         tickerRunning = false;
         super.onDetachedFromWindow();
+    }
+
+    /** Switches to a newly selected season in place; particles rebuild for the new
+     *  season on the next frame (onDraw re-initializes an empty list). */
+    private void applySeason(SeasonMode.Season next) {
+        season = next;
+        particles.clear();
+        snowBucket = -1;
     }
 
     @Override

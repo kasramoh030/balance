@@ -1,0 +1,1 @@
+Season buttons now apply immediately: changing the season in Settings switches the hero and app-wide effects within a second, without waiting for the screen to rebuild.

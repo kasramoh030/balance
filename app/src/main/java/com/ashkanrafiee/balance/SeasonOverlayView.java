@@ -73,6 +73,7 @@ final class SeasonOverlayView extends View {
     private SeasonMode.Season season = SeasonMode.Season.WINTER;
     private long lastFrameMs;
     private float elapsed;
+    private long lastSeasonCheckMs;
     private boolean tickerRunning;
 
     // snowman state
@@ -113,6 +114,15 @@ final class SeasonOverlayView extends View {
             if (!isAttachedToWindow()) {
                 tickerRunning = false;
                 return;
+            }
+            // The dashboard keeps this overlay attached across a Settings visit (its
+            // content state is unchanged, so the hero is not rebuilt); re-read the mode
+            // at most once a second and switch live instead of waiting for a rebuild.
+            long nowMs = SystemClock.uptimeMillis();
+            if (nowMs - lastSeasonCheckMs >= 1000L) {
+                lastSeasonCheckMs = nowMs;
+                SeasonMode.Season ready = SeasonMode.current(getContext());
+                if (ready != season) applySeason(ready);
             }
             float intensity = SeasonalScreenView.sessionIntensity();
             if (intensity <= 0f) {
@@ -183,6 +193,7 @@ final class SeasonOverlayView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         season = SeasonMode.current(getContext());
+        lastSeasonCheckMs = SystemClock.uptimeMillis();
         lastFrameMs = SystemClock.uptimeMillis();
         elapsed = 0f;
         snowmanState = SnowmanState.HIDDEN;
@@ -201,6 +212,23 @@ final class SeasonOverlayView extends View {
         removeCallbacks(ticker);
         tickerRunning = false;
         super.onDetachedFromWindow();
+    }
+
+    /** Switches to a newly selected season in place: the snowman/gust cycle and the
+     *  settled pile start over for the new season on the next frame. */
+    private void applySeason(SeasonMode.Season next) {
+        season = next;
+        particles.clear();
+        gustLeaves.clear();
+        puffs.clear();
+        snowmanState = SnowmanState.HIDDEN;
+        snowmanT = 0f;
+        snowballR = 0f;
+        gusting = false;
+        gustTimer = 14f;
+        sharedAccumulation = 0f;
+        capBucket = -1;
+        dropBallAlpha = 255;
     }
 
     @Override
