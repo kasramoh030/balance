@@ -1,0 +1,73 @@
+{
+ "task": "User: (1) Transactions (HistoryActivity), Commitments (CommitmentsActivity) and the seasonal effects are stuck / load late / very slow. (2) Seasonal effects should only run at full strength for the first 20 seconds after entering the app, then gradually lessen, with less snow falling. Audit: both pages already load data on background threads (History threads + paged render; Commitments overview thread) and BottomNav's liquid ticker only runs during its 420ms transition, but SeasonalScreenView invalidates a full-screen overlay every 50ms on EVERY activity forever, SeasonOverlayView every 100/33ms with no window-visibility skip, on top of the hero money rain — constant full-window redraws compete with list rendering/scrolling on both pages. Hero snow accumulation at dt/55 also meant the cap/snowman only develop after ~50s. Plan: session envelope anchored at SeasonalScreenView class load (first attach): full intensity 0-20s, smoothstep fade 20-50s to 0, afterwards 0; both seasonal views apply it via View alpha, thin falling particles during the fade (hashFrac(i) < intensity drawn), clear the final frame and STOP their tickers at 0; SeasonOverlayView ticker gains the window-visibility skip the other tickers have; hero accumulation dt/55 -> dt/30 so the cap/snowman develop inside the full-strength window. Version 37900/1.31.4 + en/fa changelogs.",
+ "created_before_coding": true,
+ "baseline_commit": "17c68efe",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/CommitmentsActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceData.java",
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37900.txt",
+  "fastlane/metadata/android/fa/changelogs/37900.txt"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37900.txt",
+  "fastlane/metadata/android/fa/changelogs/37900.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "seasonal-effects"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_duplicate_sender_manifest.json. No emulator/profiler in sandbox: page-load timing and the 20s fade are UNVERIFIED on device pending user confirmation. CI run 52499509302 SUCCESS on f686b54d; APK sha256 in report; dex contains sessionIntensity; zero deletions vs baseline 17c68efe. On-device timing/fade UNVERIFIED pending user confirmation.",
+ "criteria": [
+  {
+   "text": "Seasonal session envelope: full strength 0-20s from first attach, smoothstep fade 20-50s to zero, zero afterwards (SeasonalScreenView.sessionIntensity, SESSION_START_MS anchored at class load)",
+   "metric": "SeasonalScreenView.SEASON_FULL_MS=20_000/SEASON_FADE_MS=30_000/sessionIntensity code",
+   "status": "pass"
+  },
+  {
+   "text": "Both seasonal views honor the envelope: View alpha = intensity, onDraw draws nothing at 0, ticker clears final frame and stops (no perpetual 50ms/33-100ms invalidations); SeasonOverlayView ticker also skips invalidate when window not visible",
+   "metric": "ticker/onDraw code in SeasonalScreenView + SeasonOverlayView",
+   "status": "pass"
+  },
+  {
+   "text": "Less snow while fading: falling particles drawn only when hashFrac(index) < intensity in all four screen-season loops (winter/autumn/spring/summer); settled layers fade via view alpha",
+   "metric": "indexed loops with drawIntensity skip in SeasonalScreenView",
+   "status": "pass"
+  },
+  {
+   "text": "Hero seasonal buildup visible inside the opening window: accumulation rate dt/55 -> dt/30 in SeasonOverlayView.drawWinter",
+   "metric": "SeasonOverlayView dt/30f grep",
+   "status": "pass"
+  },
+  {
+   "text": "Transactions/Commitments load paths unchanged (already thread-based + paged); after the fade they no longer share the frame budget with seasonal redraws — timing claim limited to that",
+   "metric": "no edits to HistoryActivity/CommitmentsActivity load code; git diff scope",
+   "status": "pass"
+  },
+  {
+   "text": "Version 37900/1.31.4 with en/fa 37900 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded",
+   "metric": "build.gradle + changelogs; git diff no D; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator/profiler): effects full for ~20s, snow thins and effects gone by ~50s, Transactions/Commitments open and scroll responsively",
+   "metric": "user device check after install",
+   "status": "unverified"
+  }
+ ]
+}

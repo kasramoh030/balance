@@ -1,72 +1,47 @@
 {
- "task": "User: (1) Transactions (HistoryActivity), Commitments (CommitmentsActivity) and the seasonal effects are stuck / load late / very slow. (2) Seasonal effects should only run at full strength for the first 20 seconds after entering the app, then gradually lessen, with less snow falling. Audit: both pages already load data on background threads (History threads + paged render; Commitments overview thread) and BottomNav's liquid ticker only runs during its 420ms transition, but SeasonalScreenView invalidates a full-screen overlay every 50ms on EVERY activity forever, SeasonOverlayView every 100/33ms with no window-visibility skip, on top of the hero money rain — constant full-window redraws compete with list rendering/scrolling on both pages. Hero snow accumulation at dt/55 also meant the cap/snowman only develop after ~50s. Plan: session envelope anchored at SeasonalScreenView class load (first attach): full intensity 0-20s, smoothstep fade 20-50s to 0, afterwards 0; both seasonal views apply it via View alpha, thin falling particles during the fade (hashFrac(i) < intensity drawn), clear the final frame and STOP their tickers at 0; SeasonOverlayView ticker gains the window-visibility skip the other tickers have; hero accumulation dt/55 -> dt/30 so the cap/snowman develop inside the full-strength window. Version 37900/1.31.4 + en/fa changelogs.",
+ "task": "User: make this version install OVER the old version with no need to uninstall the old one. Root cause: presented APKs are CI debug builds signed with each runner's ephemeral debug key, so Android rejects them as an update (signature mismatch) and forces uninstall. Permanent fix: sign with the user's permanent release keystore (/home/user/jeyb-signing/jeyb-release.jks, cert SHA-256 97:12:D4:0F:D6:00:0F:08:D1:47:BB:46:C8:7C:59:08:DC:84:8C:6D:C0:69:BF:94:F4:7A:8B:63:F7:18:83:01, created earlier and delivered to user in jeyb-release-files; never committed, repo is public). Plan: bump versionCode 37900->37901 (1.31.4->1.31.5) so it exceeds the installed build, let CI build the base APK, then locally strip the debug signature, zipalign, and re-sign with the release key using apksigner from downloaded build-tools (Java 21 present in sandbox), verify cert + package + versionCode. Same applicationId com.ashkanrafiee.balance and same key for every future release-signed build = in-place updates forever after. Honest caveat: if the currently installed build is debug-signed, Android's signature rule still forces ONE uninstall for this transition; after that, updates install in-place. Keystore/passwords are read from the workspace signing-info into shell env only, never printed or committed.",
  "created_before_coding": true,
- "baseline_commit": "17c68efe",
+ "baseline_commit": "f686b54d",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/java/com/ashkanrafiee/balance/CommitmentsActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BalanceData.java",
   "app/build.gradle",
-  "delivery_manifest.json",
-  "fastlane/metadata/android/en-US/changelogs/37900.txt",
-  "fastlane/metadata/android/fa/changelogs/37900.txt"
- ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37900.txt",
-  "fastlane/metadata/android/fa/changelogs/37900.txt",
   "delivery_manifest.json"
  ],
+ "files_edited": [],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
- "ui_change": true,
+ "ui_change": false,
  "surfaces_changed": [
-  "seasonal-effects"
+  "signing-identity"
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_duplicate_sender_manifest.json. No emulator/profiler in sandbox: page-load timing and the 20s fade are UNVERIFIED on device pending user confirmation. CI run 52499509302 SUCCESS on f686b54d; APK sha256 in report; dex contains sessionIntensity; zero deletions vs baseline 17c68efe. On-device timing/fade UNVERIFIED pending user confirmation.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_seasonal_envelope_manifest.json. Its device-visual criterion (seasonal fade timing) remains UNVERIFIED on-device; this task does not change UI behavior, only signing identity + version bump.",
  "criteria": [
   {
-   "text": "Seasonal session envelope: full strength 0-20s from first attach, smoothstep fade 20-50s to zero, zero afterwards (SeasonalScreenView.sessionIntensity, SESSION_START_MS anchored at class load)",
-   "metric": "SeasonalScreenView.SEASON_FULL_MS=20_000/SEASON_FADE_MS=30_000/sessionIntensity code",
-   "status": "pass"
+   "text": "Final APK signed with the permanent release keystore: apksigner verify --print-certs signer SHA-256 equals the jeyb-release.jks certificate fingerprint (97:12:D4:...:83:01)",
+   "metric": "apksigner verify output + keytool -list fingerprint match",
+   "status": "unverified"
   },
   {
-   "text": "Both seasonal views honor the envelope: View alpha = intensity, onDraw draws nothing at 0, ticker clears final frame and stops (no perpetual 50ms/33-100ms invalidations); SeasonOverlayView ticker also skips invalidate when window not visible",
-   "metric": "ticker/onDraw code in SeasonalScreenView + SeasonOverlayView",
-   "status": "pass"
+   "text": "Same applicationId com.ashkanrafiee.balance and versionCode 37901 > installed 37900 (versionName 1.31.5), verified from the signed APK itself",
+   "metric": "aapt2 dump badging package/versionCode",
+   "status": "unverified"
   },
   {
-   "text": "Less snow while fading: falling particles drawn only when hashFrac(index) < intensity in all four screen-season loops (winter/autumn/spring/summer); settled layers fade via view alpha",
-   "metric": "indexed loops with drawIntensity skip in SeasonalScreenView",
-   "status": "pass"
+   "text": "Keystore and passwords never enter git: no .jks tracked, signing-info values never printed/committed; base build from CI then locally re-signed",
+   "metric": "git ls-files | grep -i jks = empty; git status clean of secrets",
+   "status": "unverified"
   },
   {
-   "text": "Hero seasonal buildup visible inside the opening window: accumulation rate dt/55 -> dt/30 in SeasonOverlayView.drawWinter",
-   "metric": "SeasonOverlayView dt/30f grep",
-   "status": "pass"
+   "text": "Zero deletions vs baseline; changelogs 37901 en/fa present",
+   "metric": "git diff --name-status vs baseline; changelog files",
+   "status": "unverified"
   },
   {
-   "text": "Transactions/Commitments load paths unchanged (already thread-based + paged); after the fade they no longer share the frame budget with seasonal redraws — timing claim limited to that",
-   "metric": "no edits to HistoryActivity/CommitmentsActivity load code; git diff scope",
-   "status": "pass"
-  },
-  {
-   "text": "Version 37900/1.31.4 with en/fa 37900 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded",
-   "metric": "build.gradle + changelogs; git diff no D; CI run id",
-   "status": "pass"
-  },
-  {
-   "text": "On-device check (expected UNVERIFIED: no emulator/profiler): effects full for ~20s, snow thins and effects gone by ~50s, Transactions/Commitments open and scroll responsively",
-   "metric": "user device check after install",
+   "text": "On-device in-place install (expected UNVERIFIED here): after this first release-signed install, future signed updates install over without uninstall; if current install is debug-signed, Android forces one uninstall for this transition (user to confirm, and to export an in-app backup first if they want notes/tags preserved)",
+   "metric": "user device install attempt",
    "status": "unverified"
   }
  ]

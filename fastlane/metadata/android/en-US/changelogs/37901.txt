@@ -1,0 +1,1 @@
+Now signed with the app's permanent release key: this build and future updates install over the previous version without uninstalling. (If your current install is a debug build, Android requires one uninstall for this first switch.)
