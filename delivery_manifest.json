@@ -7,11 +7,13 @@
   "app/src/main/AndroidManifest.xml",
   "delivery_manifest.json",
   "docs/privacy-policy.html",
-  "docs/index.html"
+  "docs/index.html",
+  "privacy-policy.html"
  ],
  "files_edited": [
   "docs/privacy-policy.html",
-  "docs/index.html",
+  "doc/STORE_LISTING.md",
+  "privacy-policy.html",
   "delivery_manifest.json"
  ],
  "deleted_files": [],

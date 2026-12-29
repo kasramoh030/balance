@@ -96,7 +96,7 @@ Jeyb is made for everyday money: see where your money is, where it goes, and wha
 - EN: First store release of Jeyb: offline bank balances, transactions, financial planning and commitments — no internet, no ads.
 
 ## Support contacts (fill in the panels — placeholders)
-- Support email: [در پنل وارد شود]
+- Support email: jib_Studio@outlook.com
 - Phone: [در پنل وارد شود]
 - Website: (none)
 
