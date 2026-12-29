@@ -1,23 +1,36 @@
 {
- "task": "User: (1) fix the home hero problem first; (2) then money rain very faint, UNDER all background layers. Audit of current hero found: money rain was drawn in SeasonOverlayView (a sibling ABOVE the card, elevation 10dp) so notes fell OVER the balance text/content; the 64dp sky band made the snowman overlap the section label above the card at full ~56dp height; cap corner drape/bottom drifts were heavy. Restructure: buildHeroCard returns a FrameLayout shell keeping the exact background ripple/heroBackground, id dashboard_total_card, elevation 6dp and 36dp outline; first child is the new HeroMoneyRainView (behind everything content-wise, above only the opaque card background), second child is the previous content LinearLayout (card padding 24, transparent background) holding label/amountRow/status/spark/trend/history in the same order; shell stays clickable (ripple). MoneyRain removed from SeasonOverlayView. Hero visual fixes: sky band 64->56dp both sides (MainActivity negative margin + SeasonOverlayView topPad), snowman scaled 0.88, cap max depth 12->10dp, drape 10->8dp, bottom drifts alpha 110->70 and radius <=11dp. Money very faint: alpha 50-95, 10-14 notes, slow 20-36dp/s, edge-biased. User explicitly cancelled the GitHub-secrets release path this turn; keystore stays workspace-only, no release action taken.",
+ "task": "User screenshot (12:47, dark-pink hero) showed the hero STILL broken after 37600: hero card stretched over most of the screen with content only in the top strip and a large empty pink area below; banknotes visible over/into the history button area and spilling outside the card corners/above it. Root causes: (1) dashboard ScrollView has fillViewport=true so content gets an EXACTLY/AT_MOST screen-height spec; SeasonOverlayView (MATCH_PARENT child of heroWrap, default View.onMeasure) claims the full AT_MOST height, inflating heroWrap, and heroCard MATCH_PARENT height then lays out full-height with content top-aligned; same trap for HeroMoneyRainView as MATCH_PARENT child of the WRAP_CONTENT hero shell under AT_MOST. The pre-restructure LinearLayout hero measured its content height under AT_MOST so it masked this for the card, but the overlay already inflated heroWrap. (2) Money notes spawn x may exceed edges (halfW spill) and are not clipped to the 36dp rounded card. User then asked: hero entrance must be SOFT after opening; the chart must complete SLOWLY/gradually; adjust the speed of ALL parts of the app; the snowman 'has a little problem'. Plan: onMeasure=resolveSize(minimum,spec) in SeasonOverlayView + HeroMoneyRainView; heroCard lp (-1,-2) in heroWrap; inner content lp (-1,-2) in shell; money clipped to rounded rect + spawn clamped inside, alpha 38-72, count 8-12, vy 16-28dp/s. New ExpressiveUi.ANIM_SETTLE hero entrance (650ms, fade+16dp rise+scale .985->1, gentle easeOutQuint curve, delay index*70+40) used for heroCard; hero countUp 850->1350ms. Sparkline chart 700->1700ms easeInOut + 180ms start delay so it draws on gradually. Global calm staging: animateIn 400->520ms stagger 50->60ms, animateExpand 280->360ms, window enter 240->320ms / exit 160->220ms, BottomNav active-icon pop 420ms tension 2.2 -> 480ms tension 1.6 (press feedback stays 150ms), PlanningSidebar snap 340*dist+80 -> 400*dist+90 (drag itself stays finger-direct), History dep/wit segments 520->900ms delay 180, History countUp 750->1200ms, refresh spin/py chevrons/pull-settle kept snappy. Snowman: scale 0.88->0.78 (top ~42dp above baseline, ~26dp above card top, no label overlap, never clipped by 56dp sky band), ENTER 1.6s easeOutCubic -> 2.3s easeInOut, SCOOP 2.2->3.0s lean -13->-10deg, CARRY 2.4->3.2s, gait armPhase *11/*10 -> *7.5, DROP exit walk 26->70dp/s and hide only at x<-48dp (no mid-body pop-out), ball gravity 520->400dp/s2, shadow halfwidth 19->15dp to match scale, hero accumulation dt/40 -> dt/55. Version 37700/1.31.2 + en/fa changelogs.",
  "created_before_coding": true,
- "baseline_commit": "c4a01eb5",
+ "baseline_commit": "e0f4882e",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
   "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
   "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37600.txt",
-  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "app/src/main/java/com/ashkanrafiee/balance/SparklineView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SnowSurface.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+  "app/src/main/res/anim/activity_enter.xml",
+  "app/src/main/res/anim/activity_exit.xml",
   "delivery_manifest.json"
  ],
  "files_edited": [
   "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
   "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SparklineView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+  "app/src/main/res/anim/activity_enter.xml",
+  "app/src/main/res/anim/activity_exit.xml",
   "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37600.txt",
-  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "fastlane/metadata/android/en-US/changelogs/37700.txt",
+  "fastlane/metadata/android/fa/changelogs/37700.txt",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
@@ -27,42 +40,52 @@
  "ui_change": true,
  "surfaces_changed": [
   "dashboard-hero",
-  "hero-money-rain"
+  "hero-money-rain",
+  "app-motion"
  ],
- "_notes": "Money under all hero content layers is only achievable inside the card: the card background drawable is opaque, so the rain layer sits directly above that drawable and below every content view (first child of the shell). Previously it was in the sibling overlay above the card (elevation 10dp) hence over text. No release/secrets work this turn per user instruction. CI run 52489945096 SUCCESS on 2e9bb1a0; APK sha256 in report. User cancelled GitHub-secrets release path this turn (keystore remains workspace-only in /home/user/jeyb-release-files).",
+ "build_pass": false,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_screenshot_hero_speed_manifest.json (note filename refers to this new task's screenshot; contents = 37600 hero-restructure pass). Screenshot file: uploads/Screenshot_2026-12-29-12-47-52_com.ashkanrafiee.balance.jpg. No emulator/KVM in sandbox: device visual remains UNVERIFIED until user confirms on phone.",
  "criteria": [
   {
-   "text": "Hero restructured as layered shell: FrameLayout outer keeps ripple heroBackground, id dashboard_total_card, elevation 6dp, 36dp outline, clickable; children = HeroMoneyRainView (match parent) then previous content LinearLayout (padding 24dp, transparent bg) with label/amountRow/status/spark/trend/history in original order",
-   "metric": "buildHeroCard returns FrameLayout; shell adds in code; caller type updated; CI compile",
-   "status": "pass"
+   "text": "Hero height bug fixed: SeasonOverlayView and HeroMoneyRainView override onMeasure with resolveSize(suggestedMinimum, spec) both dims (never claim AT_MOST screen height); heroCard added to heroWrap with (-1,-2); inner content added to shell with (-1,-2); hero content height again wraps label/amount/status/chart/history instead of stretching over the viewport under ScrollView fillViewport",
+   "metric": "grep resolveSize onMeasure in both views; greps for (-1, -2) heroCard/inner; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Money rain behind all hero content, very faint: HeroMoneyRainView alpha 50-95, 10-14 notes by width, fall 20-36dp/s with sway + flutter flip, edge-biased spawn (78% edge zones), stylized banknote drawing (border/portrait/10000/security strip); removed from SeasonOverlayView (no duplicate layer)",
-   "metric": "HeroMoneyRainView.java + grep drawMoneyRain in SeasonOverlayView = 0",
-   "status": "pass"
+   "text": "Money rain stays inside the card, very faint, behind all content: clipped to 36dp round rect in onDraw, spawn x clamped within [halfW+2dp, w-halfW-2dp], alpha 38-72, count 8-12, vy 16-28dp/s, still first child of shell below inner content",
+   "metric": "HeroMoneyRainView code constants/clipPath; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Hero visual defects fixed: sky band 64->56dp (MainActivity seasonLp topMargin and SeasonOverlayView topPad), snowman drawn at 0.88 scale, cap max depth 12->10dp and drape 10->8dp, bottom corner drifts alpha 70 and radius <=11dp",
-   "metric": "changed constants in MainActivity/SeasonOverlayView code",
-   "status": "pass"
+   "text": "Soft hero entrance: ExpressiveUi.ANIM_SETTLE (650ms, alpha + 16dp rise + scale .985->1, PathInterpolator(0.22,1,0.36,1), delay index*70+40) used for heroCard on first entrance; hero amount countUp 850->1350ms",
+   "metric": "ExpressiveUi.ANIM_SETTLE code; MainActivity animateIn/countUp values",
+   "status": "unverified"
   },
   {
-   "text": "HeroMoneyRainView fail-silent: onDraw try/catch stops ticker on error, 50ms ticker, invalidate skipped when window not visible, respects animator-off, touch-transparent",
-   "metric": "guard/ticker code in HeroMoneyRainView; CI compile",
-   "status": "pass"
+   "text": "Chart completes slowly: SparklineView progress animator 700->1700ms, interpolator PathInterpolator(0.4,0,0.2,1), startDelay 180ms; end-dot pop retained near completion",
+   "metric": "SparklineView setDuration/setStartDelay/interpolator code",
+   "status": "unverified"
   },
   {
-   "text": "No release/secrets action this turn (user cancelled GitHub-secrets path); version bumped 37600/1.30.1->1.31.1 with changelogs; zero deletions vs baseline; CI green; APK hash recorded",
-   "metric": "build.gradle + changelogs; git diff no D; CI run id",
-   "status": "pass"
+   "text": "App-wide speed staging calmed coherently: animateIn 520ms stagger 60ms, animateExpand 360ms, window enter 320ms/exit 220ms, BottomNav active icon 480ms overshoot 1.6 (press stays 150ms), PlanningSidebar snap 400*dist+90, History dep/wit segments 900ms delay 180ms, History countUp 1200ms; direct-manipulation feedback (press, chevrons, pull-settle, drag) unchanged",
+   "metric": "grep durations in edited files + anim XMLs",
+   "status": "unverified"
   },
   {
-   "text": "On-device check: money faint behind hero content (amount readable), snowman/cap proportions natural, hero layout unchanged otherwise (expected UNVERIFIED: no emulator/KVM)",
-   "metric": "user device check",
+   "text": "Snowman defects fixed: scale 0.78, ENTER 2.3s easeInOut, SCOOP 3.0s lean -10deg, CARRY 3.2s, gait phase *7.5, DROP exit 70dp/s hiding only at x<-48dp (no pop-out), ball gravity 400dp/s2, shadow halfwidth 15dp, hero accumulation dt/55",
+   "metric": "SeasonOverlayView constants/phase code greps",
+   "status": "unverified"
+  },
+  {
+   "text": "Version 37700/1.31.1->1.31.2 with en/fa 37700 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded; no secrets/release action (user cancelled earlier)",
+   "metric": "build.gradle + changelogs; git diff c4a01eb5..HEAD no D beyond baseline; CI run id",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator/KVM): hero wraps content tightly, money faint inside corners behind content, soft entrance + slow chart, snowman walks in/out smoothly without clipping/popping (user to confirm with screenshot)",
+   "metric": "user device screenshot after install",
    "status": "unverified"
   }
- ],
- "build_pass": true,
- "visual_checked": false,
- "evidence": []
+ ]
 }

@@ -2202,10 +2202,10 @@ View overviewLabel = buildOverviewLabel();
 FrameLayout heroCard = buildHeroCard();
             FrameLayout heroWrap = new FrameLayout(MainActivity.this);
             heroWrap.setClipChildren(false);
-            heroWrap.addView(heroCard, new FrameLayout.LayoutParams(-1, -1));
+            heroWrap.addView(heroCard, new FrameLayout.LayoutParams(-1, -2)); // wrap height: content-sized, never viewport-sized
             SeasonOverlayView seasonOverlay = new SeasonOverlayView(MainActivity.this);
             FrameLayout.LayoutParams seasonLp = new FrameLayout.LayoutParams(-1, -1);
-            // Extend the overlay 64dp above the card (negative margin, no layout shift)
+            // Extend the overlay 56dp above the card (negative margin, no layout shift)
             // so the snowman standing on the cap at the card's top edge is fully drawn
             // instead of being clipped to the card's bounds.
             seasonLp.topMargin = -ExpressiveUi.dp(MainActivity.this, 56);
@@ -2213,7 +2213,7 @@ FrameLayout heroCard = buildHeroCard();
             heroWrap.addView(seasonOverlay);
             content.setClipChildren(false);
             content.addView(heroWrap, ExpressiveUi.widthMatch(this, 0, 14));
-            if (!entranceDone) ExpressiveUi.animateIn(heroCard, ExpressiveUi.ANIM_FADE_SCALE, 1);
+            if (!entranceDone) ExpressiveUi.animateIn(heroCard, ExpressiveUi.ANIM_SETTLE, 1);
             addCommitments(commitments);
             if (view.smsBanner) content.addView(buildSmsBanner(),
                 ExpressiveUi.widthMatch(this, 0, 14));
@@ -2315,7 +2315,7 @@ FrameLayout heroCard = buildHeroCard();
             });
             hero.addView(new HeroMoneyRainView(MainActivity.this),
                 new FrameLayout.LayoutParams(-1, -1));
-            hero.addView(inner, new FrameLayout.LayoutParams(-1, -1));
+            hero.addView(inner, new FrameLayout.LayoutParams(-1, -2)); // wrap height drives the shell; rain fills in layout
             int onContainer = ExpressiveUi.color(this,
                 R.color.expressive_on_primary_container);
             TextView label = ExpressiveUi.label(this, getString(R.string.total_balance_label), 13,
@@ -2341,7 +2341,7 @@ FrameLayout heroCard = buildHeroCard();
                 ExpressiveUi.countUp(amount, view.total.longValue(),
                     v -> view.hasRecordedCash()
                         ? CurrencyHelper.amountExact(MainActivity.this, BigInteger.valueOf(v))
-                        : CurrencyHelper.amount(MainActivity.this, BigInteger.valueOf(v)), 850);
+                        : CurrencyHelper.amount(MainActivity.this, BigInteger.valueOf(v)), 1350);
             }
             amount.setTextColor(onContainer);
             amount.setContentDescription(emptyTotal ? getString(R.string.total_empty_value)

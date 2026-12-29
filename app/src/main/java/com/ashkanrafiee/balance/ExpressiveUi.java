@@ -44,15 +44,23 @@ final class ExpressiveUi {
     static final int ANIM_RISE = 0;
     static final int ANIM_FADE_SCALE = 1;
     static final int ANIM_SLIDE_END = 2;
+    static final int ANIM_SETTLE = 3; // hero: slow fade + rise + settle scale
 
     /** One-shot entrance used across the screens: each surface gets its own motion (cards
      *  rise, heroes settle from a slight scale, rows slide in from the end side), staggered
      *  by index so a screen assembles instead of flashing in all at once. */
     static void animateIn(View view, int kind, int index) {
         if (view == null) return;
-        long delay = Math.min(index, 8) * 50L; // prototype bank rows stagger at i*50ms
+        boolean settle = kind == ANIM_SETTLE;
+        long delay = settle ? Math.min(index, 8) * 70L + 40L : Math.min(index, 8) * 60L;
+        long duration = settle ? 650L : 520L;
         view.setAlpha(0f);
-        if (kind == ANIM_FADE_SCALE) {
+        if (settle) {
+            // Soft hero entrance: fade in while rising 16dp and settling from .985.
+            view.setScaleX(.985f);
+            view.setScaleY(.985f);
+            view.setTranslationY(dp(view, 16));
+        } else if (kind == ANIM_FADE_SCALE) {
             view.setScaleX(.97f);
             view.setScaleY(.97f);
         } else if (kind == ANIM_SLIDE_END) {
@@ -64,15 +72,16 @@ final class ExpressiveUi {
         }
         view.animate().alpha(1f).translationX(0f).translationY(0f)
             .scaleX(1f).scaleY(1f)
-            .setDuration(400).setStartDelay(delay)
-            .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+            .setDuration(duration).setStartDelay(delay)
+            .setInterpolator(new android.view.animation.PathInterpolator(
+                settle ? 0.22f : 0.2f, settle ? 1f : 0.8f, settle ? 0.36f : 0.2f, 1f))
             .start();
     }
 
     private static final java.util.Map<View, android.animation.ValueAnimator> EXPANDING =
         new java.util.WeakHashMap<>();
 
-    /** Expands a freshly revealed body with the prototype's sheet motion (280ms, same bezier):
+    /** Expands a freshly revealed body with the prototype's sheet motion (360ms, same bezier):
      *  the height grows from 0 while the content fades in. Re-toggling mid-animation cancels
      *  the previous run, whose cancel listener restores the height/alpha before we measure. */
     static void animateExpand(View container) {
@@ -90,7 +99,7 @@ final class ExpressiveUi {
             container.requestLayout();
             android.animation.ValueAnimator anim =
                 android.animation.ValueAnimator.ofInt(1, target);
-            anim.setDuration(280);
+            anim.setDuration(360);
             anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
             anim.addUpdateListener(a -> {
                 lp.height = (Integer) a.getAnimatedValue();
@@ -122,7 +131,7 @@ final class ExpressiveUi {
             android.animation.ValueAnimator anim =
                 android.animation.ValueAnimator.ofFloat(0f, 1f);
             anim.setDuration(durationMs);
-            anim.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+            anim.setInterpolator(new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f));
             anim.addUpdateListener(a -> {
                 float fraction = (Float) a.getAnimatedValue();
                 long current = fraction >= 1f ? target : Math.round((double) target * fraction);

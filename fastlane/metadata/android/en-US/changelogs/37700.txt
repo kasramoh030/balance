@@ -1,0 +1,1 @@
+Hero fixed: the home hero card no longer stretches over the screen (its height wraps the content), banknotes stay very faint inside the card behind the balance, the hero settles in softly, the 30-day chart draws on slowly, motion across the app is calmer and more coordinated, and the snowman walks in and out smoothly (smaller, slower steps, no sudden pop-out).

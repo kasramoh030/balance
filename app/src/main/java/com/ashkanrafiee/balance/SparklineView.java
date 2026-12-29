@@ -72,8 +72,9 @@ final class SparklineView extends View {
         if (!animateOnAttach) { drawProgress = 1f; return; }
         drawProgress = 0f;
         progressAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        progressAnimator.setDuration(700);
-        progressAnimator.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f));
+        progressAnimator.setDuration(1700);
+        progressAnimator.setStartDelay(180);
+        progressAnimator.setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f));
         progressAnimator.addUpdateListener(a -> {
             drawProgress = (Float) a.getAnimatedValue();
             invalidate();

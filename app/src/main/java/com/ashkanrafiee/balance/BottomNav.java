@@ -272,8 +272,8 @@ final class BottomNav {
                 activeIcon.setPivotY(activeIcon.getHeight() / 2f);
                 activeIcon.animate().scaleX(1f).scaleY(1f)
                     .setStartDelay(60)
-                    .setDuration(420)
-                    .setInterpolator(new OvershootInterpolator(2.2f))
+                    .setDuration(480)
+                    .setInterpolator(new OvershootInterpolator(1.6f))
                     .start();
             });
         }

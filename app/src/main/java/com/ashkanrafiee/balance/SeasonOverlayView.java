@@ -158,6 +158,17 @@ final class SeasonOverlayView extends View {
     private float dp(float v) { return v * density; }
 
     @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // Never claim the AT_MOST size: the dashboard ScrollView uses fillViewport,
+        // so a MATCH_PARENT background layer measured AT_MOST would report the full
+        // remaining screen height and stretch the wrap-content hero over it. Report
+        // only the minimum when constrained; the layout pass still fills the parent.
+        setMeasuredDimension(
+                resolveSize(getSuggestedMinimumWidth(), widthMeasureSpec),
+                resolveSize(getSuggestedMinimumHeight(), heightMeasureSpec));
+    }
+
+    @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         season = SeasonMode.current(getContext());
@@ -271,7 +282,7 @@ final class SeasonOverlayView extends View {
         // paints what settles on the hero (a thin cap along its rounded top edge,
         // soft corner drifts, sparkles) and the snowman that clears it.
         if (snowmanState != SnowmanState.SCOOP) {
-            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 40f);
+            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 55f);
         }
         drawSnowAccumulation(canvas, w, h, sharedAccumulation);
         updateSnowman(canvas, w, h, dt);
@@ -404,12 +415,12 @@ final class SeasonOverlayView extends View {
                 return;
             case ENTER: {
                 snowmanT += dt;
-                float k = easeOutCubic(Math.min(1f, snowmanT / 1.6f));
+                float k = easeInOut(Math.min(1f, snowmanT / 2.3f));
                 snowmanX = lerp(w + dp(70), w * 0.60f, k);
                 drawSnowman(canvas, snowmanX,
                         topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
-                        0, snowmanT * 11, true, 0f, 0);
-                if (snowmanT >= 1.6f) {
+                        0, snowmanT * 7.5f, true, 0f, 0);
+                if (snowmanT >= 2.3f) {
                     snowmanState = SnowmanState.SCOOP;
                     snowmanT = 0;
                     scoopStartAccum = sharedAccumulation;
@@ -418,11 +429,11 @@ final class SeasonOverlayView extends View {
             }
             case SCOOP: {
                 snowmanT += dt;
-                float p = Math.min(1f, snowmanT / 2.2f);
+                float p = Math.min(1f, snowmanT / 3.0f);
                 sharedAccumulation = scoopStartAccum * (1 - p * p);
                 drawSnowAccumulation(canvas, w, h, sharedAccumulation);
                 snowballR = dp(3) + dp(11) * p;
-                float lean = -13f * (float) Math.sin(p * Math.PI);
+                float lean = -10f * (float) Math.sin(p * Math.PI);
                 if (random.nextFloat() < 0.45f) {
                     float sprayX = snowmanX - dp(24);
                     spawnPuff(sprayX, topPad + capDepthAt(sprayX, w, sharedAccumulation) + dp(2),
@@ -432,7 +443,7 @@ final class SeasonOverlayView extends View {
                 }
                 drawSnowman(canvas, snowmanX,
                         topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
-                        snowballR, snowmanT * 10, false, lean, 1);
+                        snowballR, snowmanT * 7.5f, false, lean, 1);
                 if (p >= 1f) {
                     snowmanState = SnowmanState.CARRY;
                     snowmanT = 0;
@@ -441,12 +452,12 @@ final class SeasonOverlayView extends View {
             }
             case CARRY: {
                 snowmanT += dt;
-                float p = easeInOut(Math.min(1f, snowmanT / 2.4f));
+                float p = easeInOut(Math.min(1f, snowmanT / 3.2f));
                 snowmanX = lerp(w * 0.60f, dp(30), p);
                 drawSnowman(canvas, snowmanX,
                         topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
-                        snowballR, snowmanT * 11, true, 0f, 2);
-                if (snowmanT >= 2.4f) {
+                        snowballR, snowmanT * 7.5f, true, 0f, 2);
+                if (snowmanT >= 3.2f) {
                     snowmanState = SnowmanState.DROP;
                     snowmanT = 0;
                     dropBallX = snowmanX - snowballR - dp(10);
@@ -460,7 +471,7 @@ final class SeasonOverlayView extends View {
             }
             case DROP: {
                 snowmanT += dt;
-                dropBallVy += dp(520) * dt;
+                dropBallVy += dp(400) * dt;
                 dropBallY += dropBallVy * dt;
                 if (!dropPoofed && dropBallY > h - dp(10)) {
                     dropPoofed = true;
@@ -482,11 +493,11 @@ final class SeasonOverlayView extends View {
                 paint.setAlpha(Math.max(0, dropBallAlpha));
                 if (dropBallY < h + dp(20)) canvas.drawCircle(dropBallX, dropBallY, snowballR, paint);
                 paint.setAlpha(255);
-                snowmanX -= dp(26f) * dt;
+                snowmanX -= dp(70f) * dt;
                 drawSnowman(canvas, snowmanX,
                         topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
-                        0, snowmanT * 11, true, 3f, 0);
-                if (snowmanT > 1.1f || dropBallY > h + dp(40)) {
+                        0, snowmanT * 7.5f, true, 3f, 0);
+                if (snowmanX < -dp(48)) { // fully walked off the left edge: no mid-body pop-out
                     snowmanState = SnowmanState.HIDDEN;
                     snowballR = 0;
                 }
@@ -531,13 +542,13 @@ final class SeasonOverlayView extends View {
         paint.setShader(null);
         paint.setColor(Color.BLACK);
         paint.setAlpha(42);
-        canvas.drawOval(x - dp(19), baseline - dp(1.5f), x + dp(19), baseline + dp(3.5f), paint);
+        canvas.drawOval(x - dp(15), baseline - dp(1.5f), x + dp(15), baseline + dp(3.5f), paint);
         paint.setAlpha(255);
         canvas.save();
         canvas.translate(x, baseline);
         float rock = walking ? (float) Math.sin(armPhase) * 2.2f : 0f;
         canvas.rotate(leanDeg + rock);
-        canvas.scale(0.88f, 0.88f); // slightly smaller: gentler overlap above the card
+        canvas.scale(0.78f, 0.78f); // softer size: head (~42dp) stays clear of the label above
         float bob = walking ? Math.abs((float) Math.sin(armPhase)) * dp(1.4f) : 0f;
         canvas.translate(0, -bob);
 

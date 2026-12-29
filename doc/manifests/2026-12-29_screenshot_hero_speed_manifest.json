@@ -1,0 +1,68 @@
+{
+ "task": "User: (1) fix the home hero problem first; (2) then money rain very faint, UNDER all background layers. Audit of current hero found: money rain was drawn in SeasonOverlayView (a sibling ABOVE the card, elevation 10dp) so notes fell OVER the balance text/content; the 64dp sky band made the snowman overlap the section label above the card at full ~56dp height; cap corner drape/bottom drifts were heavy. Restructure: buildHeroCard returns a FrameLayout shell keeping the exact background ripple/heroBackground, id dashboard_total_card, elevation 6dp and 36dp outline; first child is the new HeroMoneyRainView (behind everything content-wise, above only the opaque card background), second child is the previous content LinearLayout (card padding 24, transparent background) holding label/amountRow/status/spark/trend/history in the same order; shell stays clickable (ripple). MoneyRain removed from SeasonOverlayView. Hero visual fixes: sky band 64->56dp both sides (MainActivity negative margin + SeasonOverlayView topPad), snowman scaled 0.88, cap max depth 12->10dp, drape 10->8dp, bottom drifts alpha 110->70 and radius <=11dp. Money very faint: alpha 50-95, 10-14 notes, slow 20-36dp/s, edge-biased. User explicitly cancelled the GitHub-secrets release path this turn; keystore stays workspace-only, no release action taken.",
+ "created_before_coding": true,
+ "baseline_commit": "c4a01eb5",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37600.txt",
+  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "delivery_manifest.json"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37600.txt",
+  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "dashboard-hero",
+  "hero-money-rain"
+ ],
+ "_notes": "Money under all hero content layers is only achievable inside the card: the card background drawable is opaque, so the rain layer sits directly above that drawable and below every content view (first child of the shell). Previously it was in the sibling overlay above the card (elevation 10dp) hence over text. No release/secrets work this turn per user instruction. CI run 52489945096 SUCCESS on 2e9bb1a0; APK sha256 in report. User cancelled GitHub-secrets release path this turn (keystore remains workspace-only in /home/user/jeyb-release-files).",
+ "criteria": [
+  {
+   "text": "Hero restructured as layered shell: FrameLayout outer keeps ripple heroBackground, id dashboard_total_card, elevation 6dp, 36dp outline, clickable; children = HeroMoneyRainView (match parent) then previous content LinearLayout (padding 24dp, transparent bg) with label/amountRow/status/spark/trend/history in original order",
+   "metric": "buildHeroCard returns FrameLayout; shell adds in code; caller type updated; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Money rain behind all hero content, very faint: HeroMoneyRainView alpha 50-95, 10-14 notes by width, fall 20-36dp/s with sway + flutter flip, edge-biased spawn (78% edge zones), stylized banknote drawing (border/portrait/10000/security strip); removed from SeasonOverlayView (no duplicate layer)",
+   "metric": "HeroMoneyRainView.java + grep drawMoneyRain in SeasonOverlayView = 0",
+   "status": "pass"
+  },
+  {
+   "text": "Hero visual defects fixed: sky band 64->56dp (MainActivity seasonLp topMargin and SeasonOverlayView topPad), snowman drawn at 0.88 scale, cap max depth 12->10dp and drape 10->8dp, bottom corner drifts alpha 70 and radius <=11dp",
+   "metric": "changed constants in MainActivity/SeasonOverlayView code",
+   "status": "pass"
+  },
+  {
+   "text": "HeroMoneyRainView fail-silent: onDraw try/catch stops ticker on error, 50ms ticker, invalidate skipped when window not visible, respects animator-off, touch-transparent",
+   "metric": "guard/ticker code in HeroMoneyRainView; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "No release/secrets action this turn (user cancelled GitHub-secrets path); version bumped 37600/1.30.1->1.31.1 with changelogs; zero deletions vs baseline; CI green; APK hash recorded",
+   "metric": "build.gradle + changelogs; git diff no D; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device check: money faint behind hero content (amount readable), snowman/cap proportions natural, hero layout unchanged otherwise (expected UNVERIFIED: no emulator/KVM)",
+   "metric": "user device check",
+   "status": "unverified"
+  }
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "evidence": []
+}

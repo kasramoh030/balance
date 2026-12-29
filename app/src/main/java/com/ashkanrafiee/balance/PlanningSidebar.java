@@ -480,7 +480,7 @@ final class PlanningSidebar extends FrameLayout {
             return;
         }
         animator = ValueAnimator.ofFloat(from, target);
-        animator.setDuration((long) (340 * dist) + 80);
+        animator.setDuration((long) (400 * dist) + 90);
         animator.setInterpolator(new DecelerateInterpolator(2.0f));
         animator.addUpdateListener(a -> applyFraction((Float) a.getAnimatedValue()));
         animator.start();

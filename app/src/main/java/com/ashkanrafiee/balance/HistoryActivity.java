@@ -3448,7 +3448,7 @@ public final class HistoryActivity extends Activity {
         netView.setAutoSizeTextTypeUniformWithConfiguration(19, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         if (!historyEntranceDone) {
             ExpressiveUi.countUp(netView, lists.total.longValue(),
-                v -> signedAmount(BigInteger.valueOf(v), lists.totalHasCash), 750);
+                v -> signedAmount(BigInteger.valueOf(v), lists.totalHasCash), 1200);
         }
         LinearLayout.LayoutParams netLp = new LinearLayout.LayoutParams(-1, -2);
         netLp.topMargin = dp(6);
@@ -5319,7 +5319,7 @@ public final class HistoryActivity extends Activity {
             seg.setPivotX(0f);
             if (animateSegments) {
                 seg.setScaleX(0f);
-                seg.animate().scaleX(1f).setDuration(520).setStartDelay(120)
+                seg.animate().scaleX(1f).setDuration(900).setStartDelay(180)
                     .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, d);
@@ -5332,7 +5332,7 @@ public final class HistoryActivity extends Activity {
             seg.setPivotX(0f);
             if (animateSegments) {
                 seg.setScaleX(0f);
-                seg.animate().scaleX(1f).setDuration(520).setStartDelay(120)
+                seg.animate().scaleX(1f).setDuration(900).setStartDelay(180)
                     .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
             }
             track.addView(seg, new LinearLayout.LayoutParams(0, -1, w));

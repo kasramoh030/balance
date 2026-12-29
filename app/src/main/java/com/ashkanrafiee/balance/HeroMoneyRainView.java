@@ -34,6 +34,7 @@ final class HeroMoneyRainView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint noteTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path cardClip = new android.graphics.Path();
     private final List<BankNote> notes = new ArrayList<>();
     private final Random random = new Random(4177);
     private final float density;
@@ -75,6 +76,17 @@ final class HeroMoneyRainView extends View {
     private float dp(float v) { return v * density; }
 
     @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // Never claim the AT_MOST size: the dashboard ScrollView uses fillViewport,
+        // so a MATCH_PARENT background layer measured AT_MOST would report the full
+        // remaining screen height and stretch the wrap-content hero over it. Report
+        // only the minimum when constrained; the layout pass still fills the parent.
+        setMeasuredDimension(
+                resolveSize(getSuggestedMinimumWidth(), widthMeasureSpec),
+                resolveSize(getSuggestedMinimumHeight(), heightMeasureSpec));
+    }
+
+    @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         lastFrameMs = SystemClock.uptimeMillis();
@@ -100,7 +112,7 @@ final class HeroMoneyRainView extends View {
 
     private void initNotes(int w, int h) {
         notes.clear();
-        int count = Math.max(10, Math.min(14, (int) (w / density / 30f)));
+        int count = Math.max(8, Math.min(12, (int) (w / density / 26f)));
         for (int i = 0; i < count; i++) {
             BankNote n = new BankNote();
             resetNote(n, w, h, true);
@@ -109,6 +121,7 @@ final class HeroMoneyRainView extends View {
     }
 
     private void resetNote(BankNote n, int w, int h, boolean anywhere) {
+        n.halfW = dp(12f) + random.nextFloat() * dp(6f);
         float u = random.nextFloat();
         if (u < 0.78f) {
             // Edge-biased: most notes hug the sides so the centre stays clear.
@@ -117,15 +130,17 @@ final class HeroMoneyRainView extends View {
         } else {
             u = 0.20f + random.nextFloat() * 0.60f;
         }
-        n.x = u * w;
+        float inset = n.halfW + dp(2f);
+        float lo = Math.min(inset, w * 0.5f);
+        float hi = Math.max(lo, w - inset);
+        n.x = lo + u * (hi - lo); // fully inside the card, never spilling over an edge
         n.y = anywhere ? random.nextFloat() * h : -dp(24);
-        n.vy = dp(20f) + random.nextFloat() * dp(16f);
+        n.vy = dp(16f) + random.nextFloat() * dp(12f);
         n.phase = random.nextFloat() * (float) (Math.PI * 2);
         n.swayFreq = 0.7f + random.nextFloat() * 0.7f;
         n.flipSpeed = 0.9f + random.nextFloat() * 1.3f;
         n.flipPhase = random.nextFloat() * (float) (Math.PI * 2);
-        n.halfW = dp(13f) + random.nextFloat() * dp(7f);
-        n.alpha = 50 + random.nextInt(46); // very faint: 50-95
+        n.alpha = 38 + random.nextInt(35); // very faint: 38-72
         n.scheme = random.nextInt(3);
     }
 
@@ -141,12 +156,19 @@ final class HeroMoneyRainView extends View {
             float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
             lastFrameMs = now;
             elapsed += dt;
+            // Keep every note inside the card's 36dp rounded silhouette.
+            cardClip.reset();
+            cardClip.addRoundRect(0, 0, w, h, dp(36), dp(36), android.graphics.Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(cardClip);
             for (BankNote n : notes) {
                 n.y += n.vy * dt;
                 n.x += (float) Math.sin(elapsed * n.swayFreq + n.phase) * dp(9f) * dt;
                 if (n.y > h + dp(26)) resetNote(n, w, h, false);
-                if (n.x < -dp(30)) n.x = -dp(30);
-                else if (n.x > w + dp(30)) n.x = w + dp(30);
+                float xLo = Math.min(n.halfW + dp(2), w * 0.5f);
+                float xHi = Math.max(xLo, w - n.halfW - dp(2));
+                if (n.x < xLo) n.x = xLo;
+                else if (n.x > xHi) n.x = xHi;
                 float flip = Math.abs((float) Math.cos(elapsed * n.flipSpeed + n.flipPhase));
                 float sx = 0.25f + 0.75f * flip;
                 canvas.save();
@@ -156,6 +178,7 @@ final class HeroMoneyRainView extends View {
                 drawBanknote(canvas, n);
                 canvas.restore();
             }
+            canvas.restore();
             paint.setAlpha(255);
         } catch (Throwable ignored) {
             removeCallbacks(ticker);
