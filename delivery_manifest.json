@@ -43,44 +43,44 @@
   "hero-money-rain",
   "app-motion"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_screenshot_hero_speed_manifest.json (note filename refers to this new task's screenshot; contents = 37600 hero-restructure pass). Screenshot file: uploads/Screenshot_2026-12-29-12-47-52_com.ashkanrafiee.balance.jpg. No emulator/KVM in sandbox: device visual remains UNVERIFIED until user confirms on phone.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_screenshot_hero_speed_manifest.json (note filename refers to this new task's screenshot; contents = 37600 hero-restructure pass). Screenshot file: uploads/Screenshot_2026-12-29-12-47-52_com.ashkanrafiee.balance.jpg. No emulator/KVM in sandbox: device visual remains UNVERIFIED until user confirms on phone. CI run 52491111077 SUCCESS on 29d6b9f6; APK downloaded to /home/user/balance-ui-redesign-exact.apk (sha256 in report); dex contains HeroMoneyRainView/SparklineView/SnowSurface, no drawMoneyRain; zero deletions vs baseline e0f4882e. Device visual (hero wrap height, soft entrance, slow chart, snowman walk) UNVERIFIED pending user screenshot.",
  "criteria": [
   {
    "text": "Hero height bug fixed: SeasonOverlayView and HeroMoneyRainView override onMeasure with resolveSize(suggestedMinimum, spec) both dims (never claim AT_MOST screen height); heroCard added to heroWrap with (-1,-2); inner content added to shell with (-1,-2); hero content height again wraps label/amount/status/chart/history instead of stretching over the viewport under ScrollView fillViewport",
    "metric": "grep resolveSize onMeasure in both views; greps for (-1, -2) heroCard/inner; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Money rain stays inside the card, very faint, behind all content: clipped to 36dp round rect in onDraw, spawn x clamped within [halfW+2dp, w-halfW-2dp], alpha 38-72, count 8-12, vy 16-28dp/s, still first child of shell below inner content",
    "metric": "HeroMoneyRainView code constants/clipPath; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Soft hero entrance: ExpressiveUi.ANIM_SETTLE (650ms, alpha + 16dp rise + scale .985->1, PathInterpolator(0.22,1,0.36,1), delay index*70+40) used for heroCard on first entrance; hero amount countUp 850->1350ms",
    "metric": "ExpressiveUi.ANIM_SETTLE code; MainActivity animateIn/countUp values",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Chart completes slowly: SparklineView progress animator 700->1700ms, interpolator PathInterpolator(0.4,0,0.2,1), startDelay 180ms; end-dot pop retained near completion",
    "metric": "SparklineView setDuration/setStartDelay/interpolator code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "App-wide speed staging calmed coherently: animateIn 520ms stagger 60ms, animateExpand 360ms, window enter 320ms/exit 220ms, BottomNav active icon 480ms overshoot 1.6 (press stays 150ms), PlanningSidebar snap 400*dist+90, History dep/wit segments 900ms delay 180ms, History countUp 1200ms; direct-manipulation feedback (press, chevrons, pull-settle, drag) unchanged",
    "metric": "grep durations in edited files + anim XMLs",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Snowman defects fixed: scale 0.78, ENTER 2.3s easeInOut, SCOOP 3.0s lean -10deg, CARRY 3.2s, gait phase *7.5, DROP exit 70dp/s hiding only at x<-48dp (no pop-out), ball gravity 400dp/s2, shadow halfwidth 15dp, hero accumulation dt/55",
    "metric": "SeasonOverlayView constants/phase code greps",
-   "status": "unverified"
+   "status": "pass"
   },
   {
-   "text": "Version 37700/1.31.1->1.31.2 with en/fa 37700 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded; no secrets/release action (user cancelled earlier)",
+   "text": "Version 37600/1.31.1 -> 37700/1.31.2 with en/fa 37700 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded; no secrets/release action (user cancelled earlier)",
    "metric": "build.gradle + changelogs; git diff c4a01eb5..HEAD no D beyond baseline; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check (expected UNVERIFIED: no emulator/KVM): hero wraps content tightly, money faint inside corners behind content, soft entrance + slow chart, snowman walks in/out smoothly without clipping/popping (user to confirm with screenshot)",
