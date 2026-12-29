@@ -112,6 +112,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    private PlanningSidebar planningSidebar;
+    private VelocityTracker sidebarTracker;
+    private float sidebarDownX;
+    private float sidebarDownY;
+    private boolean sidebarDragging;
+    private boolean sidebarDragOpening;
+
     public void onCreate(Bundle state) {
         super.onCreate(state);
         if (state != null) {
@@ -141,6 +148,9 @@ public class MainActivity extends Activity {
         });
         dashboard = new DashboardScreen(this);
         host.addView(dashboard, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        planningSidebar = new PlanningSidebar(this);
+        host.addView(planningSidebar, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         lockOverlay = new LockOverlay(this);
         lockOverlay.setUnlockListener(() -> {
@@ -247,6 +257,91 @@ public class MainActivity extends Activity {
             if (view.clearClipRunnable != null) view.clearClipRunnable.run();
         }
         super.onDestroy();
+    }
+
+    /** Planning sidebar gestures: a leftward drag on the dashboard pulls the
+     *  panel in following the finger; a rightward drag on the open panel
+     *  pushes it out. Release snaps by position or fling. Inert while the
+     *  lock session is engaged or during first-run onboarding. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (planningSidebar != null && !onboardingPending
+                && !(LockManager.isEnabled(this) && LockManager.isSessionLocked())) {
+            switch (ev.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    sidebarDownX = ev.getX();
+                    sidebarDownY = ev.getY();
+                    sidebarDragging = false;
+                    if (sidebarTracker != null) sidebarTracker.recycle();
+                    sidebarTracker = VelocityTracker.obtain();
+                    sidebarTracker.addMovement(ev);
+                    break;
+                case MotionEvent.ACTION_MOVE: {
+                    if (sidebarTracker != null) sidebarTracker.addMovement(ev);
+                    float dx = ev.getX() - sidebarDownX;
+                    float dy = ev.getY() - sidebarDownY;
+                    if (!sidebarDragging) {
+                        int screenW = getResources().getDisplayMetrics().widthPixels;
+                        boolean onPanel = planningSidebar.isOpenTarget()
+                                && ev.getX() >= screenW - planningSidebar.getPanelWidthPx();
+                        if (!planningSidebar.isOpenTarget()
+                                && dx < -ExpressiveUi.dp(this, 28)
+                                && Math.abs(dy) < Math.abs(dx)) {
+                            sidebarDragging = true;
+                            sidebarDragOpening = true;
+                        } else if (onPanel && dx > ExpressiveUi.dp(this, 28)
+                                && Math.abs(dy) < Math.abs(dx)) {
+                            sidebarDragging = true;
+                            sidebarDragOpening = false;
+                        }
+                        if (sidebarDragging) {
+                            // release the dashboard's own gesture cleanly before taking over
+                            MotionEvent cancel = MotionEvent.obtain(ev.getDownTime(),
+                                    ev.getEventTime(), MotionEvent.ACTION_CANCEL,
+                                    ev.getX(), ev.getY(), 0);
+                            super.dispatchTouchEvent(cancel);
+                            cancel.recycle();
+                        }
+                    }
+                    if (sidebarDragging) {
+                        float pw = planningSidebar.getPanelWidthPx();
+                        float f = sidebarDragOpening ? -dx / pw : 1f - dx / pw;
+                        planningSidebar.setFraction(f);
+                        return true;
+                    }
+                    break;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (sidebarDragging) {
+                        float vx = 0f;
+                        if (sidebarTracker != null) {
+                            sidebarTracker.computeVelocity(1000);
+                            vx = sidebarTracker.getXVelocity();
+                        }
+                        boolean open;
+                        if (vx < -700f) open = true;
+                        else if (vx > 700f) open = false;
+                        else if (sidebarDragOpening) open = planningSidebar.getFraction() > 0.35f;
+                        else open = planningSidebar.getFraction() > 0.6f;
+                        planningSidebar.snapTo(open ? 1f : 0f);
+                        sidebarDragging = false;
+                        if (sidebarTracker != null) {
+                            sidebarTracker.recycle();
+                            sidebarTracker = null;
+                        }
+                        return true;
+                    }
+                    if (sidebarTracker != null) {
+                        sidebarTracker.recycle();
+                        sidebarTracker = null;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override
