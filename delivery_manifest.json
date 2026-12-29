@@ -30,39 +30,39 @@
  "surfaces_changed": [
   "seasonal-effects"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_duplicate_sender_manifest.json. No emulator/profiler in sandbox: page-load timing and the 20s fade are UNVERIFIED on device pending user confirmation.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_duplicate_sender_manifest.json. No emulator/profiler in sandbox: page-load timing and the 20s fade are UNVERIFIED on device pending user confirmation. CI run 52499509302 SUCCESS on f686b54d; APK sha256 in report; dex contains sessionIntensity; zero deletions vs baseline 17c68efe. On-device timing/fade UNVERIFIED pending user confirmation.",
  "criteria": [
   {
    "text": "Seasonal session envelope: full strength 0-20s from first attach, smoothstep fade 20-50s to zero, zero afterwards (SeasonalScreenView.sessionIntensity, SESSION_START_MS anchored at class load)",
    "metric": "SeasonalScreenView.SEASON_FULL_MS=20_000/SEASON_FADE_MS=30_000/sessionIntensity code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Both seasonal views honor the envelope: View alpha = intensity, onDraw draws nothing at 0, ticker clears final frame and stops (no perpetual 50ms/33-100ms invalidations); SeasonOverlayView ticker also skips invalidate when window not visible",
    "metric": "ticker/onDraw code in SeasonalScreenView + SeasonOverlayView",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Less snow while fading: falling particles drawn only when hashFrac(index) < intensity in all four screen-season loops (winter/autumn/spring/summer); settled layers fade via view alpha",
    "metric": "indexed loops with drawIntensity skip in SeasonalScreenView",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Hero seasonal buildup visible inside the opening window: accumulation rate dt/55 -> dt/30 in SeasonOverlayView.drawWinter",
    "metric": "SeasonOverlayView dt/30f grep",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Transactions/Commitments load paths unchanged (already thread-based + paged); after the fade they no longer share the frame budget with seasonal redraws — timing claim limited to that",
    "metric": "no edits to HistoryActivity/CommitmentsActivity load code; git diff scope",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Version 37900/1.31.4 with en/fa 37900 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded",
    "metric": "build.gradle + changelogs; git diff no D; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check (expected UNVERIFIED: no emulator/profiler): effects full for ~20s, snow thins and effects gone by ~50s, Transactions/Commitments open and scroll responsively",
