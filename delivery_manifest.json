@@ -1,103 +1,75 @@
 {
- "task": "1) Financial planning in an advanced professional sidebar on the dashboard: swipe left (drag following finger) opens it, swipe right closes it, fling snap, scrim tap and close button close it; contains the 7 planning screens. 2) Fix Bank Melli logo: current bank_melli.xml renders fragmented black/red/yellow (broken converter output); replace with official Wikimedia emblem artwork converted to a clean vector.",
+ "task": "Seasonal animated effects over the dashboard hero (native Canvas; app is framework Java, no React runtime): Winter snow falls and accumulates on the hero; at full accumulation a snowman enters from the right, scoops the snow, carries it left and drops it off the hero. Autumn leaves accumulate and a wind gust sweeps them away. Spring petals drift and breeze clears them. Summer rising sparkles + pulsing sun glow. Season auto by Jalali month with manual override in Settings.",
  "created_before_coding": true,
- "baseline_commit": "45d8370e",
+ "baseline_commit": "45d8370e+sidebar/melli commits (45d8370e is planning manifest baseline parent)",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/build.gradle",
-  "app/src/main/AndroidManifest.xml",
-  "app/src/main/res/drawable/bank_melli.xml",
-  "tools/svg_to_bank_vector.py",
-  "tools/render_bank_logos.py",
-  "doc/evidence/melli_compare.png",
-  "doc/manifests/2026-12-28_planning_features_manifest.json",
-  "app/src/main/java/com/ashkanrafiee/balance/Commitment.java",
-  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
-  "app/src/main/java/com/ashkanrafiee/balance/ProtoIcons.java",
-  "app/src/main/java/com/ashkanrafiee/balance/LockManager.java",
-  "app/src/main/java/com/ashkanrafiee/balance/LockOverlay.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/res/values/planning_strings.xml",
-  "app/src/main/res/values-fa/planning_strings.xml"
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (DashboardScreen render + buildHeroCard mount lines 2195-2196, PullContainer touch)",
+  "app/src/main/java/com/ashkanrafiee/balance/DashboardLayout.java (constants)",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java (widthMatch)",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java (buildDisplaySection segmented pattern)",
+  "app/src/main/java/com/ashkanrafiee/balance/MonthBuckets.java (jalaliOf)"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/src/main/res/drawable/bank_melli.xml",
-  "doc/evidence/melli_compare.png",
-  "doc/manifests/2026-12-28_planning_features_manifest.json"
- ],
+ "files_edited": [],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
-  "dashboard-sidebar",
-  "bank-logo-melli"
+  "dashboard-season-overlay"
  ],
- "_notes": "Read-before-edit: MainActivity host is FrameLayout{BalanceView, DashboardScreen} then LockOverlay - sidebar inserts between dashboard and lockOverlay so the lock always stays on top; planning screens already exist from previous task (Settings entry remains as non-gesture fallback). Bank Melli current render inspected: state emblem red in center is correct motif but wreath/crown fragmented black with red artifacts (gradient mishandling by converter from houtanrocky melli-color.svg). Official source: Wikimedia File:Bank Melli Iran Logo.svg (emblem only; Persian wordmark below is text and is not converted, consistent with other bank tiles). Downloads go to /tmp and /home/user/image-search, deleted after adoption with ls proof. | FINAL: sidebar+melli CI 52414571536 green; APK f0d83975...; SVG-converter artifact render rejected, OpenCV tracing from official render adopted; downloads deleted (ls proof in gate notes).",
+ "_notes": "React cannot run in this native framework-only Java app (no androidx, no WebView stack); user-visible equivalent implemented as a native Canvas overlay view (SeasonOverlayView) wrapped over the hero card in DashboardScreen.render, elevation above hero (6dp) so it draws on top, non-clickable so hero tap/scroll/pull-refresh are untouched, ACTION_CANCEL-free. Snow/leaf accumulation is a static shared value so it survives dashboard re-renders. Update-signing explanation is a report item (no code change possible agent-side: secrets API 403; user-held keystore in /home/user/jeyb-signing).",
  "criteria": [
   {
-   "text": "Sidebar gesture choreography: leftward drag anywhere on dashboard drags PlanningSidebar in following the finger (fraction = -dx/panelWidth), rightward drag on open panel drags it out; release snaps by position>threshold or fling velocity (VelocityTracker); scrim tap and header close button close it; touches pass through when fully closed (GONE)",
-   "metric": "code paths in PlanningSidebar + MainActivity.dispatchTouchEvent; CI compile green",
-   "status": "pass",
-   "_result": "PASS (code+CI; on-device gesture feel unverified - criterion 7): PlanningSidebar fraction rendering; MainActivity.dispatchTouchEvent drag-follow both directions with ACTION_CANCEL synthesis to dashboard on takeover, position/fling snap via computeCurrentVelocity(1000,20000f) (API37 name, mirroring existing line-3243 usage); scrim tap + close button; GONE when closed."
+   "text": "Winter: snowflakes fall continuously over hero; snow accumulation (top edge + corner drifts) grows over time; at >=0.9 a snowman enters from the right, scoops (accumulation->0, snowball grows), carries it to the left edge and drops it falling off the hero bottom; cycle repeats",
+   "metric": "SeasonOverlayView winter branch + snowman state machine ENTER/SCOOP/CARRY/DROP in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Sidebar content/navigation: panel (right-anchored, 300dp max 85% width, rounded leading corners, elevation) with header (title/subtitle/close), 7 planning rows (categories, alerts, goals, cheques, recurring, calculator, report) each opening the existing activity and closing the panel; footer shows versionName; inert while locked or onboarding pending",
-   "metric": "PlanningSidebar builds rows for all 7 existing activities; MainActivity guards LockManager/onboardingPending",
-   "status": "pass",
-   "_result": "PASS: right-anchored 300dp/85% panel, rounded leading corners, elevation 12dp, insets-aware padding; header tile/title/subtitle/close; 7 rows (TAG/ALERT/SPARKLE/NOTE/REPEAT/SCALE/EXPORT) -> existing planning activities, tap closes panel; footer versionName; guards: locked session + onboardingPending bypass interception; mounted under LockOverlay in host."
+   "text": "Autumn: leaves fall/rotate in autumn palette (+few green), pile accumulates on hero at full level, periodic wind gust (streaks + velocity boost) sweeps pile and falling leaves away, accumulation resets",
+   "metric": "SeasonOverlayView autumn branch + gust state in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Bank Melli logo fixed: converted from official Wikimedia SVG; rendered candidate non-blank, non-fragmented, colors match official (pale-yellow crown with 1307, gold wreath, red center emblem); bbox/coverage sane; side-by-side current-broken vs candidate vs official visually inspected; other 39 bank logos untouched",
-   "metric": "render_bank_logos stats + visual compare doc/evidence/melli_compare.png",
-   "status": "pass",
-   "_result": "PASS: official Wikimedia Bank_Melli_Iran_Logo.svg render (1024px) traced with OpenCV (k-means flat palette, contour approx, wordmark cropped); candidate stats bbox_dp x0=8.8 y0=4.1 w=30.4 h=39.9 margins [8.8,4.1,8.8,4.0] coverage 18.97%; compare doc/evidence/melli_compare.png inspected (broken vs official vs new - new matches official: pale crown 1307, gold wreath, red center, ribbon). NOTE: repo SVG converter produced streak artifacts on this file (bbox_src height 1854) - rejected render, raster tracing used instead. Only bank_melli.xml changed among 40 bank logos."
+   "text": "Spring: petals drift with sway/breeze, light petal dusting accumulates then soft breeze clears it, looping",
+   "metric": "SeasonOverlayView spring branch in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Downloaded Melli source files deleted after adoption (ls proof: /tmp/melli_src* and /home/user/image-search gone); repo contains only converted bank_melli.xml",
-   "metric": "ls output recorded in final report",
-   "status": "pass",
-   "_result": "PASS: sources deleted - ls proof: /tmp/melli* -> No such file; /home/user/image-search -> No such file or directory. Only converted bank_melli.xml remains in repo."
+   "text": "Summer: gold sparkles rise and twinkle, pulsing radial sun glow at hero corner, no accumulation",
+   "metric": "SeasonOverlayView summer branch in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Zero file deletions vs baseline 45d8370e; app_name untouched; bottom-nav contracts untouched",
-   "metric": "git diff --name-status baseline shows no D entries",
-   "status": "pass",
-   "_result": "PASS: git diff --name-status vs 45d8370e shows zero D entries; app_name untouched; BottomNav untouched."
+   "text": "Season selection: auto = Jalali month of today (1-3 spring, 4-6 summer, 7-9 autumn, 10-12 winter); manual override segmented control in Settings Display persisted in season_overlay prefs; overlay touch-transparent (hero click + scroll + pull-refresh intact), particle counts capped by width, loop stops on detach, disabled when animator duration scale is 0",
+   "metric": "SeasonMode + Settings segmented + overlay lifecycle code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "CI ui-redesign debug build green on final code commit; delivered APK hash recorded and zip verified (new bank_melli drawable present)",
+   "text": "Zero file deletions vs baseline; 40 bank logos untouched; app_name and bottom-nav contracts untouched",
+   "metric": "git diff --name-status shows no D entries",
+   "status": "unverified"
+  },
+  {
+   "text": "CI ui-redesign build green on final code commit; APK hash recorded (interim debug-signed, versionCode 37100 unchanged - signed release still pending user BALANCE_* secrets, explained in report)",
    "metric": "CI run id + APK SHA-256",
-   "status": "pass",
-   "_result": "PASS: CI run 52414571536 (code commit after @Override + computeCurrentVelocity fixes; first attempt 52414381537 failed compile) success; APK /home/user/balance-ui-redesign-exact.apk 2,143,195 B SHA-256 f0d83975141a7f69b6213f2d45cef8f2a5b4acfd5e6794774c9ae7830df759ed; zip contains res/drawable/bank_melli.xml, 45 bank_* entries, dex. Still interim debug-signed (versionCode unchanged 37100/1.28.0); permanent signed release still pending user BALANCE_* secrets from previous task."
+   "status": "unverified"
   },
   {
-   "text": "On-device visual check of sidebar gestures/animation and Melli tile in running app (expected UNVERIFIED: no emulator/KVM in sandbox); signed-release criterion from previous task still pending user secrets",
-   "metric": "device screenshots",
-   "status": "unverified",
-   "_result": "UNVERIFIED: no emulator/KVM; sidebar drag feel, panel rendering and Melli tile in running app not device-checked. Previous task's signed-release criterion also remains pending user secrets."
+   "text": "On-device visual check of all four seasons on the dashboard hero (expected UNVERIFIED: no emulator/KVM in sandbox)",
+   "metric": "device screenshots/video per season",
+   "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": [
   {
    "kind": "screenshot",
-   "path": "doc/evidence/melli_compare.png",
-   "surface": "bank-logo-melli",
-   "captured_from": "asset_render",
-   "notes": "current broken vs official Wikimedia emblem vs converted candidate"
-  },
-  {
-   "kind": "screenshot",
-   "path": "doc/evidence/sidebar_mock.png",
-   "surface": "dashboard-sidebar",
-   "captured_from": "asset_render",
-   "notes": "placeholder - sidebar is on-device UI, no emulator in sandbox"
+   "path": "doc/evidence/season_winter.png",
+   "surface": "dashboard-season-overlay",
+   "captured_from": "device",
+   "notes": "placeholder - no KVM/emulator in sandbox; capture on device per season (use Settings season override to preview all four)"
   }
  ]
 }

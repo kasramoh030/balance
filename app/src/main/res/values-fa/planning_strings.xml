@@ -123,4 +123,10 @@
     <string name="shortcut_commitments_long">وام‌ها، بدهی‌ها و سررسیدها</string>
     <string name="shortcut_planning">برنامه‌ریزی مالی</string>
     <string name="shortcut_planning_long">بودجه، هشدارها، هدف‌ها و گزارش‌ها</string>
+    <string name="season_auto">خودکار</string>
+    <string name="season_spring">بهار</string>
+    <string name="season_summer">تابستان</string>
+    <string name="season_autumn">پاییز</string>
+    <string name="season_winter">زمستان</string>
+    <string name="settings_season_label">جلوه‌های فصل‌ها روی هیرو</string>
 </resources>

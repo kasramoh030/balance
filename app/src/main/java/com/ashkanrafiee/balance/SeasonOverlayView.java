@@ -1,0 +1,652 @@
+package com.ashkanrafiee.balance;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.util.AttributeSet;
+import android.view.View;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/** Seasonal effects drawn over the dashboard hero card (native Canvas; the
+ *  app is framework Java with no web runtime, so the effects are painted
+ *  directly instead of in a web layer).
+ *
+ *  <p>Winter: snow falls and accumulates along the hero's top edge and
+ *  corners; when the pile is full a snowman walks in from the right, scoops
+ *  the snow into a ball, carries it to the left edge and drops it off the
+ *  hero. Autumn: leaves fall and pile up, then a wind gust sweeps the pile
+ *  away. Spring: petals drift on a breeze that periodically clears the light
+ *  dusting. Summer: rising golden sparkles and a pulsing sun glow.
+ *
+ *  <p>The view is touch-transparent (never consumes events, sits above the
+ *  hero only for drawing), caps its particle counts by width, stops its
+ *  frame loop when detached, and draws nothing when the system animator
+ *  duration scale is 0 (reduced motion). */
+final class SeasonOverlayView extends View {
+    private static final int SNOW = 0, LEAF = 1, PETAL = 2, SPARK = 3;
+
+    private static final int[] LEAF_COLORS = {
+            Color.rgb(230, 126, 34), Color.rgb(211, 84, 0), Color.rgb(241, 196, 15),
+            Color.rgb(192, 57, 43), Color.rgb(243, 156, 18), Color.rgb(124, 179, 66)};
+
+    /** Survives dashboard re-renders (the hero subtree is rebuilt on refresh). */
+    private static float sharedAccumulation;
+
+    private static final class Particle {
+        int kind;
+        float x, y, vx, vy, size, rot, vr, phase;
+        int color;
+        float alpha;
+    }
+
+    private enum SnowmanState { HIDDEN, ENTER, SCOOP, CARRY, DROP }
+
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final Path leafPath = new Path();
+    private final List<Particle> particles = new ArrayList<>();
+    private final List<Particle> gustLeaves = new ArrayList<>();
+    private final Random random = new Random(1407);
+    private final float density;
+    private final boolean effectsEnabled;
+
+    private SeasonMode.Season season = SeasonMode.Season.WINTER;
+    private long lastFrameMs;
+    private float elapsed;
+    private boolean tickerRunning;
+
+    // snowman state
+    private SnowmanState snowmanState = SnowmanState.HIDDEN;
+    private float snowmanT;
+    private float snowmanX;
+    private float snowballR;
+    private float scoopStartAccum;
+    private float dropBallX;
+    private float dropBallY;
+    private float dropBallVy;
+    private int dropBallAlpha = 255;
+
+    // autumn/spring gust state
+    private boolean gusting;
+    private float gustT;
+    private float gustTimer = 14f;
+    private float gustStartAccum;
+
+    // stable pile layout for autumn leaves on the hero
+    private final float[] pileFractions = new float[14];
+    private final int[] pileColors = new int[14];
+    private final float[] pileRots = new float[14];
+
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            if (!isAttachedToWindow()) {
+                tickerRunning = false;
+                return;
+            }
+            invalidate();
+            postDelayed(this, 33);
+        }
+    };
+
+    SeasonOverlayView(Context context) {
+        super(context);
+        init(context);
+    }
+
+    SeasonOverlayView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+    }
+
+    private void init(Context context) {
+        density = getResources().getDisplayMetrics().density;
+        setClickable(false);
+        setFocusable(false);
+        setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // draw above the hero card (hero elevation is 6dp)
+        setElevation(ExpressiveUi.dp(context, 10));
+        leafPath.moveTo(0, -1);
+        leafPath.quadTo(0.78f, -0.25f, 0, 1);
+        leafPath.quadTo(-0.78f, -0.25f, 0, -1);
+        leafPath.close();
+        float animatorScale = 1f;
+        try {
+            animatorScale = Settings.Global.getFloat(context.getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+        } catch (Exception ignored) { }
+        effectsEnabled = animatorScale != 0f;
+        for (int i = 0; i < pileFractions.length; i++) {
+            pileFractions[i] = random.nextFloat();
+            pileColors[i] = LEAF_COLORS[random.nextInt(LEAF_COLORS.length)];
+            pileRots[i] = random.nextFloat() * 360f;
+        }
+    }
+
+    private float dp(float v) { return v * density; }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        season = SeasonMode.current(getContext());
+        lastFrameMs = SystemClock.uptimeMillis();
+        elapsed = 0f;
+        snowmanState = SnowmanState.HIDDEN;
+        gusting = false;
+        gustTimer = 14f;
+        particles.clear();
+        gustLeaves.clear();
+        if (effectsEnabled && !tickerRunning) {
+            tickerRunning = true;
+            post(ticker);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(ticker);
+        tickerRunning = false;
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w > 0 && h > 0) initParticles(w, h);
+    }
+
+    private void initParticles(int w, int h) {
+        particles.clear();
+        gustLeaves.clear();
+        float wDp = w / density;
+        int count;
+        int kind;
+        switch (season) {
+            case WINTER:
+                count = clampCount(wDp / 5f, 26, 70); kind = SNOW; break;
+            case AUTUMN:
+                count = clampCount(wDp / 12f, 16, 34); kind = LEAF; break;
+            case SPRING:
+                count = clampCount(wDp / 10f, 18, 40); kind = PETAL; break;
+            default:
+                count = clampCount(wDp / 9f, 22, 44); kind = SPARK; break;
+        }
+        for (int i = 0; i < count; i++) {
+            Particle p = new Particle();
+            p.kind = kind;
+            resetParticle(p, w, h, true);
+            particles.add(p);
+        }
+        if (season == SeasonMode.Season.SPRING) {
+            for (int i = 0; i < 5; i++) {
+                Particle p = new Particle();
+                p.kind = LEAF;
+                p.color = Color.rgb(124, 179, 66);
+                resetParticle(p, w, h, true);
+                particles.add(p);
+            }
+        }
+    }
+
+    private int clampCount(float v, int min, int max) {
+        return Math.max(min, Math.min(max, (int) v));
+    }
+
+    private void resetParticle(Particle p, int w, int h, boolean anywhere) {
+        p.x = random.nextFloat() * w;
+        p.y = anywhere ? random.nextFloat() * h : -dp(6);
+        p.rot = random.nextFloat() * 360f;
+        p.vr = (random.nextFloat() - 0.5f) * 160f;
+        p.phase = random.nextFloat() * (float) (Math.PI * 2);
+        switch (p.kind) {
+            case SNOW:
+                p.size = dp(1.4f) + random.nextFloat() * dp(2.2f);
+                p.vy = dp(28f) + random.nextFloat() * dp(42f);
+                p.vx = 0;
+                p.color = Color.WHITE;
+                p.alpha = 150f + random.nextFloat() * 90f;
+                break;
+            case LEAF:
+                if (p.color == 0) p.color = LEAF_COLORS[random.nextInt(LEAF_COLORS.length)];
+                p.size = dp(4.5f) + random.nextFloat() * dp(4f);
+                p.vy = dp(24f) + random.nextFloat() * dp(32f);
+                p.vx = 0;
+                p.alpha = 235f;
+                break;
+            case PETAL:
+                int[] petals = {Color.rgb(248, 187, 208), Color.rgb(244, 143, 177),
+                        Color.rgb(252, 228, 236), Color.rgb(255, 255, 255)};
+                p.color = petals[random.nextInt(petals.length)];
+                p.size = dp(3f) + random.nextFloat() * dp(2.6f);
+                p.vy = dp(18f) + random.nextFloat() * dp(22f);
+                p.vx = 0;
+                p.alpha = 225f;
+                break;
+            default: // SPARK
+                p.color = Color.rgb(255, 213, 79);
+                p.size = dp(1f) + random.nextFloat() * dp(1.8f);
+                p.vy = -(dp(8f) + random.nextFloat() * dp(16f));
+                p.vx = 0;
+                p.y = anywhere ? random.nextFloat() * h : h + dp(4);
+                p.alpha = 160f + random.nextFloat() * 80f;
+                break;
+        }
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        int w = getWidth();
+        int h = getHeight();
+        if (!effectsEnabled || w == 0 || h == 0) return;
+        long now = SystemClock.uptimeMillis();
+        float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
+        lastFrameMs = now;
+        elapsed += dt;
+        switch (season) {
+            case WINTER: drawWinter(canvas, w, h, dt); break;
+            case AUTUMN: drawAutumn(canvas, w, h, dt); break;
+            case SPRING: drawSpring(canvas, w, h, dt); break;
+            default: drawSummer(canvas, w, h, dt); break;
+        }
+    }
+
+    // --- Winter --------------------------------------------------------------
+
+    private void drawWinter(Canvas canvas, int w, int h, float dt) {
+        for (Particle p : particles) {
+            p.x += (p.vx + Math.sin(elapsed * 1.7f + p.phase) * dp(11f)) * dt;
+            p.y += p.vy * dt;
+            if (p.y > h + dp(4) || p.x < -dp(8) || p.x > w + dp(8)) resetParticle(p, w, h, false);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(p.color);
+            paint.setAlpha((int) p.alpha);
+            canvas.drawCircle(p.x, p.y, p.size, paint);
+        }
+        paint.setAlpha(255);
+        if (snowmanState != SnowmanState.SCOOP) {
+            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 45f);
+        }
+        drawSnowAccumulation(canvas, w, h, sharedAccumulation);
+        updateSnowman(canvas, w, h, dt);
+        paint.setAlpha(255);
+    }
+
+    private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {
+        if (accum <= 0.01f) return;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.WHITE);
+        paint.setAlpha((int) (150 + 92 * accum));
+        float depth = dp(2) + accum * dp(15);
+        path.reset();
+        path.moveTo(0, 0);
+        path.lineTo(0, depth + waveAt(0, accum));
+        float step = dp(18);
+        for (float x = step; x < w; x += step) path.lineTo(x, depth + waveAt(x, accum));
+        path.lineTo(w, depth + waveAt(w, accum));
+        path.lineTo(w, 0);
+        path.close();
+        canvas.drawPath(path, paint);
+        // corner drifts
+        float drift = dp(5) + accum * dp(24);
+        canvas.drawCircle(dp(2), h + dp(4), drift, paint);
+        canvas.drawCircle(w - dp(2), h + dp(4), drift * 0.8f, paint);
+        paint.setAlpha(255);
+    }
+
+    private float waveAt(float x, float accum) {
+        return (float) (Math.sin(x * dp(0.045f) + 1.3) * dp(2.2) * accum
+                + Math.sin(x * dp(0.013f)) * dp(2) * accum);
+    }
+
+    private void updateSnowman(Canvas canvas, int w, int h, float dt) {
+        float baseline = h - dp(8);
+        switch (snowmanState) {
+            case HIDDEN:
+                if (sharedAccumulation >= 0.9f) {
+                    snowmanState = SnowmanState.ENTER;
+                    snowmanT = 0;
+                }
+                return;
+            case ENTER: {
+                snowmanT += dt;
+                float k = easeOutCubic(Math.min(1f, snowmanT / 1.3f));
+                snowmanX = lerp(w + dp(70), w * 0.60f, k);
+                drawSnowman(canvas, snowmanX, baseline + Math.abs(Math.sin(elapsed * 9)) * dp(1.5f),
+                        0, snowmanT * 9, true);
+                if (snowmanT >= 1.3f) {
+                    snowmanState = SnowmanState.SCOOP;
+                    snowmanT = 0;
+                    scoopStartAccum = sharedAccumulation;
+                }
+                break;
+            }
+            case SCOOP: {
+                snowmanT += dt;
+                float p = Math.min(1f, snowmanT / 2.0f);
+                sharedAccumulation = scoopStartAccum * (1 - p * p);
+                drawSnowAccumulation(canvas, w, h, sharedAccumulation);
+                snowballR = dp(3) + dp(10) * p;
+                float arm = (float) Math.sin(p * Math.PI * 2 - Math.PI / 2);
+                drawSnowman(canvas, snowmanX, baseline, snowballR, arm, false);
+                if (p >= 1f) {
+                    snowmanState = SnowmanState.CARRY;
+                    snowmanT = 0;
+                }
+                break;
+            }
+            case CARRY: {
+                snowmanT += dt;
+                float p = easeInOut(Math.min(1f, snowmanT / 2.2f));
+                snowmanX = lerp(w * 0.60f, -dp(40), p);
+                drawSnowman(canvas, snowmanX, baseline + Math.abs(Math.sin(elapsed * 11)) * dp(1.8f),
+                        snowballR, snowmanT * 11, true);
+                if (snowmanT >= 2.2f) {
+                    snowmanState = SnowmanState.DROP;
+                    snowmanT = 0;
+                    dropBallX = snowmanX + dp(4);
+                    dropBallY = baseline - snowballR - dp(4);
+                    dropBallVy = 0;
+                    dropBallAlpha = 255;
+                }
+                break;
+            }
+            case DROP: {
+                snowmanT += dt;
+                dropBallVy += dp(520) * dt;
+                dropBallY += dropBallVy * dt;
+                if (dropBallY > h - dp(10)) dropBallAlpha = (int) (255 * Math.max(0f,
+                        1f - (dropBallY - (h - dp(10))) / dp(60)));
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.WHITE);
+                paint.setAlpha(dropBallAlpha);
+                if (dropBallY < h + dp(20)) canvas.drawCircle(dropBallX, dropBallY, snowballR, paint);
+                paint.setAlpha(255);
+                drawSnowman(canvas, snowmanX, baseline, 0, 0, false);
+                if (snowmanT > 0.9f || dropBallY > h + dp(40)) {
+                    snowmanState = SnowmanState.HIDDEN;
+                    snowballR = 0;
+                }
+                break;
+            }
+        }
+    }
+
+    private void drawSnowman(Canvas canvas, float x, float baseline, float ballR,
+            float armPhase, boolean walking) {
+        float bob = walking ? Math.abs(Math.sin(armPhase)) * dp(1.6f) : 0f;
+        float base = baseline - bob;
+        // shadow
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.BLACK);
+        paint.setAlpha(38);
+        canvas.drawOval(x - dp(15), baseline - dp(2), x + dp(15), baseline + dp(3), paint);
+        paint.setAlpha(255);
+        // back arm (raised stick)
+        paint.setColor(Color.rgb(101, 67, 33));
+        paint.setStrokeWidth(dp(2.2f));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStyle(Paint.Style.STROKE);
+        canvas.drawLine(x + dp(8), base - dp(24), x + dp(19), base - dp(34), paint);
+        // body + head
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.WHITE);
+        canvas.drawCircle(x, base - dp(15), dp(15), paint);
+        canvas.drawCircle(x - dp(2), base - dp(38), dp(10.5f), paint);
+        // scarf
+        paint.setColor(Color.rgb(26, 188, 156));
+        canvas.drawRoundRect(x - dp(11), base - dp(31), x + dp(8), base - dp(26), dp(2.5f), dp(2.5f), paint);
+        float flutter = (float) Math.sin(elapsed * 6 + armPhase) * dp(2);
+        canvas.drawRoundRect(x + dp(5), base - dp(28) + flutter, x + dp(13), base - dp(19) + flutter,
+                dp(2.5f), dp(2.5f), paint);
+        // carrot nose pointing left (direction of travel)
+        paint.setColor(Color.rgb(230, 126, 34));
+        path.reset();
+        path.moveTo(x - dp(11), base - dp(39.5f));
+        path.lineTo(x - dp(21), base - dp(36.5f));
+        path.lineTo(x - dp(11), base - dp(33.5f));
+        path.close();
+        canvas.drawPath(path, paint);
+        // coal eyes, smile, buttons
+        paint.setColor(Color.rgb(33, 33, 33));
+        canvas.drawCircle(x - dp(6), base - dp(40), dp(1.4f), paint);
+        canvas.drawCircle(x - dp(1), base - dp(41), dp(1.4f), paint);
+        canvas.drawCircle(x - dp(8), base - dp(16), dp(1.5f), paint);
+        canvas.drawCircle(x - dp(8), base - dp(10), dp(1.5f), paint);
+        // front arm + shovel / snowball
+        float swing = walking ? (float) Math.sin(armPhase) * 0.5f : 0.35f;
+        float handX = x - dp(10) + (float) Math.cos(swing) * dp(13);
+        float handY = base - dp(22) + (float) Math.sin(swing) * dp(13) + dp(6);
+        paint.setColor(Color.rgb(101, 67, 33));
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(2.2f));
+        canvas.drawLine(x - dp(9), base - dp(22), handX, handY, paint);
+        paint.setStyle(Paint.Style.FILL);
+        if (ballR > 0.5f) {
+            paint.setColor(Color.WHITE);
+            canvas.drawCircle(handX - ballR * 0.4f, handY + ballR * 0.55f, ballR, paint);
+        } else if (!walking) {
+            // little shovel resting toward the pile
+            paint.setColor(Color.rgb(120, 120, 120));
+            canvas.drawRoundRect(handX - dp(5), handY - dp(1), handX + dp(2), handY + dp(8),
+                    dp(2), dp(2), paint);
+        }
+        paint.setAlpha(255);
+    }
+
+    // --- Autumn --------------------------------------------------------------
+
+    private void drawAutumn(Canvas canvas, int w, int h, float dt) {
+        if (!gusting) {
+            gustTimer -= dt;
+            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 35f);
+            if (sharedAccumulation >= 0.95f || gustTimer <= 0) {
+                gusting = true;
+                gustT = 0;
+                gustStartAccum = sharedAccumulation;
+                int n = Math.round(sharedAccumulation * pileFractions.length);
+                gustLeaves.clear();
+                for (int i = 0; i < n; i++) {
+                    Particle p = new Particle();
+                    p.kind = LEAF;
+                    p.color = pileColors[i];
+                    p.size = dp(5) + (i % 3) * dp(1.5f);
+                    p.x = pileFractions[i] * w;
+                    p.y = dp(6) + (i % 3) * dp(3);
+                    p.vx = dp(170) + (i % 5) * dp(35);
+                    p.vy = -(dp(35) + (i % 4) * dp(22));
+                    p.rot = pileRots[i];
+                    p.vr = (i % 2 == 0 ? 1 : -1) * (120 + i * 7);
+                    p.alpha = 240;
+                    gustLeaves.add(p);
+                }
+                sharedAccumulation = 0;
+            }
+        }
+        float wind = 0;
+        if (gusting) {
+            gustT += dt;
+            float gp = Math.min(1f, gustT / 2.5f);
+            wind = dp(230) * (1 - gp) + dp(30);
+            if (gustT >= 2.5f) {
+                gusting = false;
+                gustTimer = 16f + random.nextFloat() * 14f;
+            }
+        }
+        for (Particle p : particles) {
+            p.x += (p.vx + wind + Math.sin(elapsed * 2.2f + p.phase) * dp(16f)) * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vr * dt;
+            if (p.y > h + dp(8) || p.x > w + dp(14)) {
+                resetParticle(p, w, h, false);
+                p.x = -dp(8);
+            }
+            drawLeaf(canvas, p);
+        }
+        paint.setStyle(Paint.Style.FILL);
+        // piled leaves along the top edge (and a few at the bottom corners)
+        int pileN = gusting ? 0 : Math.round(sharedAccumulation * pileFractions.length);
+        for (int i = 0; i < pileN; i++) {
+            float x = pileFractions[i] * w;
+            float y = dp(5) + (i % 3) * dp(3.5f);
+            paint.setColor(pileColors[i]);
+            paint.setAlpha(245);
+            drawLeafShape(canvas, x, i >= pileFractions.length - 3 ? h - dp(6) : y,
+                    pileRots[i], dp(5.5f) + (i % 3) * dp(1.6f));
+        }
+        paint.setAlpha(255);
+        // gust leaves flying away
+        for (int i = gustLeaves.size() - 1; i >= 0; i--) {
+            Particle p = gustLeaves.get(i);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy -= dp(30) * dt;
+            p.rot += p.vr * dt;
+            p.alpha -= dt * 110;
+            if (p.alpha <= 0 || p.x > w + dp(30) || p.y < -dp(30)) {
+                gustLeaves.remove(i);
+                continue;
+            }
+            paint.setAlpha((int) Math.max(0, Math.min(245, p.alpha)));
+            drawLeaf(canvas, p);
+        }
+        paint.setAlpha(255);
+        if (gusting) drawWindStreaks(canvas, w, h);
+    }
+
+    private void drawWindStreaks(Canvas canvas, int w, int h) {
+        float gp = Math.min(1f, gustT / 2.5f);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(1.8f));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setColor(Color.WHITE);
+        paint.setAlpha((int) ((1 - gp) * 150));
+        for (int i = 0; i < 9; i++) {
+            float y = h * (0.10f + 0.09f * i) + (float) Math.sin(elapsed * 5 + i * 1.7) * dp(3);
+            float x = ((elapsed * dp(430) + i * dp(97)) % (w + dp(180))) - dp(90);
+            float len = dp(48) + (i % 3) * dp(22);
+            canvas.drawLine(x, y, x + len, y + Math.sin(elapsed * 3 + i) * dp(3), paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+        paint.setAlpha(255);
+    }
+
+    private void drawLeaf(Canvas canvas, Particle p) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(p.color);
+        drawLeafShape(canvas, p.x, p.y, p.rot, p.size);
+    }
+
+    private void drawLeafShape(Canvas canvas, float x, float y, float rotDeg, float size) {
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(rotDeg);
+        canvas.scale(size, size);
+        canvas.drawPath(leafPath, paint);
+        canvas.restore();
+    }
+
+    // --- Spring --------------------------------------------------------------
+
+    private void drawSpring(Canvas canvas, int w, int h, float dt) {
+        gustTimer -= dt;
+        if (!gusting) {
+            sharedAccumulation = Math.min(0.45f, sharedAccumulation + dt / 26f);
+            if (sharedAccumulation >= 0.45f || gustTimer <= 0) {
+                gusting = true;
+                gustT = 0;
+            }
+        }
+        float breeze = dp(12) * (float) Math.sin(elapsed * 0.4f);
+        if (gusting) {
+            gustT += dt;
+            float gp = Math.min(1f, gustT / 1.6f);
+            breeze += dp(150) * (1 - gp);
+            sharedAccumulation = 0.45f * (1 - gp) + 0.04f;
+            if (gustT >= 1.6f) {
+                gusting = false;
+                gustTimer = 16f + random.nextFloat() * 10f;
+                sharedAccumulation = 0.04f;
+            }
+        }
+        for (Particle p : particles) {
+            p.x += (p.vx + breeze + Math.sin(elapsed * 2 + p.phase) * dp(18f)) * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vr * dt;
+            if (p.y > h + dp(6) || p.x > w + dp(10) || p.x < -dp(10)) resetParticle(p, w, h, false);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(p.color);
+            paint.setAlpha((int) p.alpha);
+            if (p.kind == LEAF) {
+                drawLeafShape(canvas, p.x, p.y, p.rot, p.size);
+            } else {
+                canvas.save();
+                canvas.translate(p.x, p.y);
+                canvas.rotate(p.rot);
+                canvas.scale(p.size, p.size * 0.55f);
+                canvas.drawCircle(0, 0, 1, paint);
+                canvas.restore();
+            }
+        }
+        paint.setAlpha(255);
+        if (sharedAccumulation > 0.03f) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(252, 228, 236));
+            paint.setAlpha((int) (sharedAccumulation * 220));
+            float depth = dp(1.5f) + sharedAccumulation * dp(7);
+            path.reset();
+            path.moveTo(0, 0);
+            path.lineTo(0, depth);
+            path.lineTo(w, depth + waveAt(w, sharedAccumulation) * 0.4f);
+            path.lineTo(w, 0);
+            path.close();
+            canvas.drawPath(path, paint);
+            paint.setAlpha(255);
+        }
+    }
+
+    // --- Summer --------------------------------------------------------------
+
+    private void drawSummer(Canvas canvas, int w, int h, float dt) {
+        // pulsing sun glow in the top-right corner
+        float pulse = 0.5f + 0.5f * (float) Math.sin(elapsed * 0.8f);
+        int glowAlpha = (int) (70 + 60 * pulse);
+        RadialGradient glow = new RadialGradient(w - dp(24), dp(6), dp(120),
+                Color.argb(glowAlpha, 255, 213, 79), Color.argb(0, 255, 213, 79),
+                Shader.TileMode.CLAMP);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(glow);
+        canvas.drawRect(0, 0, w, h, paint);
+        paint.setShader(null);
+        for (Particle p : particles) {
+            p.y += p.vy * dt;
+            p.x += (p.vx + Math.sin(elapsed * 1.3f + p.phase) * dp(7f)) * dt;
+            if (p.y < -dp(6) || p.x < -dp(8) || p.x > w + dp(8)) resetParticle(p, w, h, false);
+            float twinkle = 0.35f + 0.65f * Math.abs((float) Math.sin(elapsed * 2 + p.phase));
+            paint.setColor(p.color);
+            paint.setAlpha((int) (p.alpha * twinkle));
+            canvas.drawCircle(p.x, p.y, p.size, paint);
+        }
+        paint.setAlpha(255);
+    }
+
+    private float lerp(float a, float b, float t) { return a + (b - a) * t; }
+
+    private float easeOutCubic(float t) {
+        float u = 1 - t;
+        return 1 - u * u * u;
+    }
+
+    private float easeInOut(float t) {
+        return t < 0.5f ? 2 * t * t : 1 - ((-2 * t + 2) * (-2 * t + 2)) / 2;
+    }
+}

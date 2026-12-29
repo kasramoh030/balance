@@ -310,6 +310,20 @@ public final class SettingsActivity extends Activity {
                 }
             }), margin(0, 8, 0, 0));
 
+        sectionLabel(content, R.string.settings_season_label, 20);
+        content.addView(segmented(
+            new String[]{getString(R.string.season_auto), getString(R.string.season_spring),
+                getString(R.string.season_summer), getString(R.string.season_autumn),
+                getString(R.string.season_winter)},
+            null,
+            SeasonMode.modeIndex(this),
+            index -> {
+                String value = SeasonMode.MODES[index];
+                if (!value.equals(SeasonMode.mode(this))) {
+                    SeasonMode.setMode(this, value);
+                }
+            }), margin(0, 8, 0, 0));
+
         // Hide-balances switch row (plain row, switch at the end side).
         LinearLayout hideRow = new LinearLayout(this);
         hideRow.setGravity(Gravity.CENTER_VERTICAL);

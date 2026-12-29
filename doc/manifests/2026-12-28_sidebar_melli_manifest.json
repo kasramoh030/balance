@@ -1,0 +1,103 @@
+{
+ "task": "1) Financial planning in an advanced professional sidebar on the dashboard: swipe left (drag following finger) opens it, swipe right closes it, fling snap, scrim tap and close button close it; contains the 7 planning screens. 2) Fix Bank Melli logo: current bank_melli.xml renders fragmented black/red/yellow (broken converter output); replace with official Wikimedia emblem artwork converted to a clean vector.",
+ "created_before_coding": true,
+ "baseline_commit": "45d8370e",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/build.gradle",
+  "app/src/main/AndroidManifest.xml",
+  "app/src/main/res/drawable/bank_melli.xml",
+  "tools/svg_to_bank_vector.py",
+  "tools/render_bank_logos.py",
+  "doc/evidence/melli_compare.png",
+  "doc/manifests/2026-12-28_planning_features_manifest.json",
+  "app/src/main/java/com/ashkanrafiee/balance/Commitment.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ProtoIcons.java",
+  "app/src/main/java/com/ashkanrafiee/balance/LockManager.java",
+  "app/src/main/java/com/ashkanrafiee/balance/LockOverlay.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/res/values/planning_strings.xml",
+  "app/src/main/res/values-fa/planning_strings.xml"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/res/drawable/bank_melli.xml",
+  "doc/evidence/melli_compare.png",
+  "doc/manifests/2026-12-28_planning_features_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "dashboard-sidebar",
+  "bank-logo-melli"
+ ],
+ "_notes": "Read-before-edit: MainActivity host is FrameLayout{BalanceView, DashboardScreen} then LockOverlay - sidebar inserts between dashboard and lockOverlay so the lock always stays on top; planning screens already exist from previous task (Settings entry remains as non-gesture fallback). Bank Melli current render inspected: state emblem red in center is correct motif but wreath/crown fragmented black with red artifacts (gradient mishandling by converter from houtanrocky melli-color.svg). Official source: Wikimedia File:Bank Melli Iran Logo.svg (emblem only; Persian wordmark below is text and is not converted, consistent with other bank tiles). Downloads go to /tmp and /home/user/image-search, deleted after adoption with ls proof. | FINAL: sidebar+melli CI 52414571536 green; APK f0d83975...; SVG-converter artifact render rejected, OpenCV tracing from official render adopted; downloads deleted (ls proof in gate notes).",
+ "criteria": [
+  {
+   "text": "Sidebar gesture choreography: leftward drag anywhere on dashboard drags PlanningSidebar in following the finger (fraction = -dx/panelWidth), rightward drag on open panel drags it out; release snaps by position>threshold or fling velocity (VelocityTracker); scrim tap and header close button close it; touches pass through when fully closed (GONE)",
+   "metric": "code paths in PlanningSidebar + MainActivity.dispatchTouchEvent; CI compile green",
+   "status": "pass",
+   "_result": "PASS (code+CI; on-device gesture feel unverified - criterion 7): PlanningSidebar fraction rendering; MainActivity.dispatchTouchEvent drag-follow both directions with ACTION_CANCEL synthesis to dashboard on takeover, position/fling snap via computeCurrentVelocity(1000,20000f) (API37 name, mirroring existing line-3243 usage); scrim tap + close button; GONE when closed."
+  },
+  {
+   "text": "Sidebar content/navigation: panel (right-anchored, 300dp max 85% width, rounded leading corners, elevation) with header (title/subtitle/close), 7 planning rows (categories, alerts, goals, cheques, recurring, calculator, report) each opening the existing activity and closing the panel; footer shows versionName; inert while locked or onboarding pending",
+   "metric": "PlanningSidebar builds rows for all 7 existing activities; MainActivity guards LockManager/onboardingPending",
+   "status": "pass",
+   "_result": "PASS: right-anchored 300dp/85% panel, rounded leading corners, elevation 12dp, insets-aware padding; header tile/title/subtitle/close; 7 rows (TAG/ALERT/SPARKLE/NOTE/REPEAT/SCALE/EXPORT) -> existing planning activities, tap closes panel; footer versionName; guards: locked session + onboardingPending bypass interception; mounted under LockOverlay in host."
+  },
+  {
+   "text": "Bank Melli logo fixed: converted from official Wikimedia SVG; rendered candidate non-blank, non-fragmented, colors match official (pale-yellow crown with 1307, gold wreath, red center emblem); bbox/coverage sane; side-by-side current-broken vs candidate vs official visually inspected; other 39 bank logos untouched",
+   "metric": "render_bank_logos stats + visual compare doc/evidence/melli_compare.png",
+   "status": "pass",
+   "_result": "PASS: official Wikimedia Bank_Melli_Iran_Logo.svg render (1024px) traced with OpenCV (k-means flat palette, contour approx, wordmark cropped); candidate stats bbox_dp x0=8.8 y0=4.1 w=30.4 h=39.9 margins [8.8,4.1,8.8,4.0] coverage 18.97%; compare doc/evidence/melli_compare.png inspected (broken vs official vs new - new matches official: pale crown 1307, gold wreath, red center, ribbon). NOTE: repo SVG converter produced streak artifacts on this file (bbox_src height 1854) - rejected render, raster tracing used instead. Only bank_melli.xml changed among 40 bank logos."
+  },
+  {
+   "text": "Downloaded Melli source files deleted after adoption (ls proof: /tmp/melli_src* and /home/user/image-search gone); repo contains only converted bank_melli.xml",
+   "metric": "ls output recorded in final report",
+   "status": "pass",
+   "_result": "PASS: sources deleted - ls proof: /tmp/melli* -> No such file; /home/user/image-search -> No such file or directory. Only converted bank_melli.xml remains in repo."
+  },
+  {
+   "text": "Zero file deletions vs baseline 45d8370e; app_name untouched; bottom-nav contracts untouched",
+   "metric": "git diff --name-status baseline shows no D entries",
+   "status": "pass",
+   "_result": "PASS: git diff --name-status vs 45d8370e shows zero D entries; app_name untouched; BottomNav untouched."
+  },
+  {
+   "text": "CI ui-redesign debug build green on final code commit; delivered APK hash recorded and zip verified (new bank_melli drawable present)",
+   "metric": "CI run id + APK SHA-256",
+   "status": "pass",
+   "_result": "PASS: CI run 52414571536 (code commit after @Override + computeCurrentVelocity fixes; first attempt 52414381537 failed compile) success; APK /home/user/balance-ui-redesign-exact.apk 2,143,195 B SHA-256 f0d83975141a7f69b6213f2d45cef8f2a5b4acfd5e6794774c9ae7830df759ed; zip contains res/drawable/bank_melli.xml, 45 bank_* entries, dex. Still interim debug-signed (versionCode unchanged 37100/1.28.0); permanent signed release still pending user BALANCE_* secrets from previous task."
+  },
+  {
+   "text": "On-device visual check of sidebar gestures/animation and Melli tile in running app (expected UNVERIFIED: no emulator/KVM in sandbox); signed-release criterion from previous task still pending user secrets",
+   "metric": "device screenshots",
+   "status": "unverified",
+   "_result": "UNVERIFIED: no emulator/KVM; sidebar drag feel, panel rendering and Melli tile in running app not device-checked. Previous task's signed-release criterion also remains pending user secrets."
+  }
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "evidence": [
+  {
+   "kind": "screenshot",
+   "path": "doc/evidence/melli_compare.png",
+   "surface": "bank-logo-melli",
+   "captured_from": "asset_render",
+   "notes": "current broken vs official Wikimedia emblem vs converted candidate"
+  },
+  {
+   "kind": "screenshot",
+   "path": "doc/evidence/sidebar_mock.png",
+   "surface": "dashboard-sidebar",
+   "captured_from": "asset_render",
+   "notes": "placeholder - sidebar is on-device UI, no emulator in sandbox"
+  }
+ ]
+}

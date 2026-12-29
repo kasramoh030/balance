@@ -2193,7 +2193,12 @@ View overviewLabel = buildOverviewLabel();
             content.addView(overviewLabel, ExpressiveUi.widthMatch(this, 4, 12));
             if (!entranceDone) ExpressiveUi.animateIn(overviewLabel, ExpressiveUi.ANIM_FADE_SCALE, 0);
 LinearLayout heroCard = buildHeroCard();
-            content.addView(heroCard, ExpressiveUi.widthMatch(this, 0, 14));
+            FrameLayout heroWrap = new FrameLayout(this);
+            heroWrap.addView(heroCard, new FrameLayout.LayoutParams(-1, -1));
+            SeasonOverlayView seasonOverlay = new SeasonOverlayView(this);
+            seasonOverlay.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+            heroWrap.addView(seasonOverlay);
+            content.addView(heroWrap, ExpressiveUi.widthMatch(this, 0, 14));
             if (!entranceDone) ExpressiveUi.animateIn(heroCard, ExpressiveUi.ANIM_FADE_SCALE, 1);
             addCommitments(commitments);
             if (view.smsBanner) content.addView(buildSmsBanner(),

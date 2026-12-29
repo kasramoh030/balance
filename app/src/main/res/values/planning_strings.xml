@@ -123,4 +123,10 @@
     <string name="shortcut_commitments_long">Loans, debts and schedules</string>
     <string name="shortcut_planning">Financial planning</string>
     <string name="shortcut_planning_long">Budgets, alerts, goals and reports</string>
+    <string name="season_auto">Automatic</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_autumn">Autumn</string>
+    <string name="season_winter">Winter</string>
+    <string name="settings_season_label">Seasonal effects on the hero</string>
 </resources>
