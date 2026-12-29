@@ -39,7 +39,7 @@ import java.util.List;
 final class PlanningSidebar extends FrameLayout {
     private final Activity activity;
     private final FrameLayout panel;
-    private final LinearLayout panelBody;
+    private LinearLayout panelBody; // assigned after the insets listener is registered
     private final GradientDrawable scrimDrawable;
     private final int panelWidthPx;
 
