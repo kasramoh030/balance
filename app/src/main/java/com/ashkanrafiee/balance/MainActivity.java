@@ -149,9 +149,6 @@ public class MainActivity extends Activity {
         dashboard = new DashboardScreen(this);
         host.addView(dashboard, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        ScreenSnowView screenSnow = new ScreenSnowView(this);
-        host.addView(screenSnow, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         planningSidebar = new PlanningSidebar(this);
         host.addView(planningSidebar, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -2197,10 +2194,17 @@ View overviewLabel = buildOverviewLabel();
             if (!entranceDone) ExpressiveUi.animateIn(overviewLabel, ExpressiveUi.ANIM_FADE_SCALE, 0);
 LinearLayout heroCard = buildHeroCard();
             FrameLayout heroWrap = new FrameLayout(MainActivity.this);
+            heroWrap.setClipChildren(false);
             heroWrap.addView(heroCard, new FrameLayout.LayoutParams(-1, -1));
             SeasonOverlayView seasonOverlay = new SeasonOverlayView(MainActivity.this);
-            seasonOverlay.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout.LayoutParams seasonLp = new FrameLayout.LayoutParams(-1, -1);
+            // Extend the overlay 64dp above the card (negative margin, no layout shift)
+            // so the snowman standing on the cap at the card's top edge is fully drawn
+            // instead of being clipped to the card's bounds.
+            seasonLp.topMargin = -ExpressiveUi.dp(MainActivity.this, 64);
+            seasonOverlay.setLayoutParams(seasonLp);
             heroWrap.addView(seasonOverlay);
+            content.setClipChildren(false);
             content.addView(heroWrap, ExpressiveUi.widthMatch(this, 0, 14));
             if (!entranceDone) ExpressiveUi.animateIn(heroCard, ExpressiveUi.ANIM_FADE_SCALE, 1);
             addCommitments(commitments);

@@ -649,7 +649,6 @@
     <string name="settings_stat_commitments">تعهد</string>
     <string name="settings_data_warning">فایل‌های CSV رمزگذاری نمی‌شوند؛ آن‌ها را جایی امن نگه دارید. پشتیبان با رمز خودتان محافظت می‌شود.</string>
     <string name="settings_clear_all_data">پاک‌کردن همه‌ی داده‌ها</string>
-    <string name="settings_source_code">کد منبع روی گیت‌هاب</string>
     <string name="settings_about_version">نسخه‌ی %1$s</string>
     <string name="commitments_hero_label">باقی‌مانده · این ماه و معوق</string>
     <string name="commitments_header_subtitle">پرداخت‌ها و دریافتی‌های پیش رو</string>

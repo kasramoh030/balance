@@ -55,6 +55,8 @@ final class SeasonOverlayView extends View {
     private final Path path = new Path();
     private final Path leafPath = new Path();
     private final android.graphics.RectF smileRect = new android.graphics.RectF();
+    private final Path cardClip = new Path();
+    private float topPad; // height of the transparent sky band above the hero card
     private final List<Particle> particles = new ArrayList<>();
     private final List<Particle> gustLeaves = new ArrayList<>();
     private final Random random = new Random(1407);
@@ -120,6 +122,7 @@ final class SeasonOverlayView extends View {
 
     private void init(Context context) {
         density = getResources().getDisplayMetrics().density;
+        topPad = dp(64);
         setClickable(false);
         setFocusable(false);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -178,12 +181,15 @@ final class SeasonOverlayView extends View {
     private void initParticles(int w, int h) {
         particles.clear();
         gustLeaves.clear();
+        // Falling particles for every season now live app-wide in SeasonalScreenView;
+        // this hero overlay paints only what settles on the hero itself.
+        return;
         float wDp = w / density;
         int count;
         int kind;
         switch (season) {
             case WINTER:
-                count = 0; kind = SNOW; break; // falling snow is full-screen now (ScreenSnowView)
+                count = 0; kind = SNOW; break; // falling snow is full-screen now (SeasonalScreenView)
             case AUTUMN:
                 count = clampCount(wDp / 12f, 16, 34); kind = LEAF; break;
             case SPRING:
@@ -274,7 +280,7 @@ final class SeasonOverlayView extends View {
     // --- Winter --------------------------------------------------------------
 
     private void drawWinter(Canvas canvas, int w, int h, float dt) {
-        // Falling snow is painted full-screen by ScreenSnowView; this overlay only
+        // Falling snow is painted full-screen by SeasonalScreenView; this overlay only
         // paints what settles on the hero (a thin cap along its rounded top edge,
         // soft corner drifts, sparkles) and the snowman that clears it.
         if (snowmanState != SnowmanState.SCOOP) {
@@ -306,16 +312,25 @@ final class SeasonOverlayView extends View {
 
     private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {
         if (accum <= 0.01f) return;
+        // Clip settled snow to the hero card's rounded outline (RADIUS_HERO = 36dp,
+        // offset by the sky band above the card) so the cap follows the circular
+        // corners instead of assuming a square card.
+        cardClip.reset();
+        cardClip.addRoundRect(0, topPad, w, h, dp(36), dp(36), Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(cardClip);
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(0, 0, 0, dp(26),
+        paint.setShader(new LinearGradient(0, topPad, 0, topPad + dp(26),
                 Color.WHITE, Color.rgb(231, 240, 247), Shader.TileMode.CLAMP));
         path.reset();
         float step = dp(6);
-        path.moveTo(0, capDepthAt(0, w, accum));
-        for (float x = step; x < w; x += step) path.lineTo(x, capDepthAt(x, w, accum));
-        path.lineTo(w, capDepthAt(w, w, accum));
-        path.lineTo(w, 0);
-        path.lineTo(0, 0);
+        path.moveTo(0, topPad + capDepthAt(0, w, accum));
+        for (float x = step; x < w; x += step) {
+            path.lineTo(x, topPad + capDepthAt(x, w, accum));
+        }
+        path.lineTo(w, topPad + capDepthAt(w, w, accum));
+        path.lineTo(w, topPad);
+        path.lineTo(0, topPad);
         path.close();
         canvas.drawPath(path, paint);
         paint.setShader(null);
@@ -323,7 +338,7 @@ final class SeasonOverlayView extends View {
             paint.setColor(Color.WHITE);
             for (int i = 0; i < sparkleFractions.length; i++) {
                 float sx = sparkleFractions[i] * w;
-                float sy = capDepthAt(sx, w, accum) * 0.45f;
+                float sy = topPad + capDepthAt(sx, w, accum) * 0.45f;
                 float tw = 0.25f + 0.75f * Math.abs((float) Math.sin(elapsed * 1.7f + i * 1.93f));
                 paint.setAlpha((int) (120 * tw * accum));
                 canvas.drawCircle(sx, sy, dp(2.1f), paint);
@@ -340,6 +355,8 @@ final class SeasonOverlayView extends View {
             canvas.drawCircle(w - dp(1), h + dp(2), drift * 0.8f, paint);
             paint.setAlpha(255);
         }
+        canvas.restore();
+        paint.setAlpha(255);
     }
 
     private float waveAt(float x, float accum) {
@@ -389,7 +406,7 @@ final class SeasonOverlayView extends View {
                 float k = easeOutCubic(Math.min(1f, snowmanT / 1.6f));
                 snowmanX = lerp(w + dp(70), w * 0.60f, k);
                 drawSnowman(canvas, snowmanX,
-                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
                         0, snowmanT * 11, true, 0f, 0);
                 if (snowmanT >= 1.6f) {
                     snowmanState = SnowmanState.SCOOP;
@@ -407,13 +424,13 @@ final class SeasonOverlayView extends View {
                 float lean = -13f * (float) Math.sin(p * Math.PI);
                 if (random.nextFloat() < 0.45f) {
                     float sprayX = snowmanX - dp(24);
-                    spawnPuff(sprayX, capDepthAt(sprayX, w, sharedAccumulation) + dp(2),
+                    spawnPuff(sprayX, topPad + capDepthAt(sprayX, w, sharedAccumulation) + dp(2),
                             -dp(25f) - random.nextFloat() * dp(45f),
                             -dp(6f) - random.nextFloat() * dp(30f),
                             dp(1.1f) + random.nextFloat() * dp(1.2f), 230f, dp(240f));
                 }
                 drawSnowman(canvas, snowmanX,
-                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
                         snowballR, snowmanT * 10, false, lean, 1);
                 if (p >= 1f) {
                     snowmanState = SnowmanState.CARRY;
@@ -426,13 +443,13 @@ final class SeasonOverlayView extends View {
                 float p = easeInOut(Math.min(1f, snowmanT / 2.4f));
                 snowmanX = lerp(w * 0.60f, dp(30), p);
                 drawSnowman(canvas, snowmanX,
-                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
                         snowballR, snowmanT * 11, true, 0f, 2);
                 if (snowmanT >= 2.4f) {
                     snowmanState = SnowmanState.DROP;
                     snowmanT = 0;
                     dropBallX = snowmanX - snowballR - dp(10);
-                    dropBallY = capDepthAt(snowmanX, w, sharedAccumulation) + dp(1)
+                    dropBallY = topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1)
                             - snowballR - dp(16);
                     dropBallVy = 0;
                     dropBallAlpha = 255;
@@ -466,7 +483,7 @@ final class SeasonOverlayView extends View {
                 paint.setAlpha(255);
                 snowmanX -= dp(26f) * dt;
                 drawSnowman(canvas, snowmanX,
-                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        topPad + capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
                         0, snowmanT * 11, true, 3f, 0);
                 if (snowmanT > 1.1f || dropBallY > h + dp(40)) {
                     snowmanState = SnowmanState.HIDDEN;
@@ -484,6 +501,11 @@ final class SeasonOverlayView extends View {
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, r, paint);
         paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(1));
+        paint.setColor(Color.argb(70, 150, 180, 200));
+        canvas.drawCircle(cx, cy, r, paint);
+        paint.setStyle(Paint.Style.FILL);
     }
 
     private void twigArm(Canvas canvas, float sx, float sy, float hx, float hy) {

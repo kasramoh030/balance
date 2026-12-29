@@ -545,9 +545,6 @@ public final class SettingsActivity extends Activity {
             content.addView(row, margin(0, i == 0 ? 16 : 14, 0, 0));
         }
 
-        actionRow(content, ProtoIcons.Icon.CODE, R.string.settings_source_code, 0, false,
-            () -> startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://github.com/AshkanRafiee/balance"))));
         actionRow(content, ProtoIcons.Icon.INFO, R.string.footer_about, 0, false,
             () -> startActivity(new Intent(this, AboutActivity.class)));
     }

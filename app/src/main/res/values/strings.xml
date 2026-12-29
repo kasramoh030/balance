@@ -649,7 +649,6 @@
     <string name="settings_stat_commitments">Commitments</string>
     <string name="settings_data_warning">CSV files are not encrypted; keep them somewhere safe. Backups are protected by your own password.</string>
     <string name="settings_clear_all_data">Erase all data</string>
-    <string name="settings_source_code">Source code on GitHub</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="commitments_hero_label">Remaining · this month and overdue</string>
     <string name="commitments_header_subtitle">Upcoming payments and receivables</string>

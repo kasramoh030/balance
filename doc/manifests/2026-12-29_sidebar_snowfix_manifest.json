@@ -1,0 +1,81 @@
+{
+ "task": "User-reported fixes: (1) Planning sidebar redesigned professionally to match app identity (grouped sections, tinted icon tiles, title+subtitle rows, chevrons, brand header, next-due summary card, gradient panel with leading highlight + grab handle, gradient scrim, content parallax) keeping all 7 destinations + drag/snap contract. (2) Bottom-nav bug: tapping a tab lit the previous item - root cause identified as LTR-only indicator geometry in RTL (fa) layout; slots now mirror by layout direction and stretch/droplets follow visual direction. (3) Realistic winter: slow full-screen snow (ScreenSnowView, 3 depth tiers, halo flakes, gentle wind) instead of hero-clipped flakes; hero keeps only a thin rounded snow cap with corner drapes + sparkles; snowman rebuilt realistically (3 radial-shaded spheres, scarf with fringe, twig arms with fingers, carrot nose, scoop lean with snow spray, carry, drop with landing poof) walking along the cap surface instead of across the balance text.",
+ "created_before_coding": true,
+ "baseline_commit": "37a33d49",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/res/values/planning_strings.xml",
+  "app/src/main/res/values-fa/planning_strings.xml",
+  "delivery_manifest.json"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/res/values/planning_strings.xml",
+  "app/src/main/res/values-fa/planning_strings.xml",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "planning-sidebar",
+  "bottom-nav",
+  "season-winter"
+ ],
+ "_notes": "Prior signed-release blocker unchanged: BALANCE_* secrets still un-set (user skipped the question); repo PUBLIC so keystore is never committed. Nav bug analysis: LinearLayout mirrors item order in RTL but LiquidNavBar computed slots LTR (padPx + i*(itemW+gap)), so the pill settled under the mirror item - perceived as previous item lighting. Old snowman baseline was hero bottom (h-8dp), walking over the balance text, and flakes were clipped to the hero rect - both read as fake; fixed by full-screen snow layer + cap-surface baseline. CI run 52420788150 SUCCESS on a28c9379; APK sha256 recorded in report. Prior signed-release criterion remains blocked on user BALANCE_* secrets (unchanged).",
+ "criteria": [
+  {
+   "text": "Sidebar professionally redesigned: 3 grouped sections with headers, tinted rounded icon tiles, title+subtitle per row, trailing chevrons, brand header tile (app icon), gradient panel with rounded leading corners + edge highlight + grab handle, gradient scrim, inner parallax while dragging; all 7 planning destinations preserved",
+   "metric": "PlanningSidebar code: 7 target activities present, 3 section headers, subtitle strings en+fa parity; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Sidebar shows a next-due summary card (next commitment name, formatted amount, due chip today/tomorrow/N days) when one is due within 45 days, tapping it opens Commitments; card hidden otherwise; refreshed on open",
+   "metric": "refreshSummary() via CommitmentStore.read + Commitment.nextDue + PlanningFormats.amount",
+   "status": "pass"
+  },
+  {
+   "text": "Bottom-nav RTL bug fixed: indicator slot for tab i mirrors when layoutDirection is RTL (width-pad-itemW-i*(itemW+gap)); pill settles exactly under tapped item in fa and en; stretch and droplet direction derived from visual movement sign",
+   "metric": "LiquidNavBar.leftAt rtl branch + visualDir logic in code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Realistic full-screen snow: ScreenSnowView over dashboard (under sidebar/lock), 70-150 flakes by width, 3 depth tiers (far vy 16-26dp/s alpha~150 r~1dp; mid 30-44 alpha~200; near 46-68 alpha~235 with halo), per-flake sway + global gentle wind, slow per user request; no flakes clipped inside hero anymore",
+   "metric": "ScreenSnowView tier params + wind/sway code; MainActivity mount order host>dashboard>snow>sidebar>lock",
+   "status": "pass"
+  },
+  {
+   "text": "Hero snow realistic: thin cap (<=~11dp at full) following rounded top corners with side drapes and twinkling sparkles, soft bottom corner drifts only when >30% accumulated; snowman rebuilt: 3 radial-gradient shaded spheres, teal scarf with fluttering fringed tail, twig arms with branch fingers, carrot nose pointing travel direction, coal eyes/buttons, smile, cheek blush; walks/leans along cap surface (baseline=topDepth(x)), scoops with forward lean + snow spray puffs, carries ball, drops it at left edge with landing poof below hero",
+   "metric": "SeasonOverlayView new winter methods (topDepth/drawSnowAccumulation/drawSnowman/puffs) in code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Other seasons (spring/autumn/summer) behavior unchanged; all seasonal animation stops on detach and draws nothing when animator duration scale is 0",
+   "metric": "unchanged season branches + lifecycle code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; 40 bank logos untouched; CI green on final commit; APK hash recorded",
+   "metric": "git diff --name-status baseline shows no D; APK bank drawable count=40",
+   "status": "pass"
+  },
+  {
+   "text": "On-device visual check: sidebar look/feel in fa+en, nav indicator lights tapped item in RTL, snow realism + snowman cycle (expected UNVERIFIED: no emulator/KVM in sandbox)",
+   "metric": "device screenshots/video",
+   "status": "unverified"
+  }
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "evidence": []
+}

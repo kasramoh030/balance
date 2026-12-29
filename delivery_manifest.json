@@ -1,81 +1,76 @@
 {
- "task": "User-reported fixes: (1) Planning sidebar redesigned professionally to match app identity (grouped sections, tinted icon tiles, title+subtitle rows, chevrons, brand header, next-due summary card, gradient panel with leading highlight + grab handle, gradient scrim, content parallax) keeping all 7 destinations + drag/snap contract. (2) Bottom-nav bug: tapping a tab lit the previous item - root cause identified as LTR-only indicator geometry in RTL (fa) layout; slots now mirror by layout direction and stretch/droplets follow visual direction. (3) Realistic winter: slow full-screen snow (ScreenSnowView, 3 depth tiers, halo flakes, gentle wind) instead of hero-clipped flakes; hero keeps only a thin rounded snow cap with corner drapes + sparkles; snowman rebuilt realistically (3 radial-shaded spheres, scarf with fringe, twig arms with fingers, carrot nose, scoop lean with snow spray, carry, drop with landing poof) walking along the cap surface instead of across the balance text.",
+ "task": "User-reported: (1) Snowman mostly invisible because he stands on the hero top edge and his body is clipped outside the overlay bounds; hero snow cap assumed square corners while hero corners are circular (RADIUS_HERO 36dp). Fix: overlay extends 64dp above the card (negative top margin + clipChildren off up the chain), cap drawn clipped to the card's rounded-rect shape, snowman spheres get a defining outline. (2) Seasonal effects must cover ALL pages (not only dashboard), snow accumulates on other parts too, seasons auto-switch (existing Jalali SeasonMode), and sidebar must show snow too: new app-wide SeasonalScreenView installed into every activity via a BalanceApp Application lifecycle callback at decor level (covers sidebar + lock), with winter top snowline accumulation on every page, autumn bottom litter, spring bottom dusting; hero-local falling particles removed for all seasons to avoid duplicates. (3) Remove the source-code row from Settings completely (code + both locale strings) per user screenshot request.",
  "created_before_coding": true,
- "baseline_commit": "37a33d49",
+ "baseline_commit": "49140342",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/res/values/planning_strings.xml",
-  "app/src/main/res/values-fa/planning_strings.xml",
-  "delivery_manifest.json"
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildHeroCard RADIUS_HERO; heroWrap mount; ScreenSnowView mount)",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java (settings_source_code actionRow ~548)",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (drawSnowAccumulation/updateSnowman/initParticles)",
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java (winter tiers to generalize)",
+  "app/src/main/AndroidManifest.xml (application tag: no android:name yet)"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/res/values/planning_strings.xml",
-  "app/src/main/res/values-fa/planning_strings.xml",
-  "delivery_manifest.json"
+ "files_edited": [],
+ "deleted_files": [
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java"
  ],
- "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
-  "planning-sidebar",
-  "bottom-nav",
-  "season-winter"
+  "season-winter-hero",
+  "seasonal-app-wide",
+  "settings"
  ],
- "_notes": "Prior signed-release blocker unchanged: BALANCE_* secrets still un-set (user skipped the question); repo PUBLIC so keystore is never committed. Nav bug analysis: LinearLayout mirrors item order in RTL but LiquidNavBar computed slots LTR (padPx + i*(itemW+gap)), so the pill settled under the mirror item - perceived as previous item lighting. Old snowman baseline was hero bottom (h-8dp), walking over the balance text, and flakes were clipped to the hero rect - both read as fake; fixed by full-screen snow layer + cap-surface baseline. CI run 52420788150 SUCCESS on a28c9379; APK sha256 recorded in report. Prior signed-release criterion remains blocked on user BALANCE_* secrets (unchanged).",
+ "_notes": "ScreenSnowView.java deleted because SeasonalScreenView supersedes it (all seasons, app-wide); recorded here. Capture root cause: SeasonOverlayView canvas clips to its own bounds, snowman baseline sat at hero top so ~48dp of his ~56dp body lay above y=0 and was clipped away. Layout shift avoided: negative top margin on the overlay LayoutParams + setClipChildren(false) on heroWrap and scrolling content; ScrollView viewport remains the only clip. Signed-release blocker (BALANCE_* secrets) unchanged from previous task.",
  "criteria": [
   {
-   "text": "Sidebar professionally redesigned: 3 grouped sections with headers, tinted rounded icon tiles, title+subtitle per row, trailing chevrons, brand header tile (app icon), gradient panel with rounded leading corners + edge highlight + grab handle, gradient scrim, inner parallax while dragging; all 7 planning destinations preserved",
-   "metric": "PlanningSidebar code: 7 target activities present, 3 section headers, subtitle strings en+fa parity; CI compile",
-   "status": "pass"
+   "text": "Snowman fully visible: hero overlay extends 64dp above the card (topMargin=-64dp, clipChildren off on wrap+content) so the whole snowman standing on the cap renders inside the overlay bounds",
+   "metric": "MainActivity heroWrap patch + SeasonOverlayView topPad=64dp baseline offsets in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Sidebar shows a next-due summary card (next commitment name, formatted amount, due chip today/tomorrow/N days) when one is due within 45 days, tapping it opens Commitments; card hidden otherwise; refreshed on open",
-   "metric": "refreshSummary() via CommitmentStore.read + Commitment.nextDue + PlanningFormats.amount",
-   "status": "pass"
+   "text": "Snow cap respects circular hero corners: accumulation band drawn clipped to roundRect(0,topPad,w,h,36dp) matching RADIUS_HERO; no square snow corners overhanging the card",
+   "metric": "drawSnowAccumulation clipPath block with dp(36) radius in code",
+   "status": "unverified"
   },
   {
-   "text": "Bottom-nav RTL bug fixed: indicator slot for tab i mirrors when layoutDirection is RTL (width-pad-itemW-i*(itemW+gap)); pill settles exactly under tapped item in fa and en; stretch and droplet direction derived from visual movement sign",
-   "metric": "LiquidNavBar.leftAt rtl branch + visualDir logic in code; CI compile",
-   "status": "pass"
+   "text": "Snowman readable on light hero: each shaded sphere gets a soft blue-grey outline stroke",
+   "metric": "drawSnowball outline stroke in code",
+   "status": "unverified"
   },
   {
-   "text": "Realistic full-screen snow: ScreenSnowView over dashboard (under sidebar/lock), 70-150 flakes by width, 3 depth tiers (far vy 16-26dp/s alpha~150 r~1dp; mid 30-44 alpha~200; near 46-68 alpha~235 with halo), per-flake sway + global gentle wind, slow per user request; no flakes clipped inside hero anymore",
-   "metric": "ScreenSnowView tier params + wind/sway code; MainActivity mount order host>dashboard>snow>sidebar>lock",
-   "status": "pass"
+   "text": "Seasonal effects on ALL pages incl. sidebar: BalanceApp Application lifecycle installs SeasonalScreenView into android.R.id.content of every activity (tag-guarded); MainActivity-specific ScreenSnowView removed",
+   "metric": "BalanceApp.attach + manifest android:name + onActivityCreated code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Hero snow realistic: thin cap (<=~11dp at full) following rounded top corners with side drapes and twinkling sparkles, soft bottom corner drifts only when >30% accumulated; snowman rebuilt: 3 radial-gradient shaded spheres, teal scarf with fluttering fringed tail, twig arms with branch fingers, carrot nose pointing travel direction, coal eyes/buttons, smile, cheek blush; walks/leans along cap surface (baseline=topDepth(x)), scoops with forward lean + snow spray puffs, carries ball, drops it at left edge with landing poof below hero",
-   "metric": "SeasonOverlayView new winter methods (topDepth/drawSnowAccumulation/drawSnowman/puffs) in code; CI compile",
-   "status": "pass"
+   "text": "All four seasons app-wide with auto Jalali switching (SeasonMode read per activity attach): winter slow tiered snow + top snowline accumulation with corner piles and sparkles and bottom drifts; autumn falling leaves + bottom litter pile with periodic melt; spring petals + bottom dusting breeze cycle; summer rising sparkles. Accumulation statics survive activity switches",
+   "metric": "SeasonalScreenView season branches + static accumulator fields in code",
+   "status": "unverified"
   },
   {
-   "text": "Other seasons (spring/autumn/summer) behavior unchanged; all seasonal animation stops on detach and draws nothing when animator duration scale is 0",
-   "metric": "unchanged season branches + lifecycle code; CI compile",
-   "status": "pass"
+   "text": "No duplicate falling particles on dashboard: SeasonOverlayView.initParticles returns early (settled effects only: cap/snowman, autumn pile+gust, spring dusting, summer glow)",
+   "metric": "initParticles early-return in code",
+   "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline; 40 bank logos untouched; CI green on final commit; APK hash recorded",
-   "metric": "git diff --name-status baseline shows no D; APK bank drawable count=40",
-   "status": "pass"
+   "text": "Settings source-code row completely removed: actionRow block deleted from SettingsActivity and settings_source_code string deleted from values/ and values-fa/ (parity kept)",
+   "metric": "grep settings_source_code app/src = 0; EN/FA key parity",
+   "status": "unverified"
   },
   {
-   "text": "On-device visual check: sidebar look/feel in fa+en, nav indicator lights tapped item in RTL, snow realism + snowman cycle (expected UNVERIFIED: no emulator/KVM in sandbox)",
+   "text": "Zero other deletions vs baseline (only ScreenSnowView.java superseded, recorded above); bank logos untouched; CI green; APK hash recorded",
+   "metric": "git diff --name-status baseline; APK bank count=40",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device visual check: snowman fully visible on cap with rounded-corner snow, snow + accumulation on History/Commitments/Settings/planning pages and inside sidebar, seasons auto by month (expected UNVERIFIED: no emulator/KVM)",
    "metric": "device screenshots/video",
    "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": []
 }
