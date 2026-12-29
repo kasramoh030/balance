@@ -28,34 +28,34 @@
  "surfaces_changed": [
   "seasonal-effects"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_signing_manifest.json; its device-install criterion remains the user's to confirm. No emulator in sandbox: live-switch timing UNVERIFIED on device.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_signing_manifest.json; its device-install criterion remains the user's to confirm. No emulator in sandbox: live-switch timing UNVERIFIED on device. CI base run 52501548291 SUCCESS on a10fc91f; locally re-signed with permanent key (apksigner v2/v3, cert normalized match); aapt2 37902/1.31.6 com.ashkanrafiee.balance; signed APK /home/user/balance-1.31.6-signed.apk sha256 7a474fd47008a7103569c4842b1e74b5403549e31af07ef98242b7a7700754d3; zero deletions vs baseline 621fe45b. Live-switch timing UNVERIFIED on device.",
  "criteria": [
   {
    "text": "SeasonalScreenView switches season live: ticker re-reads SeasonMode.current() at most once per second and applySeason() clears particles + snow bucket cache on change, without activity recreation",
    "metric": "SeasonalScreenView ticker throttle + applySeason code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Hero SeasonOverlayView switches season live the same way: applySeason() resets snowman state, gust state, puffs, particles, sharedAccumulation and cap cache on change",
    "metric": "SeasonOverlayView ticker throttle + applySeason code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Attach-time behavior unchanged (onAttachedToWindow still reads current season and resets frame state); re-read throttled to 1000ms so auto/Jalali conversion does not run per tick",
    "metric": "onAttached code + 1000L throttle constant in both tickers",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Delivered signed in place: versionCode 37902/1.31.6 (> installed 37901), apksigner verify cert = permanent release key fingerprint, same applicationId",
    "metric": "aapt2 badging + apksigner verify output",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; changelogs 37902 en/fa; CI base build green; no signing files tracked in git",
    "metric": "git diff no D; git ls-files grep jks empty; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check (expected UNVERIFIED: no emulator): change season in Settings, return to home — hero/app effects switch within ~1s; in Settings itself the background effect also switches live",
