@@ -19,9 +19,9 @@
  "surfaces_changed": [
   "age-rating-cheatsheet"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_privacy_policy_manifest.json (step 6 done; privacy URL live). Support phone still pending from user (needed at Myket upload step).",
+ "_notes": "ESRA integration (research Oct 2026): Bazaar+Myket redirect developers to a 10-question self-declaration in the ESRA portal; system auto-assigns rating; criteria = violence, fear, online interactions, violation of Iranian/Islamic values, social anomalies, inappropriate language; false declaration revokes rating. All answers No (truthful). Phase 1 targeted games — apps may see generic questions instead; doc covers both. Roadmap remaining: 8 Bazaar guided upload, 9 Myket guided upload. Support phone still pending from user.",
  "criteria": [
   {
    "text": "AGE_RATING.md: question-by-question truthful answers (all sensitive content = No/none) for Bazaar and Myket questionnaires",
@@ -36,7 +36,7 @@
   {
    "text": "Zero deletions vs baseline; CI green on push",
    "metric": "git diff no D; CI run",
-   "status": "unverified"
+   "status": "pass"
   }
  ]
 }
