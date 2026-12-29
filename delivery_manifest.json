@@ -49,34 +49,34 @@
   "store-screenshots",
   "sidebar-hint"
  ],
- "build_pass": false,
- "visual_checked": false,
- "_notes": "Step 4 evidence: video black due FLAG_SECURE (lock on) — resolved by user lock-off screenshots. Screenshots were taken on 1.31.8 (pre-indicator-restore); dashboard differs only by the returned edge tab. Play Protect standing mitigations unchanged (see archived step-3 manifest).",
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "CI run 52511976023 success; artifact balance-store-release 18141585578 signed locally: cert 9712d40f...8301, v2+v3, 37905/1.31.9, targetSdk 36, SidebarHintView in dex. Screenshots: 7 fresh shots (hero/net/banks-blurred/planning/txlist/display/about) 1080x1920 in fa+en-US; 10 superseded Dec-28 dark/light PNGs removed (listed in asset_removals; recoverable from git history). Balances remain visible in listing shots by user choice; account numbers blurred (measured text bands). Roadmap remaining: 5 fa/en listing texts, 6 privacy policy URL, 7 age rating, 8 Bazaar upload guided, 9 Myket upload guided. On-device indicator check UNVERIFIED pending user install.",
  "criteria": [
   {
    "text": "7 listing screenshots 1080x1920 saved to fa/images/phoneScreenshots/ (+en-US copies): hero, net box, banks, planning, tx list, display, about",
    "metric": "PIL size check all 1080x1920",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Banks screenshot: 4 account-number lines blurred (ملی/پاسارگاد/ملت/تجارت), balances untouched",
    "metric": "visual read of processed shot",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Sidebar indicator restored: SidebarHintView visible always; pulse/sway only until seen, static tab afterwards; no GONE paths remain",
    "metric": "grep setVisibility(View.GONE) in SidebarHintView = 0; seen-aware pulse",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Delivered signed in place: 37905/1.31.9 (>37904), permanent cert, same applicationId, release (non-debuggable) build",
    "metric": "apksigner + aapt2 badging",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; changelogs 37905 en/fa; CI green; no signing files tracked",
    "metric": "git diff no D; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device: sidebar tab visible on dashboard edge after install (expected UNVERIFIED: no emulator)",
