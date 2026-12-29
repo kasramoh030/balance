@@ -22,9 +22,9 @@
  "surfaces_changed": [
   "privacy-policy-page"
  ],
- "build_pass": false,
- "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_store_listing_manifest.json. URL target: https://kasramoh030.github.io/balance/privacy-policy.html",
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "Deps audit: only implementation is local project(':legacy-fingerprint'); zero external SDKs — policy claims grounded. Pages API enable returned 403 (token lacks admin/pages scope): files are on main:/docs ready; USER enables in repo Settings > Pages > Deploy from branch > main /docs (4 clicks), then URL https://kasramoh030.github.io/balance/privacy-policy.html goes live. Support-email placeholder in policy + STORE_LISTING must be replaced with real email before submission. Roadmap remaining: 7 age-rating answers, 8 Bazaar guided upload, 9 Myket guided upload.",
  "criteria": [
   {
    "text": "No analytics/ads/tracking SDKs in dependencies (policy claim grounded)",
@@ -44,7 +44,7 @@
   {
    "text": "Support-email placeholder flagged to user as must-replace before store submission",
    "metric": "final report",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; CI green on push",
