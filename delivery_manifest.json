@@ -4,7 +4,9 @@
  "baseline_commit": "f686b54d",
  "files_read": [
   "app/build.gradle",
-  "delivery_manifest.json"
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37901.txt",
+  "fastlane/metadata/android/fa/changelogs/37901.txt"
  ],
  "files_edited": [
   "app/build.gradle",
