@@ -1,0 +1,1 @@
+The planning sidebar indicator is back: the small pulsing tab on the dashboard edge stays visible (quiet and static after the sidebar's first open) so the sidebar remains easy to find.

@@ -11,10 +11,11 @@ import android.view.View;
 /** Edge indicator for the planning sidebar: a small pulsing tab hanging on
  *  the dashboard's right edge (the sidebar's physical anchor side) with a
  *  chevron pointing in the open direction. Tapping it opens the sidebar.
- *  It sways gently to invite a leftward swipe, and hides permanently after
- *  the sidebar has been opened once (persisted in the ui_hints prefs; the
- *  sidebar itself records the first open from its snap path). The pulse
- *  loop stops when the view is hidden or detached. */
+ *  It sways gently to invite a leftward swipe until the sidebar has been
+ *  opened once (persisted in the ui_hints prefs; the sidebar itself
+ *  records the first open from its snap path), then settles into a quiet
+ *  static tab so the sidebar stays discoverable. The pulse loop stops
+ *  when the view is seen, hidden, or detached. */
 final class SidebarHintView extends View {
     private static final String PREFS = "ui_hints";
     private static final String KEY_SEEN = "sidebar_hint_seen";
@@ -60,7 +61,7 @@ final class SidebarHintView extends View {
             markSeen();
             if (onOpenSidebar != null) onOpenSidebar.run();
         });
-        setVisibility(seen ? View.GONE : View.VISIBLE);
+        setVisibility(View.VISIBLE);
     }
 
     void setOnOpenSidebar(Runnable runnable) {
@@ -73,7 +74,8 @@ final class SidebarHintView extends View {
                 .getBoolean(KEY_SEEN, false);
         if (seen) {
             stopTicker();
-            setVisibility(View.GONE);
+            setVisibility(View.VISIBLE);
+            invalidate();
         } else {
             setVisibility(View.VISIBLE);
             startTickerIfNeeded();
@@ -87,7 +89,8 @@ final class SidebarHintView extends View {
                     .putBoolean(KEY_SEEN, true).apply();
         } catch (Exception ignored) { }
         stopTicker();
-        setVisibility(View.GONE);
+        setVisibility(View.VISIBLE);
+        invalidate();
     }
 
     private void startTickerIfNeeded() {
@@ -122,10 +125,10 @@ final class SidebarHintView extends View {
         super.onDraw(canvas);
         int w = getWidth();
         int h = getHeight();
-        if (w == 0 || h == 0 || seen) return;
+        if (w == 0 || h == 0) return;
         try {
-            float pulse = 0.5f + 0.5f * (float) Math.sin(elapsed * 2.2f);
-            float sway = -(float) Math.sin(elapsed * 2.2f) * dp(2.5f); // nudges left, open direction
+            float pulse = seen ? 0.5f : 0.5f + 0.5f * (float) Math.sin(elapsed * 2.2f);
+            float sway = seen ? 0f : -(float) Math.sin(elapsed * 2.2f) * dp(2.5f); // nudges left, open direction
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(accentColor);
             paint.setAlpha((int) (190 + 65 * pulse));
