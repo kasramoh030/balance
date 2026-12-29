@@ -1,19 +1,14 @@
 {
- "task": "Roadmap step 6: privacy policy page (fa+en) + hosting URL for Bazaar/Myket panels (READ_SMS requires it). Single self-contained docs/privacy-policy.html (inline CSS, no external assets) + docs/index.html landing; enable GitHub Pages from main:/docs via API if token permits, else give user exact clicks. Content must match verified facts: no INTERNET permission (grep=0), permissions = READ_SMS/POST_NOTIFICATIONS/SCHEDULE_EXACT_ALARM/RECEIVE_BOOT_COMPLETED/USE_FINGERPRINT/USE_BIOMETRIC, on-device only, no accounts/ads/analytics, user-initiated export/backup/share only, FLAG_SECURE when lock on. Support email = placeholder (user inserts before submitting).",
+ "task": "Roadmap step 7: age-rating questionnaire cheat-sheet for Cafe Bazaar + Myket (doc/AGE_RATING.md). App content audit: finance tracker, offline, no violence/sex/profanity/drugs/gambling/horror, no ads, no IAP, no accounts, no online interaction, no location, no public UGC (on-device personal entries only), no medical/political content. Expected: lowest age band on both stores; final rating assigned by store systems from answers.",
  "created_before_coding": true,
- "baseline_commit": "805ffcca",
+ "baseline_commit": "5327d22e",
  "files_read": [
-  "app/build.gradle",
-  "app/src/main/AndroidManifest.xml",
   "delivery_manifest.json",
-  "docs/privacy-policy.html",
-  "docs/index.html",
-  "privacy-policy.html"
+  "doc/STORE_LISTING.md",
+  "doc/AGE_RATING.md"
  ],
  "files_edited": [
-  "docs/privacy-policy.html",
-  "doc/STORE_LISTING.md",
-  "privacy-policy.html",
+  "doc/AGE_RATING.md",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
@@ -22,36 +17,26 @@
  "prototype_reference": "",
  "ui_change": false,
  "surfaces_changed": [
-  "privacy-policy-page"
+  "age-rating-cheatsheet"
  ],
- "build_pass": true,
- "visual_checked": true,
- "_notes": "Pages enabled by user with source main:/ (root) instead of /docs; policy served at https://kasramoh030.github.io/balance/docs/privacy-policy.html and clean URL https://kasramoh030.github.io/balance/privacy-policy.html via root redirect page — both verified HTTP 200 live. Support email jib_Studio@outlook.com inserted in privacy policy (fa+en, mailto) and STORE_LISTING.md. Support phone still not provided (Myket panel may ask) — collect before upload steps. Roadmap remaining: 7 age-rating answers, 8 Bazaar guided upload, 9 Myket guided upload.",
+ "build_pass": false,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_privacy_policy_manifest.json (step 6 done; privacy URL live). Support phone still pending from user (needed at Myket upload step).",
  "criteria": [
   {
-   "text": "No analytics/ads/tracking SDKs in dependencies (policy claim grounded)",
-   "metric": "grep implementation lines in app/build.gradle",
+   "text": "AGE_RATING.md: question-by-question truthful answers (all sensitive content = No/none) for Bazaar and Myket questionnaires",
+   "metric": "doc exists with both tables",
    "status": "pass"
   },
   {
-   "text": "docs/privacy-policy.html fa+en accurately lists all 6 permissions with purposes, no-INTERNET/on-device/no-sale statements, export-only-by-user-action, deletion, contact placeholder",
-   "metric": "file exists; INTERNET grep in manifest = 0; permissions match AndroidManifest",
-   "status": "pass"
-  },
-  {
-   "text": "GitHub Pages enabled (main /docs) and https://kasramoh030.github.io/balance/privacy-policy.html returns HTTP 200",
-   "metric": "Pages API + curl status",
-   "status": "pass"
-  },
-  {
-   "text": "Support-email placeholder flagged to user as must-replace before store submission",
-   "metric": "final report",
+   "text": "Expected lowest rating stated, with note that store assigns final rating from answers",
+   "metric": "doc contains expected-result section",
    "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; CI green on push",
    "metric": "git diff no D; CI run",
-   "status": "pass"
+   "status": "unverified"
   }
  ]
 }
