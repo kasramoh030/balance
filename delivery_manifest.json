@@ -22,34 +22,34 @@
  "surfaces_changed": [
   "version-reset"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_age_rating_manifest.json (step 7 done). Old local signed APKs (1.31.8/1.31.9) removed after 1.0.0.0 verified (rebuildable from git anytime).",
+ "_notes": "CI run 52547096023 success (debug+release; release-notes task passed with code 1). Artifact balance-store-release 18154842658 signed locally: cert 9712d40f...8301, v2+v3, aapt2 versionCode 1 versionName 1.0.0.0 targetSdk 36. Old local APKs 1.31.8/1.31.9 removed (rebuildable from git). Future store updates: versionCode 2,3,4... + matching changelogs/<code>.txt fa/en required. Pricing tier assumed FREE for launch (Myket free->paid irreversible) — user confirmation requested before panel submit in step 8. Step 8 (Bazaar guided upload) next; support phone still pending (email on file).",
  "criteria": [
   {
    "text": "app/build.gradle versionCode 1 and versionName 1.0.0.0",
    "metric": "grep defaultConfig line",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "changelogs/1.txt exist non-empty for en-US and fa (release-notes task requires both)",
    "metric": "files exist + CI release job green",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Store APK signed with permanent key: cert 9712d40f...8301, aapt2 versionCode 1 versionName 1.0.0.0 targetSdk 36, non-debuggable release",
    "metric": "apksigner + aapt2 badging",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero code deletions vs baseline (en changelog overwritten, fa created)",
    "metric": "git diff --diff-filter=D empty",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Pricing tier decision recorded (free assumed) and flagged for user confirmation before panel submission",
    "metric": "manifest + final report",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device install of 1.0.0.0 requires uninstalling 37905 first (expected UNVERIFIED until user does it)",
