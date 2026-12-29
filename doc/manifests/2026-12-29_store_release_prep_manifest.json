@@ -23,7 +23,7 @@
  ],
  "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_default_light_ocean_manifest.json. CI run 52505090238 success (debug+release jobs); artifact balance-store-release 18137428642. Release APK (assembleRelease, minify off) signed locally with permanent key: cert 9712d40f...8301, v2+v3 verified, aapt2 com.ashkanrafiee.balance 37904/1.31.8, not debuggable, 1760212 bytes. Remaining roadmap: 3 icon512/banner, 4 screenshots, 5 fa/en texts, 6 privacy policy URL, 7 age rating, 8 Bazaar upload (guided), 9 Myket upload (guided). On-device smoke test UNVERIFIED pending user.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_default_light_ocean_manifest.json. CI run 52505090238 success (debug+release jobs); artifact balance-store-release 18137428642. Release APK (assembleRelease, minify off) signed locally with permanent key: cert 9712d40f...8301, v2+v3 verified, aapt2 com.ashkanrafiee.balance 37904/1.31.8, not debuggable, 1760212 bytes. Remaining roadmap: 3 icon512/banner, 4 screenshots, 5 fa/en texts, 6 privacy policy URL, 7 age rating, 8 Bazaar upload (guided), 9 Myket upload (guided). On-device smoke test UNVERIFIED pending user. Myket Target SDK policy (notice 1405/04/21): from 1405/08/01 new apps/updates require targetSdk >= 34. Verified on balance-1.31.8-store-signed.apk: targetSdkVersion 36 (compileSdk 37, minSdk 26) -> compliant, no change needed. Keep targetSdk >= 34 at every release.",
  "criteria": [
   {
    "text": "Output format locked: single signed APK for both stores (Myket APK-only practice; Bazaar APK accepted <=150MB), recorded in manifest task",
