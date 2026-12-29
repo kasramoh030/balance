@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.SystemClock;
@@ -53,6 +54,7 @@ final class SeasonOverlayView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Path leafPath = new Path();
+    private final android.graphics.RectF smileRect = new android.graphics.RectF();
     private final List<Particle> particles = new ArrayList<>();
     private final List<Particle> gustLeaves = new ArrayList<>();
     private final Random random = new Random(1407);
@@ -74,6 +76,14 @@ final class SeasonOverlayView extends View {
     private float dropBallY;
     private float dropBallVy;
     private int dropBallAlpha = 255;
+    private boolean dropPoofed;
+
+    private static final class Puff {
+        float x, y, vx, vy, r, alpha, grav;
+    }
+
+    private final java.util.List<Puff> puffs = new java.util.ArrayList<>();
+    private final float[] sparkleFractions = new float[16];
 
     // autumn/spring gust state
     private boolean gusting;
@@ -129,6 +139,7 @@ final class SeasonOverlayView extends View {
             pileFractions[i] = random.nextFloat();
             pileColors[i] = LEAF_COLORS[random.nextInt(LEAF_COLORS.length)];
             pileRots[i] = random.nextFloat() * 360f;
+            sparkleFractions[i % sparkleFractions.length] = random.nextFloat();
         }
     }
 
@@ -172,7 +183,7 @@ final class SeasonOverlayView extends View {
         int kind;
         switch (season) {
             case WINTER:
-                count = clampCount(wDp / 5f, 26, 70); kind = SNOW; break;
+                count = 0; kind = SNOW; break; // falling snow is full-screen now (ScreenSnowView)
             case AUTUMN:
                 count = clampCount(wDp / 12f, 16, 34); kind = LEAF; break;
             case SPRING:
@@ -263,44 +274,72 @@ final class SeasonOverlayView extends View {
     // --- Winter --------------------------------------------------------------
 
     private void drawWinter(Canvas canvas, int w, int h, float dt) {
-        for (Particle p : particles) {
-            p.x += (p.vx + Math.sin(elapsed * 1.7f + p.phase) * dp(11f)) * dt;
-            p.y += p.vy * dt;
-            if (p.y > h + dp(4) || p.x < -dp(8) || p.x > w + dp(8)) resetParticle(p, w, h, false);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(p.color);
-            paint.setAlpha((int) p.alpha);
-            canvas.drawCircle(p.x, p.y, p.size, paint);
-        }
-        paint.setAlpha(255);
+        // Falling snow is painted full-screen by ScreenSnowView; this overlay only
+        // paints what settles on the hero (a thin cap along its rounded top edge,
+        // soft corner drifts, sparkles) and the snowman that clears it.
         if (snowmanState != SnowmanState.SCOOP) {
-            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 45f);
+            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 40f);
         }
         drawSnowAccumulation(canvas, w, h, sharedAccumulation);
         updateSnowman(canvas, w, h, dt);
+        drawPuffs(canvas, dt);
         paint.setAlpha(255);
+        paint.setShader(null);
+    }
+
+    /** Snow depth on the hero's top edge at x: gentle undulation plus a drape that
+     *  spills down both rounded corners as the pile grows. */
+    private float capDepthAt(float x, int w, float accum) {
+        float cx = Math.max(0f, Math.min((float) w, x));
+        float base = dp(2.5f) + accum * dp(8.5f);
+        float corner = dp(4f) + accum * dp(10f);
+        float d = base * (0.78f + 0.22f * (float) (Math.sin(cx * dp(0.02f) + 1.3f)
+                * Math.sin(cx * dp(0.005f) + 0.7f)));
+        float rad = dp(28f);
+        float edge = Math.min(cx, w - cx);
+        if (edge < rad) {
+            float k = 1f - edge / rad;
+            d += corner * k * k;
+        }
+        return Math.max(dp(1.5f), d);
     }
 
     private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {
         if (accum <= 0.01f) return;
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.WHITE);
-        paint.setAlpha((int) (150 + 92 * accum));
-        float depth = dp(2) + accum * dp(15);
+        paint.setShader(new LinearGradient(0, 0, 0, dp(26),
+                Color.WHITE, Color.rgb(231, 240, 247), Shader.TileMode.CLAMP));
         path.reset();
-        path.moveTo(0, 0);
-        path.lineTo(0, depth + waveAt(0, accum));
-        float step = dp(18);
-        for (float x = step; x < w; x += step) path.lineTo(x, depth + waveAt(x, accum));
-        path.lineTo(w, depth + waveAt(w, accum));
+        float step = dp(6);
+        path.moveTo(0, capDepthAt(0, w, accum));
+        for (float x = step; x < w; x += step) path.lineTo(x, capDepthAt(x, w, accum));
+        path.lineTo(w, capDepthAt(w, w, accum));
         path.lineTo(w, 0);
+        path.lineTo(0, 0);
         path.close();
         canvas.drawPath(path, paint);
-        // corner drifts
-        float drift = dp(5) + accum * dp(24);
-        canvas.drawCircle(dp(2), h + dp(4), drift, paint);
-        canvas.drawCircle(w - dp(2), h + dp(4), drift * 0.8f, paint);
-        paint.setAlpha(255);
+        paint.setShader(null);
+        if (accum > 0.25f) {
+            paint.setColor(Color.WHITE);
+            for (int i = 0; i < sparkleFractions.length; i++) {
+                float sx = sparkleFractions[i] * w;
+                float sy = capDepthAt(sx, w, accum) * 0.45f;
+                float tw = 0.25f + 0.75f * Math.abs((float) Math.sin(elapsed * 1.7f + i * 1.93f));
+                paint.setAlpha((int) (120 * tw * accum));
+                canvas.drawCircle(sx, sy, dp(2.1f), paint);
+                paint.setAlpha((int) (215 * tw * accum));
+                canvas.drawCircle(sx, sy, dp(1f), paint);
+            }
+            paint.setAlpha(255);
+        }
+        if (accum > 0.3f) {
+            paint.setColor(Color.WHITE);
+            paint.setAlpha((int) (110 * accum));
+            float drift = dp(3f) + accum * dp(13f);
+            canvas.drawCircle(dp(1), h + dp(2), drift, paint);
+            canvas.drawCircle(w - dp(1), h + dp(2), drift * 0.8f, paint);
+            paint.setAlpha(255);
+        }
     }
 
     private float waveAt(float x, float accum) {
@@ -308,8 +347,36 @@ final class SeasonOverlayView extends View {
                 + Math.sin(x * dp(0.013f)) * dp(2) * accum);
     }
 
+    private void spawnPuff(float x, float y, float vx, float vy, float r, float alpha, float grav) {
+        if (puffs.size() >= 60) return;
+        Puff puff = new Puff();
+        puff.x = x; puff.y = y; puff.vx = vx; puff.vy = vy;
+        puff.r = r; puff.alpha = alpha; puff.grav = grav;
+        puffs.add(puff);
+    }
+
+    private void drawPuffs(Canvas canvas, float dt) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.WHITE);
+        paint.setShader(null);
+        for (int i = puffs.size() - 1; i >= 0; i--) {
+            Puff puff = puffs.get(i);
+            puff.vy += puff.grav * dt;
+            puff.x += puff.vx * dt;
+            puff.y += puff.vy * dt;
+            puff.r += dp(9f) * dt;
+            puff.alpha -= dt * 170f;
+            if (puff.alpha <= 0) {
+                puffs.remove(i);
+                continue;
+            }
+            paint.setAlpha(Math.max(0, Math.min(255, (int) puff.alpha)));
+            canvas.drawCircle(puff.x, puff.y, puff.r, paint);
+        }
+        paint.setAlpha(255);
+    }
+
     private void updateSnowman(Canvas canvas, int w, int h, float dt) {
-        float baseline = h - dp(8);
         switch (snowmanState) {
             case HIDDEN:
                 if (sharedAccumulation >= 0.9f) {
@@ -319,11 +386,12 @@ final class SeasonOverlayView extends View {
                 return;
             case ENTER: {
                 snowmanT += dt;
-                float k = easeOutCubic(Math.min(1f, snowmanT / 1.3f));
+                float k = easeOutCubic(Math.min(1f, snowmanT / 1.6f));
                 snowmanX = lerp(w + dp(70), w * 0.60f, k);
-                drawSnowman(canvas, snowmanX, baseline + (float) (Math.abs(Math.sin(elapsed * 9)) * dp(1.5f)),
-                        0, snowmanT * 9, true);
-                if (snowmanT >= 1.3f) {
+                drawSnowman(canvas, snowmanX,
+                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        0, snowmanT * 11, true, 0f, 0);
+                if (snowmanT >= 1.6f) {
                     snowmanState = SnowmanState.SCOOP;
                     snowmanT = 0;
                     scoopStartAccum = sharedAccumulation;
@@ -332,12 +400,21 @@ final class SeasonOverlayView extends View {
             }
             case SCOOP: {
                 snowmanT += dt;
-                float p = Math.min(1f, snowmanT / 2.0f);
+                float p = Math.min(1f, snowmanT / 2.2f);
                 sharedAccumulation = scoopStartAccum * (1 - p * p);
                 drawSnowAccumulation(canvas, w, h, sharedAccumulation);
-                snowballR = dp(3) + dp(10) * p;
-                float arm = (float) Math.sin(p * Math.PI * 2 - Math.PI / 2);
-                drawSnowman(canvas, snowmanX, baseline, snowballR, arm, false);
+                snowballR = dp(3) + dp(11) * p;
+                float lean = -13f * (float) Math.sin(p * Math.PI);
+                if (random.nextFloat() < 0.45f) {
+                    float sprayX = snowmanX - dp(24);
+                    spawnPuff(sprayX, capDepthAt(sprayX, w, sharedAccumulation) + dp(2),
+                            -dp(25f) - random.nextFloat() * dp(45f),
+                            -dp(6f) - random.nextFloat() * dp(30f),
+                            dp(1.1f) + random.nextFloat() * dp(1.2f), 230f, dp(240f));
+                }
+                drawSnowman(canvas, snowmanX,
+                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        snowballR, snowmanT * 10, false, lean, 1);
                 if (p >= 1f) {
                     snowmanState = SnowmanState.CARRY;
                     snowmanT = 0;
@@ -346,17 +423,20 @@ final class SeasonOverlayView extends View {
             }
             case CARRY: {
                 snowmanT += dt;
-                float p = easeInOut(Math.min(1f, snowmanT / 2.2f));
-                snowmanX = lerp(w * 0.60f, -dp(40), p);
-                drawSnowman(canvas, snowmanX, baseline + (float) (Math.abs(Math.sin(elapsed * 11)) * dp(1.8f)),
-                        snowballR, snowmanT * 11, true);
-                if (snowmanT >= 2.2f) {
+                float p = easeInOut(Math.min(1f, snowmanT / 2.4f));
+                snowmanX = lerp(w * 0.60f, dp(30), p);
+                drawSnowman(canvas, snowmanX,
+                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        snowballR, snowmanT * 11, true, 0f, 2);
+                if (snowmanT >= 2.4f) {
                     snowmanState = SnowmanState.DROP;
                     snowmanT = 0;
-                    dropBallX = snowmanX + dp(4);
-                    dropBallY = baseline - snowballR - dp(4);
+                    dropBallX = snowmanX - snowballR - dp(10);
+                    dropBallY = capDepthAt(snowmanX, w, sharedAccumulation) + dp(1)
+                            - snowballR - dp(16);
                     dropBallVy = 0;
                     dropBallAlpha = 255;
+                    dropPoofed = false;
                 }
                 break;
             }
@@ -364,15 +444,31 @@ final class SeasonOverlayView extends View {
                 snowmanT += dt;
                 dropBallVy += dp(520) * dt;
                 dropBallY += dropBallVy * dt;
-                if (dropBallY > h - dp(10)) dropBallAlpha = (int) (255 * Math.max(0f,
-                        1f - (dropBallY - (h - dp(10))) / dp(60)));
+                if (!dropPoofed && dropBallY > h - dp(10)) {
+                    dropPoofed = true;
+                    for (int i = 0; i < 7; i++) {
+                        float a = (i / 6f - 0.5f) * 2.2f;
+                        spawnPuff(dropBallX + (random.nextFloat() - 0.5f) * dp(10), h - dp(5),
+                                (float) Math.sin(a) * dp(34f),
+                                -Math.abs((float) Math.cos(a)) * dp(26f) - dp(8f),
+                                dp(2) + random.nextFloat() * dp(2.4f), 225f, dp(200f));
+                    }
+                }
+                if (dropBallY > h - dp(16)) {
+                    dropBallAlpha = (int) (255 * Math.max(0f,
+                            1f - (dropBallY - (h - dp(16))) / dp(46)));
+                }
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(Color.WHITE);
-                paint.setAlpha(dropBallAlpha);
+                paint.setShader(null);
+                paint.setAlpha(Math.max(0, dropBallAlpha));
                 if (dropBallY < h + dp(20)) canvas.drawCircle(dropBallX, dropBallY, snowballR, paint);
                 paint.setAlpha(255);
-                drawSnowman(canvas, snowmanX, baseline, 0, 0, false);
-                if (snowmanT > 0.9f || dropBallY > h + dp(40)) {
+                snowmanX -= dp(26f) * dt;
+                drawSnowman(canvas, snowmanX,
+                        capDepthAt(snowmanX, w, sharedAccumulation) + dp(1.5f),
+                        0, snowmanT * 11, true, 3f, 0);
+                if (snowmanT > 1.1f || dropBallY > h + dp(40)) {
                     snowmanState = SnowmanState.HIDDEN;
                     snowballR = 0;
                 }
@@ -381,66 +477,128 @@ final class SeasonOverlayView extends View {
         }
     }
 
-    private void drawSnowman(Canvas canvas, float x, float baseline, float ballR,
-            float armPhase, boolean walking) {
-        float bob = walking ? (float) (Math.abs(Math.sin(armPhase)) * dp(1.6f)) : 0f;
-        float base = baseline - bob;
-        // shadow
+    private void drawSnowball(Canvas canvas, float cx, float cy, float r) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.BLACK);
-        paint.setAlpha(38);
-        canvas.drawOval(x - dp(15), baseline - dp(2), x + dp(15), baseline + dp(3), paint);
-        paint.setAlpha(255);
-        // back arm (raised stick)
-        paint.setColor(Color.rgb(101, 67, 33));
-        paint.setStrokeWidth(dp(2.2f));
-        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setShader(new RadialGradient(cx - r * 0.38f, cy - r * 0.38f, r * 1.5f,
+                new int[]{Color.WHITE, Color.rgb(223, 236, 245), Color.rgb(183, 205, 222)},
+                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, cy, r, paint);
+        paint.setShader(null);
+    }
+
+    private void twigArm(Canvas canvas, float sx, float sy, float hx, float hy) {
         paint.setStyle(Paint.Style.STROKE);
-        canvas.drawLine(x + dp(8), base - dp(24), x + dp(19), base - dp(34), paint);
-        // body + head
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(dp(2.1f));
+        paint.setColor(Color.rgb(107, 74, 43));
+        canvas.drawLine(sx, sy, hx, hy, paint);
+        float ang = (float) Math.atan2(hy - sy, hx - sx);
+        float len = dp(4.5f);
+        canvas.drawLine(hx, hy, hx + (float) Math.cos(ang - 0.65f) * len,
+                hy + (float) Math.sin(ang - 0.65f) * len, paint);
+        canvas.drawLine(hx, hy, hx + (float) Math.cos(ang + 0.65f) * len,
+                hy + (float) Math.sin(ang + 0.65f) * len, paint);
+    }
+
+    /** Realistic snowman in local coords (origin at the base centre, travel toward -x).
+     *  armMode: 0 walk swing, 1 scoop with shovel, 2 carry the snowball. */
+    private void drawSnowman(Canvas canvas, float x, float baseline, float ballR,
+            float armPhase, boolean walking, float leanDeg, int armMode) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.WHITE);
-        canvas.drawCircle(x, base - dp(15), dp(15), paint);
-        canvas.drawCircle(x - dp(2), base - dp(38), dp(10.5f), paint);
-        // scarf
-        paint.setColor(Color.rgb(26, 188, 156));
-        canvas.drawRoundRect(x - dp(11), base - dp(31), x + dp(8), base - dp(26), dp(2.5f), dp(2.5f), paint);
-        float flutter = (float) Math.sin(elapsed * 6 + armPhase) * dp(2);
-        canvas.drawRoundRect(x + dp(5), base - dp(28) + flutter, x + dp(13), base - dp(19) + flutter,
-                dp(2.5f), dp(2.5f), paint);
-        // carrot nose pointing left (direction of travel)
+        paint.setShader(null);
+        paint.setColor(Color.BLACK);
+        paint.setAlpha(42);
+        canvas.drawOval(x - dp(19), baseline - dp(1.5f), x + dp(19), baseline + dp(3.5f), paint);
+        paint.setAlpha(255);
+        canvas.save();
+        canvas.translate(x, baseline);
+        float rock = walking ? (float) Math.sin(armPhase) * 2.2f : 0f;
+        canvas.rotate(leanDeg + rock);
+        float bob = walking ? Math.abs((float) Math.sin(armPhase)) * dp(1.4f) : 0f;
+        canvas.translate(0, -bob);
+
+        drawSnowball(canvas, 0, -dp(15), dp(16));
+        drawSnowball(canvas, -dp(1), -dp(32), dp(11.5f));
+        drawSnowball(canvas, -dp(2), -dp(46), dp(8.5f));
+
+        // scarf: neck band + fluttering fringed tail
+        Shader scarfShader = new LinearGradient(0, -dp(41), 0, -dp(25),
+                Color.rgb(43, 196, 168), Color.rgb(12, 150, 128), Shader.TileMode.CLAMP);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(scarfShader);
+        canvas.drawRoundRect(-dp(10.5f), -dp(40.5f), dp(7), -dp(35.5f), dp(2.5f), dp(2.5f), paint);
+        float flutter = (float) Math.sin(elapsed * 5 + armPhase) * dp(1.6f);
+        float tailX = dp(3) + flutter * 0.4f;
+        canvas.drawRoundRect(tailX, -dp(37), tailX + dp(7.5f), -dp(25), dp(2.5f), dp(2.5f), paint);
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(dp(1.4f));
+        paint.setColor(Color.rgb(12, 150, 128));
+        for (int i = 0; i < 3; i++) {
+            float fx = tailX + dp(1.5f) + i * dp(2.2f);
+            canvas.drawLine(fx, -dp(25), fx + flutter * 0.3f, -dp(21.5f), paint);
+        }
+
+        // face: coal eyes, carrot nose toward travel, smile, blush
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.rgb(38, 50, 56));
+        canvas.drawCircle(-dp(6), -dp(48.5f), dp(1.25f), paint);
+        canvas.drawCircle(-dp(1), -dp(49.5f), dp(1.25f), paint);
         paint.setColor(Color.rgb(230, 126, 34));
         path.reset();
-        path.moveTo(x - dp(11), base - dp(39.5f));
-        path.lineTo(x - dp(21), base - dp(36.5f));
-        path.lineTo(x - dp(11), base - dp(33.5f));
+        path.moveTo(-dp(9.5f), -dp(46));
+        path.lineTo(-dp(19), -dp(44));
+        path.lineTo(-dp(9.5f), -dp(42));
         path.close();
         canvas.drawPath(path, paint);
-        // coal eyes, smile, buttons
-        paint.setColor(Color.rgb(33, 33, 33));
-        canvas.drawCircle(x - dp(6), base - dp(40), dp(1.4f), paint);
-        canvas.drawCircle(x - dp(1), base - dp(41), dp(1.4f), paint);
-        canvas.drawCircle(x - dp(8), base - dp(16), dp(1.5f), paint);
-        canvas.drawCircle(x - dp(8), base - dp(10), dp(1.5f), paint);
-        // front arm + shovel / snowball
-        float swing = walking ? (float) Math.sin(armPhase) * 0.5f : 0.35f;
-        float handX = x - dp(10) + (float) Math.cos(swing) * dp(13);
-        float handY = base - dp(22) + (float) Math.sin(swing) * dp(13) + dp(6);
-        paint.setColor(Color.rgb(101, 67, 33));
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(2.2f));
-        canvas.drawLine(x - dp(9), base - dp(22), handX, handY, paint);
+        paint.setStrokeWidth(dp(1.1f));
+        paint.setColor(Color.rgb(38, 50, 56));
+        smileRect.set(-dp(9), -dp(47), -dp(2), -dp(40));
+        path.reset();
+        path.arcTo(smileRect, 25f, 55f, false);
+        canvas.drawPath(path, paint);
         paint.setStyle(Paint.Style.FILL);
-        if (ballR > 0.5f) {
-            paint.setColor(Color.WHITE);
-            canvas.drawCircle(handX - ballR * 0.4f, handY + ballR * 0.55f, ballR, paint);
-        } else if (!walking) {
-            // little shovel resting toward the pile
-            paint.setColor(Color.rgb(120, 120, 120));
-            canvas.drawRoundRect(handX - dp(5), handY - dp(1), handX + dp(2), handY + dp(8),
-                    dp(2), dp(2), paint);
+        paint.setColor(Color.rgb(248, 160, 160));
+        paint.setAlpha(120);
+        canvas.drawCircle(-dp(7.5f), -dp(44), dp(1.7f), paint);
+        paint.setAlpha(255);
+
+        // coal buttons down the middle sphere
+        paint.setColor(Color.rgb(38, 50, 56));
+        canvas.drawCircle(-dp(5), -dp(33), dp(1.4f), paint);
+        canvas.drawCircle(-dp(6), -dp(27.5f), dp(1.4f), paint);
+
+        // trailing twig arm (right side), swings while walking
+        float backHandY = walking ? -dp(41) + (float) Math.sin(armPhase) * dp(4f) : -dp(39);
+        twigArm(canvas, dp(9), -dp(34), dp(20), backHandY);
+
+        // front twig arm (left side) by mode
+        if (armMode == 1) {
+            float hx = -dp(19), hy = -dp(9);
+            twigArm(canvas, -dp(10), -dp(33), hx, hy);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(dp(2.2f));
+            paint.setColor(Color.rgb(120, 110, 96));
+            canvas.drawLine(hx, hy, -dp(25), -dp(2), paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(138, 155, 168));
+            canvas.drawRoundRect(-dp(29), -dp(3), -dp(20), dp(3), dp(2), dp(2), paint);
+        } else if (armMode == 2) {
+            float hx = -dp(17), hy = -dp(30);
+            twigArm(canvas, -dp(10), -dp(33), hx, hy);
+            if (ballR > 0.5f) {
+                drawSnowball(canvas, hx - ballR * 0.45f, hy - ballR * 0.55f, ballR);
+            }
+        } else {
+            float frontHandY = walking ? -dp(38) - (float) Math.sin(armPhase) * dp(4f) : -dp(36);
+            twigArm(canvas, -dp(10), -dp(33), -dp(19), frontHandY);
         }
         paint.setAlpha(255);
+        paint.setShader(null);
+        canvas.restore();
     }
 
     // --- Autumn --------------------------------------------------------------

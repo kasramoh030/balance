@@ -129,4 +129,18 @@
     <string name="season_autumn">پاییز</string>
     <string name="season_winter">زمستان</string>
     <string name="settings_season_label">جلوه‌های فصل‌ها روی هیرو</string>
+    <string name="sidebar_section_budget">پول و هشدارها</string>
+    <string name="sidebar_section_payments">پرداخت‌ها</string>
+    <string name="sidebar_section_reports">گزارش‌ها</string>
+    <string name="sidebar_next_due_label">سررسید بعدی</string>
+    <string name="sidebar_due_today">امروز</string>
+    <string name="sidebar_due_tomorrow">فردا</string>
+    <string name="sidebar_due_in_days">%1$d روز مانده</string>
+    <string name="planning_categories_sub">بودجه ماهانه برای هر دسته</string>
+    <string name="planning_alerts_sub">موجودی کم، هزینه بزرگ، واریز حقوق</string>
+    <string name="planning_goals_sub">پس‌انداز برای رسیدن به یک هدف</string>
+    <string name="planning_cheques_sub">یادآوری سررسید چک صیادی</string>
+    <string name="planning_recurring_sub">پرداخت‌های تکراری که خودکار پیدا می‌شوند</string>
+    <string name="planning_calculator_sub">محاسبه قسط و ذخیره به‌عنوان تعهد</string>
+    <string name="planning_report_sub">تصویر گزارش ماهانه قابل اشتراک</string>
 </resources>

@@ -111,8 +111,9 @@ final class BottomNav {
             if (w == 0 || h == 0) return;
             float innerW = w - 2 * padPx;
             float itemW = (innerW - 3 * gapPx) / 4f;
-            float leftFrom = leftAt(fromTab, itemW);
-            float leftTo = leftAt(toTab, itemW);
+            boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            float leftFrom = leftAt(fromTab, itemW, w, rtl);
+            float leftTo = leftAt(toTab, itemW, w, rtl);
 
             float t = 1f;
             if (animating) {
@@ -123,10 +124,11 @@ final class BottomNav {
             float right = lerp(leftFrom + itemW, leftTo + itemW, pos);
             float stretch = (fromTab != toTab)
                     ? (float) Math.sin(t * Math.PI) * itemW * 0.55f : 0f;
-            if (toTab > fromTab) {
+            float visualDir = Math.signum(leftTo - leftFrom);
+            if (visualDir > 0) {
                 right += stretch;
                 left += stretch * 0.25f;
-            } else if (toTab < fromTab) {
+            } else if (visualDir < 0) {
                 left -= stretch;
                 right -= stretch * 0.25f;
             }
@@ -143,7 +145,7 @@ final class BottomNav {
             // Gooey droplets trailing / leading the moving pill.
             if (t > 0f && t < 1f && fromTab != toTab) {
                 float bulge = (float) Math.sin(t * Math.PI);
-                float dir = toTab > fromTab ? 1f : -1f;
+                float dir = visualDir == 0f ? 1f : visualDir;
                 float trailX = dir > 0 ? left : right;
                 float leadX = dir > 0 ? right : left;
                 float wobble = (float) Math.sin(t * 18.85f) * 1.5f * density;
@@ -156,8 +158,11 @@ final class BottomNav {
             }
         }
 
-        private float leftAt(int tab, float itemW) {
-            return padPx + tab * (itemW + gapPx);
+        private float leftAt(int tab, float itemW, int width, boolean rtl) {
+            float ltr = padPx + tab * (itemW + gapPx);
+            // In RTL the items are laid out from the right edge, so tab slots mirror:
+            // computing them LTR-only lit the mirror (previous) item instead of the tapped one.
+            return rtl ? (width - padPx - itemW - tab * (itemW + gapPx)) : ltr;
         }
 
         private float lerp(float a, float b, float t) {

@@ -129,4 +129,18 @@
     <string name="season_autumn">Autumn</string>
     <string name="season_winter">Winter</string>
     <string name="settings_season_label">Seasonal effects on the hero</string>
+    <string name="sidebar_section_budget">Money &amp; alerts</string>
+    <string name="sidebar_section_payments">Payments</string>
+    <string name="sidebar_section_reports">Reports</string>
+    <string name="sidebar_next_due_label">Next due</string>
+    <string name="sidebar_due_today">Due today</string>
+    <string name="sidebar_due_tomorrow">Tomorrow</string>
+    <string name="sidebar_due_in_days">%1$d days left</string>
+    <string name="planning_categories_sub">Monthly budget for every category</string>
+    <string name="planning_alerts_sub">Low balance, large expense, salary paid</string>
+    <string name="planning_goals_sub">Save up toward a target amount</string>
+    <string name="planning_cheques_sub">Sayyad cheque due reminders</string>
+    <string name="planning_recurring_sub">Regular payments detected automatically</string>
+    <string name="planning_calculator_sub">Installment calculator, saved as a commitment</string>
+    <string name="planning_report_sub">Shareable monthly report image</string>
 </resources>

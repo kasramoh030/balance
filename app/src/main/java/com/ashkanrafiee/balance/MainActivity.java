@@ -149,6 +149,9 @@ public class MainActivity extends Activity {
         dashboard = new DashboardScreen(this);
         host.addView(dashboard, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        ScreenSnowView screenSnow = new ScreenSnowView(this);
+        host.addView(screenSnow, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         planningSidebar = new PlanningSidebar(this);
         host.addView(planningSidebar, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));

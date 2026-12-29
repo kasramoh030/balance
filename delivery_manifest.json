@@ -1,98 +1,72 @@
 {
- "task": "1) Fix in-place update path: bump versionCode 37100->37200 / versionName 1.29.0 with fastlane changelogs;dispatch signed release v1.29.0 via release.yml (permanent key from BALANCE_* secrets). Remove GPL completely per explicit user request (About license row, settings source text in both locales, LICENSE file, README link). 2) Liquid bottom-nav tab animation: Canvas pill flows from previous tab to selected tab (stretch/squash/droplets, 420ms) threaded via intent extra across the four tab activities; selected icon pops. Remove page/nav flash on tab switch: theme windowBackground=@color/bg, retuned shared enter/exit window animations, and removal of the nav bar's own replayed rise entrance.",
+ "task": "User-reported fixes: (1) Planning sidebar redesigned professionally to match app identity (grouped sections, tinted icon tiles, title+subtitle rows, chevrons, brand header, next-due summary card, gradient panel with leading highlight + grab handle, gradient scrim, content parallax) keeping all 7 destinations + drag/snap contract. (2) Bottom-nav bug: tapping a tab lit the previous item - root cause identified as LTR-only indicator geometry in RTL (fa) layout; slots now mirror by layout direction and stretch/droplets follow visual direction. (3) Realistic winter: slow full-screen snow (ScreenSnowView, 3 depth tiers, halo flakes, gentle wind) instead of hero-clipped flakes; hero keeps only a thin rounded snow cap with corner drapes + sparkles; snowman rebuilt realistically (3 radial-shaded spheres, scarf with fringe, twig arms with fingers, carrot nose, scoop lean with snow spray, carry, drop with landing poof) walking along the cap surface instead of across the balance text.",
  "created_before_coding": true,
- "baseline_commit": "33f5be61",
+ "baseline_commit": "37a33d49",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java",
-  "app/src/main/res/values/strings.xml",
-  "app/src/main/res/values-fa/strings.xml",
-  "app/src/main/res/values/styles.xml",
-  "app/src/main/res/anim/activity_enter.xml",
-  "app/src/main/res/anim/activity_exit.xml",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37200.txt",
-  "fastlane/metadata/android/fa/changelogs/37200.txt",
-  "README.md",
-  "LICENSE",
-  "delivery_manifest.json"
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java (full, plain rows)",
+  "app/src/main/java/com/ashkanrafiee/balance/ProtoIcons.java (Icon enum: TAG/ALERT/SPARKLE/NOTE/REPEAT/SCALE/EXPORT/COMMITMENTS)",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java (LiquidNavBar LTR geometry)",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (drawWinter/drawSnowAccumulation/updateSnowman/drawSnowman)",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (host mount order lines 140-160)",
+  "app/src/main/java/com/ashkanrafiee/balance/CommitmentStore.java + Commitment.java (read/nextDue API)",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningFormats.java (amount/dateLabel/displayCalendar)",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java (shape/ripple/label/heading/blend/dp/color)"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
-  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java",
-  "app/src/main/res/values/strings.xml",
-  "app/src/main/res/values-fa/strings.xml",
-  "app/src/main/res/values/styles.xml",
-  "app/src/main/res/anim/activity_enter.xml",
-  "app/src/main/res/anim/activity_exit.xml",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37200.txt",
-  "fastlane/metadata/android/fa/changelogs/37200.txt",
-  "README.md",
-  "LICENSE",
-  "delivery_manifest.json"
- ],
- "deleted_files": [
-  "LICENSE"
- ],
- "asset_removals": [
-  {
-   "path": "LICENSE",
-   "approved_by_user": true,
-   "reason": "User explicitly requested complete GPL removal from settings and code on 2026-12-29"
-  }
- ],
+ "files_edited": [],
+ "deleted_files": [],
+ "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
+  "planning-sidebar",
   "bottom-nav",
-  "activity-transitions"
+  "season-winter"
  ],
- "_notes": "Repo is PUBLIC: permanent keystore must never be committed; signed release depends on BALANCE_* GitHub secrets (agent PAT lacks admin, API=403). Dispatch test on tag v1.29.0 proves secret presence without exposing values. One-time uninstall may still be needed when moving from debug-signed install to permanently-signed build; after that all updates are in-place. Flash root causes found in code: (a) no windowBackground in theme -> DayNight platform bg (white in light mode) shows during enter fade; (b) BottomNav replayed its own 12dp rise entrance on every creation (incl. dashboard re-renders), stacking fades over the window animation. CI run 52417881860 SUCCESS on 25080e9e (versionCode 37200). Release run 52418860359 failure isolated to missing BALANCE_* secrets. Interim debug APK delivered for on-device nav/transition check.",
+ "_notes": "Prior signed-release blocker unchanged: BALANCE_* secrets still un-set (user skipped the question); repo PUBLIC so keystore is never committed. Nav bug analysis: LinearLayout mirrors item order in RTL but LiquidNavBar computed slots LTR (padPx + i*(itemW+gap)), so the pill settled under the mirror item - perceived as previous item lighting. Old snowman baseline was hero bottom (h-8dp), walking over the balance text, and flakes were clipped to the hero rect - both read as fake; fixed by full-screen snow layer + cap-surface baseline.",
  "criteria": [
   {
-   "text": "GPL fully removed: About license row gone; settings_source_code has no GPL text in values/ and values-fa/; LICENSE file deleted; README has no LICENSE link",
-   "metric": "grep -rn 'GPL|General Public License' app/src/main README.md .github returns 0 lines",
-   "status": "pass"
-  },
-  {
-   "text": "Version bumped so new builds are strictly newer: versionCode 37200 (>37100), versionName 1.29.0, fastlane changelogs 37200.txt exist in en-US and fa",
-   "metric": "app/build.gradle values + both changelog files present",
-   "status": "pass"
-  },
-  {
-   "text": "Signed in-place-updatable release published: release.yml workflow_dispatch on tag v1.29.0 succeeds and Balance-v1.29.0.apk exists on the GitHub release, signed with the permanent jeyb key (valid only if BALANCE_* secrets are set; otherwise honestly blocked on user secret paste)",
-   "metric": "workflow run conclusion=success + release asset present | TESTED 2026-12-29: release v1.29.0 published, run 52418860359 reached 'Restore release signing files' and failed there => at least one BALANCE_* secret empty. Blocked on user pasting secrets from /home/user/github-secrets-to-add.txt (agent PAT lacks admin: secrets API 403; repo is PUBLIC so keystore must not be committed).",
+   "text": "Sidebar professionally redesigned: 3 grouped sections with headers, tinted rounded icon tiles, title+subtitle per row, trailing chevrons, brand header tile (app icon), gradient panel with rounded leading corners + edge highlight + grab handle, gradient scrim, inner parallax while dragging; all 7 planning destinations preserved",
+   "metric": "PlanningSidebar code: 7 target activities present, 3 section headers, subtitle strings en+fa parity; CI compile",
    "status": "unverified"
   },
   {
-   "text": "Liquid tab indicator: pill flows from previous tab to selected tab in 420ms with edge stretch sin(pi*t)*>=0.5*itemWidth, easeOutBack overshoot, ~10% vertical squash mid-flight and trailing droplet circles; source tab threaded via nav_from_tab intent extra and consumed (removeExtra) so dashboard re-renders do not replay it; selected icon pops with OvershootInterpolator",
-   "metric": "BottomNav.LiquidNavBar onDraw/ticker code + go() extra plumbing; CI compile",
-   "status": "pass"
+   "text": "Sidebar shows a next-due summary card (next commitment name, formatted amount, due chip today/tomorrow/N days) when one is due within 45 days, tapping it opens Commitments; card hidden otherwise; refreshed on open",
+   "metric": "refreshSummary() via CommitmentStore.read + Commitment.nextDue + PlanningFormats.amount",
+   "status": "unverified"
   },
   {
-   "text": "No-flash tab switches: BalanceBaseTheme sets windowBackground=@color/bg (resolves #F8F9FD light / #0E1417 night); shared window enter retuned to 240ms alpha+2%p rise, exit 160ms fade; BottomNav bar no longer replays its rise entrance on creation",
-   "metric": "styles.xml + anim XML durations + BottomNav entrance code removed; CI compile",
-   "status": "pass"
+   "text": "Bottom-nav RTL bug fixed: indicator slot for tab i mirrors when layoutDirection is RTL (width-pad-itemW-i*(itemW+gap)); pill settles exactly under tapped item in fa and en; stretch and droplet direction derived from visual movement sign",
+   "metric": "LiquidNavBar.leftAt rtl branch + visualDir logic in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Zero unapproved deletions vs baseline 33f5be61 (only LICENSE, user-approved above); bank logos, sidebar, seasonal overlay untouched",
-   "metric": "git diff --name-status baseline: D entries == LICENSE only",
-   "status": "pass"
+   "text": "Realistic full-screen snow: ScreenSnowView over dashboard (under sidebar/lock), 70-150 flakes by width, 3 depth tiers (far vy 16-26dp/s alpha~150 r~1dp; mid 30-44 alpha~200; near 46-68 alpha~235 with halo), per-flake sway + global gentle wind, slow per user request; no flakes clipped inside hero anymore",
+   "metric": "ScreenSnowView tier params + wind/sway code; MainActivity mount order host>dashboard>snow>sidebar>lock",
+   "status": "unverified"
   },
   {
-   "text": "CI ui-redesign build green on final code commit; delivered APK hash recorded",
-   "metric": "CI run id + APK SHA-256",
-   "status": "pass"
+   "text": "Hero snow realistic: thin cap (<=~11dp at full) following rounded top corners with side drapes and twinkling sparkles, soft bottom corner drifts only when >30% accumulated; snowman rebuilt: 3 radial-gradient shaded spheres, teal scarf with fluttering fringed tail, twig arms with branch fingers, carrot nose pointing travel direction, coal eyes/buttons, smile, cheek blush; walks/leans along cap surface (baseline=topDepth(x)), scoops with forward lean + snow spray puffs, carries ball, drops it at left edge with landing poof below hero",
+   "metric": "SeasonOverlayView new winter methods (topDepth/drawSnowAccumulation/drawSnowman/puffs) in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "On-device visual check: liquid indicator flows between tabs, no white/black flash frame on switch (expected UNVERIFIED: no emulator/KVM in sandbox)",
-   "metric": "device recording of tab switches in light and dark mode",
+   "text": "Other seasons (spring/autumn/summer) behavior unchanged; all seasonal animation stops on detach and draws nothing when animator duration scale is 0",
+   "metric": "unchanged season branches + lifecycle code; CI compile",
+   "status": "unverified"
+  },
+  {
+   "text": "Zero deletions vs baseline; 40 bank logos untouched; CI green on final commit; APK hash recorded",
+   "metric": "git diff --name-status baseline shows no D; APK bank drawable count=40",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device visual check: sidebar look/feel in fa+en, nav indicator lights tapped item in RTL, snow realism + snowman cycle (expected UNVERIFIED: no emulator/KVM in sandbox)",
+   "metric": "device screenshots/video",
    "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": []
 }
