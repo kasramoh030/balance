@@ -22,24 +22,24 @@
  "surfaces_changed": [
   "application-id"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_package_rename_manifest.json (ir.jeyb.app round, also taken).",
+ "_notes": "CI run 52553287195 success; signed locally: aapt2 package ir.jeybkasra.app v1/1.0.0.0 targetSdk 36, launchable com.ashkanrafiee.balance.MainActivity, cert 9712d40f...8301. Retry Bazaar stage 1 with this APK; fallback ir.jeybkasra.balance if also taken. Bazaar acceptance UNVERIFIED until user retries.",
  "criteria": [
   {
    "text": "applicationId ir.jeybkasra.app in build.gradle; no ir.jeyb.app remains in app/src or gradle",
    "metric": "grep ir.jeyb.app = 0 in app/src+build.gradle",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "CI debug+release green; signed APK aapt2 package ir.jeybkasra.app versionCode 1 versionName 1.0.0.0, permanent cert, launchable activity resolves",
    "metric": "CI run + apksigner/aapt2",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline",
    "metric": "git diff --diff-filter=D empty",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Bazaar accepts ir.jeybkasra.app at stage-1 retry (expected UNVERIFIED until user retries)",
