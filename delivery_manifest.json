@@ -15,7 +15,10 @@
   "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
   "app/src/main/res/anim/activity_enter.xml",
   "app/src/main/res/anim/activity_exit.xml",
-  "delivery_manifest.json"
+  "delivery_manifest.json",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37700.txt",
+  "fastlane/metadata/android/fa/changelogs/37700.txt"
  ],
  "files_edited": [
   "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
