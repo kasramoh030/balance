@@ -27,34 +27,34 @@
   "bottom-navigation",
   "history-net-summary"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_season_switch_manifest.json. No emulator in sandbox: visual result UNVERIFIED on device pending user screenshot.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_season_switch_manifest.json. CI run 52502445744 success on 04eec981. Base APK re-signed locally with permanent key: cert SHA-256 9712d40f...8301 matches; aapt2 com.ashkanrafiee.balance 37903/1.31.7; v2+v3 verified. Artifact download needed legacy endpoint /actions/artifacts/{id}/zip. No emulator in sandbox: on-device visual result UNVERIFIED pending user screenshot.",
  "criteria": [
   {
    "text": "Navigation bar shadow removed: BottomNav.create() no longer calls setElevation on the bar (flat pill with its divider outline only); no other elevation added to the dock",
    "metric": "grep setElevation in BottomNav.java = 0",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Net-changes box redesign: heroCard padding 22dp horizontal, elevation 3dp with 30dp rounded outline provider, transaction count in translucent-white pill, proportion track 12dp on light pill background",
    "metric": "HistoryActivity heroCard/depWitTrack code greps",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Animations: caller gives hero ANIM_SETTLE (other rows keep ANIM_RISE), dep/wit pills stagger ANIM_RISE on first entrance, track segments 900ms gentle curve delay 260ms with RTL-aware post-layout pivot; countUp 1200ms and all texts/ids unchanged",
    "metric": "HistoryActivity caller/heroCard/depWitTrack code greps",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Delivered signed in place: versionCode 37903/1.31.7 (> 37902), apksigner cert = permanent release key, same applicationId",
    "metric": "aapt2 badging + apksigner verify",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; changelogs 37903 en/fa; CI base green; no signing files tracked",
    "metric": "git diff no D; git ls-files grep jks empty; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device visual check (expected UNVERIFIED: no emulator): no shadow halo around bottom bar; net box looks polished and entrances are smooth",

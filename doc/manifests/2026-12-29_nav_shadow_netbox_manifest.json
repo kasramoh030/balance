@@ -1,0 +1,65 @@
+{
+ "task": "User: (1) there is a shadow around the navigation bar — remove and fix it. (2) make the animation and the net-changes box advanced, professional and beautiful. Audit: shadow = BottomNav.create() bar.setElevation(6dp) with no rounded outline provider, so the elevation shadow follows the view RECTANGLE and halos around the floating pill dock on every tab screen. Net-changes box = HistoryActivity.heroCard (net total + countUp 1200ms + dep/wit proportion track + dep/wit pills) on heroBackground(30) with plain padding 20, no elevation, count as loose text, track dark argb(26,0,0,0) 10dp. Plan: delete the nav bar elevation (flat bar, divider outline remains). Polish heroCard: padding 22dp horizontal, elevation 3dp with a 30dp ROUNDED outline provider (shadow follows corners), transaction count in a translucent white pill, proportion track 12dp light pill background; animations: caller special-cases the hero to ExpressiveUi.ANIM_SETTLE (650ms) instead of ANIM_RISE while other rows keep rising, dep/wit pills stagger in with ANIM_RISE index 3 on first entrance, track segments keep 900ms but with gentle PathInterpolator(0.22,1,0.36,1), delay 260ms, and an RTL-aware pivot set after layout (grow from the start edge). Data, texts, ids and countUp unchanged. Bump 37903/1.31.7, deliver permanent-key signed (installs over 1.31.6).",
+ "created_before_coding": true,
+ "baseline_commit": "f3a77183",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37903.txt",
+  "fastlane/metadata/android/fa/changelogs/37903.txt"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/HistoryActivity.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37903.txt",
+  "fastlane/metadata/android/fa/changelogs/37903.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "bottom-navigation",
+  "history-net-summary"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_season_switch_manifest.json. CI run 52502445744 success on 04eec981. Base APK re-signed locally with permanent key: cert SHA-256 9712d40f...8301 matches; aapt2 com.ashkanrafiee.balance 37903/1.31.7; v2+v3 verified. Artifact download needed legacy endpoint /actions/artifacts/{id}/zip. No emulator in sandbox: on-device visual result UNVERIFIED pending user screenshot.",
+ "criteria": [
+  {
+   "text": "Navigation bar shadow removed: BottomNav.create() no longer calls setElevation on the bar (flat pill with its divider outline only); no other elevation added to the dock",
+   "metric": "grep setElevation in BottomNav.java = 0",
+   "status": "pass"
+  },
+  {
+   "text": "Net-changes box redesign: heroCard padding 22dp horizontal, elevation 3dp with 30dp rounded outline provider, transaction count in translucent-white pill, proportion track 12dp on light pill background",
+   "metric": "HistoryActivity heroCard/depWitTrack code greps",
+   "status": "pass"
+  },
+  {
+   "text": "Animations: caller gives hero ANIM_SETTLE (other rows keep ANIM_RISE), dep/wit pills stagger ANIM_RISE on first entrance, track segments 900ms gentle curve delay 260ms with RTL-aware post-layout pivot; countUp 1200ms and all texts/ids unchanged",
+   "metric": "HistoryActivity caller/heroCard/depWitTrack code greps",
+   "status": "pass"
+  },
+  {
+   "text": "Delivered signed in place: versionCode 37903/1.31.7 (> 37902), apksigner cert = permanent release key, same applicationId",
+   "metric": "aapt2 badging + apksigner verify",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; changelogs 37903 en/fa; CI base green; no signing files tracked",
+   "metric": "git diff no D; git ls-files grep jks empty; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device visual check (expected UNVERIFIED: no emulator): no shadow halo around bottom bar; net box looks polished and entrances are smooth",
+   "metric": "user screenshot after install",
+   "status": "unverified"
+  }
+ ]
+}
