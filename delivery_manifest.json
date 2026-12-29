@@ -1,14 +1,17 @@
 {
- "task": "Roadmap step 7: age-rating questionnaire cheat-sheet for Cafe Bazaar + Myket (doc/AGE_RATING.md). App content audit: finance tracker, offline, no violence/sex/profanity/drugs/gambling/horror, no ads, no IAP, no accounts, no online interaction, no location, no public UGC (on-device personal entries only), no medical/political content. Expected: lowest age band on both stores; final rating assigned by store systems from answers.",
+ "task": "User: reset version to versionCode 1 / versionName 1.0.0.0 for store launch, then step 8 (Bazaar upload, guided). Consider the app's revenue/pricing tier. IMPORTANT consequences: versionCode 1 < installed 37905 -> phone must uninstall 1.31.9 first (downgrade not allowed as update); future store updates use 2,3,4... Release-notes Gradle task requires changelogs/<code>.txt for BOTH locales on release builds: en-US/1.txt exists (ancient) -> overwrite; fa/1.txt missing -> create. Pricing tier assumption: FREE at launch (Myket free->paid is irreversible; Bazaar similar caution; build audience/reputation first) — user asked to 'consider the tier'; flagged for confirmation before panel forms are submitted in step 8.",
  "created_before_coding": true,
- "baseline_commit": "5327d22e",
+ "baseline_commit": "70b99801",
  "files_read": [
+  "app/build.gradle",
   "delivery_manifest.json",
-  "doc/STORE_LISTING.md",
-  "doc/AGE_RATING.md"
+  "fastlane/metadata/android/en-US/changelogs/1.txt",
+  "fastlane/metadata/android/fa/changelogs/1.txt"
  ],
  "files_edited": [
-  "doc/AGE_RATING.md",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/1.txt",
+  "fastlane/metadata/android/fa/changelogs/1.txt",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
@@ -17,26 +20,41 @@
  "prototype_reference": "",
  "ui_change": false,
  "surfaces_changed": [
-  "age-rating-cheatsheet"
+  "version-reset"
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
- "_notes": "ESRA integration (research Oct 2026): Bazaar+Myket redirect developers to a 10-question self-declaration in the ESRA portal; system auto-assigns rating; criteria = violence, fear, online interactions, violation of Iranian/Islamic values, social anomalies, inappropriate language; false declaration revokes rating. All answers No (truthful). Phase 1 targeted games — apps may see generic questions instead; doc covers both. Roadmap remaining: 8 Bazaar guided upload, 9 Myket guided upload. Support phone still pending from user.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_age_rating_manifest.json (step 7 done). Old local signed APKs (1.31.8/1.31.9) removed after 1.0.0.0 verified (rebuildable from git anytime).",
  "criteria": [
   {
-   "text": "AGE_RATING.md: question-by-question truthful answers (all sensitive content = No/none) for Bazaar and Myket questionnaires",
-   "metric": "doc exists with both tables",
-   "status": "pass"
+   "text": "app/build.gradle versionCode 1 and versionName 1.0.0.0",
+   "metric": "grep defaultConfig line",
+   "status": "unverified"
   },
   {
-   "text": "Expected lowest rating stated, with note that store assigns final rating from answers",
-   "metric": "doc contains expected-result section",
-   "status": "pass"
+   "text": "changelogs/1.txt exist non-empty for en-US and fa (release-notes task requires both)",
+   "metric": "files exist + CI release job green",
+   "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline; CI green on push",
-   "metric": "git diff no D; CI run",
-   "status": "pass"
+   "text": "Store APK signed with permanent key: cert 9712d40f...8301, aapt2 versionCode 1 versionName 1.0.0.0 targetSdk 36, non-debuggable release",
+   "metric": "apksigner + aapt2 badging",
+   "status": "unverified"
+  },
+  {
+   "text": "Zero code deletions vs baseline (en changelog overwritten, fa created)",
+   "metric": "git diff --diff-filter=D empty",
+   "status": "unverified"
+  },
+  {
+   "text": "Pricing tier decision recorded (free assumed) and flagged for user confirmation before panel submission",
+   "metric": "manifest + final report",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device install of 1.0.0.0 requires uninstalling 37905 first (expected UNVERIFIED until user does it)",
+   "metric": "user action",
+   "status": "unverified"
   }
  ]
 }

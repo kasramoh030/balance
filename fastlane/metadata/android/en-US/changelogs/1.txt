@@ -1,1 +1,1 @@
-Initial offline Balance release.
+Welcome to Jeyb 1.0.0.0 — first store release: offline bank balances and transactions from bank SMS, financial planning (budgets, smart alerts, savings goals, cheque reminders, recurring payments, installment calculator), commitments, app lock, light Ocean default theme, and the planning sidebar edge indicator. No internet, no ads, no tracking.
