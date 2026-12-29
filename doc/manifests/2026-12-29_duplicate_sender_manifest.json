@@ -1,0 +1,75 @@
+{
+ "task": "User: for a single bank, identical SMS arrive from two phone numbers; make the app intelligently detect this. Audit: fingerprints are sender-bound (contentHash(sender,body), settledMessageSig(sender,...), messageSig(sender,...)), so the same dated movement delivered from a second sender number of the same bank parses to a different sig/content and is stored/counted twice in history (txIdentityKey=sig). A Pasargad-only mechanism (PasargadDeliveries) already matched duplicate deliveries across Pasargad/Wepod senders without changing stored fingerprints, but only for Pasargad account-bearing dated movements. Plan: (1) generalize PasargadDeliveries to every bank — eligible = any bank, dated e2: sig, balance present, content present (account may be null); match identity = bank|date|senderless contentHash; sameAmounts requires bank+account(equals)+amount+balance equality; remember() bridges any resolved sender to senderless digest; alias fallback uses new BankRules.aliasesFor(bank) (incl. Wepod aliases for Pasargad). Stored fingerprint formats unchanged, so no migration/rebuild needed. (2) generalize the dated-delivery dedupe in mergedForWindow and isChainMovement from Pasargad-only to any bank whose sig is dated (:d:). (3) learned second numbers: new LearnedSenders store (SharedPreferences 'learned_senders', max 64); both scans record senderless body hashes of recognized messages and of unresolved-sender messages; after a successful scan, an unresolved sender with >=2 message copies identical to one recognized bank's messages is learned as that bank; consulted at balance/history intakes, SourceStore capture (Session gains Context), and RecentBankSms; table resolution always wins (learn() no-ops for resolve()!=null). (4) version 37800/1.31.3 + en/fa changelogs.",
+ "created_before_coding": true,
+ "baseline_commit": "aee321db",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/BankRules.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BankIdentity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PasargadDeliveries.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceData.java",
+  "app/src/main/java/com/ashkanrafiee/balance/TransactionStore.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SourceStore.java",
+  "app/src/main/java/com/ashkanrafiee/balance/RecentBankSms.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BackupV2Restore.java",
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "app/src/main/java/com/ashkanrafiee/balance/LearnedSenders.java",
+  "fastlane/metadata/android/en-US/changelogs/37800.txt",
+  "fastlane/metadata/android/fa/changelogs/37800.txt"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/PasargadDeliveries.java",
+  "app/src/main/java/com/ashkanrafiee/balance/LearnedSenders.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceData.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BankRules.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SourceStore.java",
+  "app/src/main/java/com/ashkanrafiee/balance/RecentBankSms.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37800.txt",
+  "fastlane/metadata/android/fa/changelogs/37800.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "sms-ingestion-dedupe"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_hero_speed_manifest.json. No UI change; device-visible effect is history totals. No emulator/KVM in sandbox: on-device duplicate-count confirmation remains UNVERIFIED pending user check. CI run 52496560636 SUCCESS on b4dd5963; APK /home/user/balance-ui-redesign-exact.apk sha256 in report; dex contains LearnedSenders/learned_senders/aliasesFor; zero deletions vs baseline aee321db. On-device duplicate-count check UNVERIFIED pending user confirmation.",
+ "criteria": [
+  {
+   "text": "Cross-sender duplicate dated movements deduped for ALL banks in history scan and TransactionStore merge: PasargadDeliveries generalized (eligible any bank/dated/balance/content, account optional; bank|date|senderless identity; sameAmounts bank+account+amount+balance; remember() bridges any resolved sender; aliasesFor fallback)",
+   "metric": "PasargadDeliveries.java + BankRules.aliasesFor code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Balance recent-window + chain delivery dedupe generalized: mergedForWindow and isChainMovement dated-delivery key (date|senderless hash) applies to any bank with :d: sig, not Pasargad-only",
+   "metric": "BalanceData mergedForWindow/isChainMovement code greps",
+   "status": "pass"
+  },
+  {
+   "text": "Smart second-number learning: LearnedSenders persisted (max 64); unresolved sender with >=2 copies identical to a recognized bank's messages in one successful scan is learned as that bank and consulted at balance intake, history intake, SourceStore capture and RecentBankSms; never overrides BankRules.resolve",
+   "metric": "LearnedSenders.java + intake greps in BalanceData/SourceStore/RecentBankSms",
+   "status": "pass"
+  },
+  {
+   "text": "Stored fingerprint formats untouched (contentHash/messageSig/settledMessageSig inputs unchanged) so existing installs' stored sigs remain valid; no rules VERSION bump, no forced rebuild",
+   "metric": "git diff shows no change to those functions' fold strings",
+   "status": "pass"
+  },
+  {
+   "text": "Version 37800/1.31.3 with en/fa 37800 changelogs; zero deletions vs baseline; CI green; APK sha256 recorded",
+   "metric": "build.gradle + changelogs; git diff no D; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator/KVM): duplicate SMS from two numbers of one bank counted once in history/totals, and an unrecognized second number starts being read as that bank after duplicate evidence",
+   "metric": "user device check after install",
+   "status": "unverified"
+  }
+ ]
+}

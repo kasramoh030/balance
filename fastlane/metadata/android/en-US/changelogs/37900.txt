@@ -1,0 +1,1 @@
+Seasonal effects now run at full strength only for the first 20 seconds after opening the app, then gently fade out over the next 30 seconds (falling snow thins as it fades) and stop, so the Transactions and Commitments pages are no longer slowed by constant seasonal redraws. The hero snow cap also builds faster so it shows within the opening window.

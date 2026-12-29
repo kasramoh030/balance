@@ -114,7 +114,18 @@ final class SeasonOverlayView extends View {
                 tickerRunning = false;
                 return;
             }
-            invalidate();
+            float intensity = SeasonalScreenView.sessionIntensity();
+            if (intensity <= 0f) {
+                // Shared session envelope: clear the last frame and stop, like the
+                // app-wide layer, instead of redrawing the hero forever.
+                invalidate();
+                tickerRunning = false;
+                return;
+            }
+            if (getWindowVisibility() == View.VISIBLE) {
+                if (Math.abs(getAlpha() - intensity) > 0.001f) setAlpha(intensity);
+                invalidate();
+            }
             postDelayed(this, snowmanState == SnowmanState.HIDDEN ? 100 : 33);
         }
     };
@@ -262,6 +273,9 @@ final class SeasonOverlayView extends View {
             float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
             lastFrameMs = now;
             elapsed += dt;
+            float intensity = SeasonalScreenView.sessionIntensity();
+            if (intensity <= 0f) return;
+            if (Math.abs(getAlpha() - intensity) > 0.001f) setAlpha(intensity);
             switch (season) {
                 case WINTER: drawWinter(canvas, w, h, dt); break;
                 case AUTUMN: drawAutumn(canvas, w, h, dt); break;
@@ -282,7 +296,7 @@ final class SeasonOverlayView extends View {
         // paints what settles on the hero (a thin cap along its rounded top edge,
         // soft corner drifts, sparkles) and the snowman that clears it.
         if (snowmanState != SnowmanState.SCOOP) {
-            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 55f);
+            sharedAccumulation = Math.min(1f, sharedAccumulation + dt / 30f); // builds inside the 20s full-strength window
         }
         drawSnowAccumulation(canvas, w, h, sharedAccumulation);
         updateSnowman(canvas, w, h, dt);

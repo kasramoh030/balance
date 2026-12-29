@@ -35,6 +35,26 @@ import java.util.Random;
 final class SeasonalScreenView extends View {
     private static final int SNOW = 0, LEAF = 1, PETAL = 2, SPARK = 3;
 
+    /** When this process first showed seasonal effects (class load = first attach, moments
+     *  after the app is entered). The session envelope is anchored here: effects run at full
+     *  strength for the first {@link #SEASON_FULL_MS}, then ease out over
+     *  {@link #SEASON_FADE_MS} and stop, so a long session never keeps paying full-screen
+     *  redraws for decoration. A process restart starts a fresh window. */
+    private static final long SESSION_START_MS = SystemClock.uptimeMillis();
+    static final long SEASON_FULL_MS = 20_000L;
+    static final long SEASON_FADE_MS = 30_000L;
+
+    /** 1 during the opening window, smoothstepping to 0 across the fade, 0 afterwards.
+     *  Shared by the hero overlay ({@link SeasonOverlayView}) so every seasonal layer
+     *  lessens and stops together. */
+    static float sessionIntensity() {
+        long elapsedMs = SystemClock.uptimeMillis() - SESSION_START_MS;
+        if (elapsedMs < SEASON_FULL_MS) return 1f;
+        if (elapsedMs >= SEASON_FULL_MS + SEASON_FADE_MS) return 0f;
+        float p = (elapsedMs - SEASON_FULL_MS) / (float) SEASON_FADE_MS;
+        return 1f - p * p * (3f - 2f * p);
+    }
+
     private static final int[] LEAF_COLORS = {
             Color.rgb(230, 126, 34), Color.rgb(211, 84, 0), Color.rgb(241, 196, 15),
             Color.rgb(192, 57, 43), Color.rgb(243, 156, 18), Color.rgb(124, 179, 66)};
@@ -77,6 +97,7 @@ final class SeasonalScreenView extends View {
     private SeasonMode.Season season = SeasonMode.Season.WINTER;
     private long lastFrameMs;
     private float elapsed;
+    private float drawIntensity = 1f;
     private boolean tickerRunning;
 
     private final Runnable ticker = new Runnable() {
@@ -86,7 +107,18 @@ final class SeasonalScreenView extends View {
                 tickerRunning = false;
                 return;
             }
-            if (getWindowVisibility() == View.VISIBLE) invalidate();
+            float intensity = sessionIntensity();
+            if (intensity <= 0f) {
+                // The session's seasonal window is over: clear the last frame and stop the
+                // loop, so host screens are never redrawn for decoration again.
+                invalidate();
+                tickerRunning = false;
+                return;
+            }
+            if (getWindowVisibility() == View.VISIBLE) {
+                if (Math.abs(getAlpha() - intensity) > 0.001f) setAlpha(intensity);
+                invalidate();
+            }
             postDelayed(this, 50);
         }
     };
@@ -264,6 +296,9 @@ final class SeasonalScreenView extends View {
             float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
             lastFrameMs = now;
             elapsed += dt;
+            drawIntensity = sessionIntensity();
+            if (drawIntensity <= 0f) return;
+            if (Math.abs(getAlpha() - drawIntensity) > 0.001f) setAlpha(drawIntensity);
             float wind = ((float) Math.sin(elapsed * 0.23f)
                     + 0.6f * (float) Math.sin(elapsed * 0.071f + 1.7f)) * dp(9f);
             switch (season) {
@@ -294,7 +329,11 @@ final class SeasonalScreenView extends View {
         } else {
             winterAccum = Math.min(1f, winterAccum + dt / 45f);
         }
-        for (Particle p : particles) {
+        for (int pi = 0; pi < particles.size(); pi++) {
+            // As the session fades, fewer flakes are drawn (and fewer updated): the same
+            // snowfall thins out instead of merely turning transparent.
+            if (drawIntensity < 1f && hashFrac(pi) >= drawIntensity) continue;
+            Particle p = particles.get(pi);
             p.x += (p.vx + wind + Math.sin(elapsed * p.freq + p.phase) * p.amp) * dt;
             p.y += p.vy * dt;
             if (p.y > h + p.r + dp(2)) resetParticle(p, w, h, false);
@@ -394,7 +433,9 @@ final class SeasonalScreenView extends View {
         } else {
             autumnAccum = Math.min(1f, autumnAccum + dt / 38f);
         }
-        for (Particle p : particles) {
+        for (int pi = 0; pi < particles.size(); pi++) {
+            if (drawIntensity < 1f && hashFrac(pi) >= drawIntensity) continue;
+            Particle p = particles.get(pi);
             p.x += (wind * 1.4f + Math.sin(elapsed * p.freq + p.phase) * p.amp) * dt;
             p.y += p.vy * dt;
             p.rot += p.vr * dt;
@@ -439,7 +480,9 @@ final class SeasonalScreenView extends View {
                 springAccum = 0.04f;
             }
         }
-        for (Particle p : particles) {
+        for (int pi = 0; pi < particles.size(); pi++) {
+            if (drawIntensity < 1f && hashFrac(pi) >= drawIntensity) continue;
+            Particle p = particles.get(pi);
             p.x += (wind + Math.sin(elapsed * p.freq + p.phase) * p.amp) * dt;
             p.y += p.vy * dt;
             p.rot += p.vr * dt;
@@ -480,7 +523,9 @@ final class SeasonalScreenView extends View {
     // --- Summer: rising golden sparkles ---
 
     private void drawSummer(Canvas canvas, int w, int h, float dt) {
-        for (Particle p : particles) {
+        for (int pi = 0; pi < particles.size(); pi++) {
+            if (drawIntensity < 1f && hashFrac(pi) >= drawIntensity) continue;
+            Particle p = particles.get(pi);
             p.y += p.vy * dt;
             p.x += (p.vx + Math.sin(elapsed * p.freq + p.phase) * p.amp) * dt;
             if (p.y < -dp(6) || p.x < -dp(10) || p.x > w + dp(10)) resetParticle(p, w, h, false);
