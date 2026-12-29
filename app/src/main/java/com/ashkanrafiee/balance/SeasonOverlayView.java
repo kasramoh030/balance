@@ -56,8 +56,8 @@ final class SeasonOverlayView extends View {
     private final List<Particle> particles = new ArrayList<>();
     private final List<Particle> gustLeaves = new ArrayList<>();
     private final Random random = new Random(1407);
-    private final float density;
-    private final boolean effectsEnabled;
+    private float density;
+    private boolean effectsEnabled;
 
     private SeasonMode.Season season = SeasonMode.Season.WINTER;
     private long lastFrameMs;
@@ -304,7 +304,7 @@ final class SeasonOverlayView extends View {
     }
 
     private float waveAt(float x, float accum) {
-        return (float) (Math.sin(x * dp(0.045f) + 1.3) * dp(2.2) * accum
+        return (float) (Math.sin(x * dp(0.045f) + 1.3) * dp(2.2f) * accum
                 + Math.sin(x * dp(0.013f)) * dp(2) * accum);
     }
 
@@ -321,7 +321,7 @@ final class SeasonOverlayView extends View {
                 snowmanT += dt;
                 float k = easeOutCubic(Math.min(1f, snowmanT / 1.3f));
                 snowmanX = lerp(w + dp(70), w * 0.60f, k);
-                drawSnowman(canvas, snowmanX, baseline + Math.abs(Math.sin(elapsed * 9)) * dp(1.5f),
+                drawSnowman(canvas, snowmanX, baseline + (float) (Math.abs(Math.sin(elapsed * 9)) * dp(1.5f)),
                         0, snowmanT * 9, true);
                 if (snowmanT >= 1.3f) {
                     snowmanState = SnowmanState.SCOOP;
@@ -348,7 +348,7 @@ final class SeasonOverlayView extends View {
                 snowmanT += dt;
                 float p = easeInOut(Math.min(1f, snowmanT / 2.2f));
                 snowmanX = lerp(w * 0.60f, -dp(40), p);
-                drawSnowman(canvas, snowmanX, baseline + Math.abs(Math.sin(elapsed * 11)) * dp(1.8f),
+                drawSnowman(canvas, snowmanX, baseline + (float) (Math.abs(Math.sin(elapsed * 11)) * dp(1.8f)),
                         snowballR, snowmanT * 11, true);
                 if (snowmanT >= 2.2f) {
                     snowmanState = SnowmanState.DROP;
@@ -383,7 +383,7 @@ final class SeasonOverlayView extends View {
 
     private void drawSnowman(Canvas canvas, float x, float baseline, float ballR,
             float armPhase, boolean walking) {
-        float bob = walking ? Math.abs(Math.sin(armPhase)) * dp(1.6f) : 0f;
+        float bob = walking ? (float) (Math.abs(Math.sin(armPhase)) * dp(1.6f)) : 0f;
         float base = baseline - bob;
         // shadow
         paint.setStyle(Paint.Style.FILL);
@@ -534,7 +534,7 @@ final class SeasonOverlayView extends View {
             float y = h * (0.10f + 0.09f * i) + (float) Math.sin(elapsed * 5 + i * 1.7) * dp(3);
             float x = ((elapsed * dp(430) + i * dp(97)) % (w + dp(180))) - dp(90);
             float len = dp(48) + (i % 3) * dp(22);
-            canvas.drawLine(x, y, x + len, y + Math.sin(elapsed * 3 + i) * dp(3), paint);
+            canvas.drawLine(x, y, x + len, y + (float) (Math.sin(elapsed * 3 + i) * dp(3)), paint);
         }
         paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
