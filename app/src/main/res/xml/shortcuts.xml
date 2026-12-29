@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_search_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="ir.jeyb.app"
+            android:targetPackage="ir.jeybkasra.app"
             android:targetClass="com.ashkanrafiee.balance.HistoryActivity" />
         <categories android:name="android.intent.action.DEFAULT" />
     </shortcut>
@@ -20,7 +20,7 @@
         android:shortcutLongLabel="@string/shortcut_commitments_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="ir.jeyb.app"
+            android:targetPackage="ir.jeybkasra.app"
             android:targetClass="com.ashkanrafiee.balance.CommitmentsActivity" />
         <categories android:name="android.intent.action.DEFAULT" />
     </shortcut>
@@ -32,7 +32,7 @@
         android:shortcutLongLabel="@string/shortcut_planning_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="ir.jeyb.app"
+            android:targetPackage="ir.jeybkasra.app"
             android:targetClass="com.ashkanrafiee.balance.PlanningActivity" />
         <categories android:name="android.intent.action.DEFAULT" />
     </shortcut>

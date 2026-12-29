@@ -27,9 +27,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BalanceWidgetProvider extends AppWidgetProvider {
-    static final String ACTION_REFRESH = "ir.jeyb.app.WIDGET_REFRESH";
-    static final String ACTION_MASK = "ir.jeyb.app.WIDGET_MASK";
-    private static final String ACTION_ALARM = "ir.jeyb.app.WIDGET_ALARM";
+    static final String ACTION_REFRESH = "ir.jeybkasra.app.WIDGET_REFRESH";
+    static final String ACTION_MASK = "ir.jeybkasra.app.WIDGET_MASK";
+    private static final String ACTION_ALARM = "ir.jeybkasra.app.WIDGET_ALARM";
     private static final String ACTION_BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED";
     private static final String TAG = "BalanceWidget";
     private static final long REFRESH_INTERVAL = 10 * 60 * 1000L;

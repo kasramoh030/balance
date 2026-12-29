@@ -1,15 +1,13 @@
 {
- "task": "User: Bazaar says package name com.ashkanrafiee.balance is duplicate/taken; user approved changing it. Change applicationId -> ir.jeyb.app (keep namespace + Java package com.ashkanrafiee.balance so zero Java/R changes). Required fixes found by audit: 25 relative manifest component names must become FQCN (aapt2 expands relative names with applicationId); shortcuts.xml targetPackage x3 -> ir.jeyb.app (targetClass stays real class FQCN); internal intent-action string prefixes in BalanceWidgetProvider (3), CommitmentReminderJobs (1), CommitmentReminders (1) -> ir.jeyb.app.*. No FileProvider/authorities exist. Version stays code 1 / 1.0.0.0 (fresh store identity). New ID installs side-by-side with old 1.31.9 on the phone (separate data).",
+ "task": "User: ir.jeyb.app also already taken on Bazaar; set package identifier using 'jeybkasra'. Change applicationId ir.jeyb.app -> ir.jeybkasra.app (namespace/Java package unchanged, manifest FQCNs unchanged). Update internal action-string prefixes (5) + shortcuts targetPackage (3). Version stays code 1 / 1.0.0.0. Retry Bazaar stage 1 after rebuild; fallback if also taken: ir.jeybkasra.balance.",
  "created_before_coding": true,
- "baseline_commit": "ea8fa039",
+ "baseline_commit": "3e9397b5",
  "files_read": [
   "app/build.gradle",
-  "app/src/main/AndroidManifest.xml",
   "delivery_manifest.json"
  ],
  "files_edited": [
   "app/build.gradle",
-  "app/src/main/AndroidManifest.xml",
   "app/src/main/java/com/ashkanrafiee/balance/BalanceWidgetProvider.java",
   "app/src/main/java/com/ashkanrafiee/balance/CommitmentReminderJobs.java",
   "app/src/main/java/com/ashkanrafiee/balance/CommitmentReminders.java",
@@ -24,38 +22,28 @@
  "surfaces_changed": [
   "application-id"
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
- "_notes": "CI run 52552312660 success; artifact balance-store-release 18158450487 signed locally: aapt2 package ir.jeyb.app versionCode 1 versionName 1.0.0.0 targetSdk 36, launchable-activity com.ashkanrafiee.balance.MainActivity (FQCN ok), cert 9712d40f...8301 v2+v3. Retry Bazaar stage 1 with this APK + package ir.jeyb.app; fallback ir.jeyb.balance if also taken. On-device side-by-side install check UNVERIFIED.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_package_rename_manifest.json (ir.jeyb.app round, also taken).",
  "criteria": [
   {
-   "text": "applicationId ir.jeyb.app in build.gradle; namespace unchanged com.ashkanrafiee.balance",
-   "metric": "grep lines 38/41",
-   "status": "pass"
+   "text": "applicationId ir.jeybkasra.app in build.gradle; no ir.jeyb.app remains in app/src or gradle",
+   "metric": "grep ir.jeyb.app = 0 in app/src+build.gradle",
+   "status": "unverified"
   },
   {
-   "text": "AndroidManifest: zero relative android:name=\". remain (all components FQCN)",
-   "metric": "grep count = 0",
-   "status": "pass"
-  },
-  {
-   "text": "No quoted \"com.ashkanrafiee.balance\" literals remain in java/res; shortcuts targetPackage=ir.jeyb.app",
-   "metric": "grep quoted = 0; shortcuts grep",
-   "status": "pass"
-  },
-  {
-   "text": "CI debug+release green; signed APK aapt2 package ir.jeyb.app versionCode 1 versionName 1.0.0.0, permanent cert",
+   "text": "CI debug+release green; signed APK aapt2 package ir.jeybkasra.app versionCode 1 versionName 1.0.0.0, permanent cert, launchable activity resolves",
    "metric": "CI run + apksigner/aapt2",
-   "status": "pass"
+   "status": "unverified"
   },
   {
    "text": "Zero deletions vs baseline",
    "metric": "git diff --diff-filter=D empty",
-   "status": "pass"
+   "status": "unverified"
   },
   {
-   "text": "On-device: new-ID app installs alongside old 1.31.9 (separate data) and runs (expected UNVERIFIED)",
-   "metric": "user check after install",
+   "text": "Bazaar accepts ir.jeybkasra.app at stage-1 retry (expected UNVERIFIED until user retries)",
+   "metric": "user confirmation",
    "status": "unverified"
   }
  ]

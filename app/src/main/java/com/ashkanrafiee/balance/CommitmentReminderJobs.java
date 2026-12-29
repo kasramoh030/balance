@@ -30,7 +30,7 @@ final class CommitmentReminderJobs {
     static final int JOB_ID = 0x42414c;
     static final int DELIVERY_JOB_ID = JOB_ID + 1;
     static final int FALLBACK_JOB_ID = JOB_ID + 2;
-    static final String RETRY = "ir.jeyb.app.RETRY_COMMITMENT_JOB";
+    static final String RETRY = "ir.jeybkasra.app.RETRY_COMMITMENT_JOB";
     private static final String PREFS = "commitment_reminder_jobs";
     private static final String TAG = "CommitmentReminderJobs";
     private static final int MAX_PENDING_IDS = 64;
