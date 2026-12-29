@@ -1,13 +1,19 @@
 {
- "task": "User chose option A: launch 1.0.0.0 fully FREE on both stores (no ads/paywalls); Jeyb Pro one-time unlock (Planning + Commitments) planned for update 1.1.0 with grandfathering of early installers. Research confirmed both stores' billing works via IPC through the store app (no INTERNET permission needed in Jeyb: Myket ir.mservices.market.BILLING, Bazaar PAY_THROUGH_BAZAAR) — recorded for 1.1.0 implementation. Now step 8: guided Bazaar upload (user clicks in panel, agent guides stage by stage). Stage 1 = create app (category امور مالی + upload balance-1.0.0.0-store-signed.apk).",
+ "task": "User: Bazaar says package name com.ashkanrafiee.balance is duplicate/taken; user approved changing it. Change applicationId -> ir.jeyb.app (keep namespace + Java package com.ashkanrafiee.balance so zero Java/R changes). Required fixes found by audit: 25 relative manifest component names must become FQCN (aapt2 expands relative names with applicationId); shortcuts.xml targetPackage x3 -> ir.jeyb.app (targetClass stays real class FQCN); internal intent-action string prefixes in BalanceWidgetProvider (3), CommitmentReminderJobs (1), CommitmentReminders (1) -> ir.jeyb.app.*. No FileProvider/authorities exist. Version stays code 1 / 1.0.0.0 (fresh store identity). New ID installs side-by-side with old 1.31.9 on the phone (separate data).",
  "created_before_coding": true,
- "baseline_commit": "fc018b68",
+ "baseline_commit": "ea8fa039",
  "files_read": [
-  "doc/STORE_LISTING.md",
+  "app/build.gradle",
+  "app/src/main/AndroidManifest.xml",
   "delivery_manifest.json"
  ],
  "files_edited": [
-  "doc/STORE_LISTING.md",
+  "app/build.gradle",
+  "app/src/main/AndroidManifest.xml",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceWidgetProvider.java",
+  "app/src/main/java/com/ashkanrafiee/balance/CommitmentReminderJobs.java",
+  "app/src/main/java/com/ashkanrafiee/balance/CommitmentReminders.java",
+  "app/src/main/res/xml/shortcuts.xml",
   "delivery_manifest.json"
  ],
  "deleted_files": [],
@@ -16,35 +22,40 @@
  "prototype_reference": "",
  "ui_change": false,
  "surfaces_changed": [
-  "store-upload-bazaar"
+  "application-id"
  ],
  "build_pass": false,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_version_reset_manifest.json. Upload APK: /home/user/balance-1.0.0.0-store-signed.apk (versionCode 1). Support phone still not provided (Bazaar: email suffices; collect before Myket step 9 if panel requires).",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_bazaar_step8_manifest.json. Fallback ID if ir.jeyb.app also taken on Bazaar: ir.jeyb.balance.",
  "criteria": [
   {
-   "text": "Pricing decision recorded in STORE_LISTING.md: FREE launch both stores; Pro unlock planned 1.1.0",
-   "metric": "grep DECIDED in doc",
+   "text": "applicationId ir.jeyb.app in build.gradle; namespace unchanged com.ashkanrafiee.balance",
+   "metric": "grep lines 38/41",
    "status": "unverified"
   },
   {
-   "text": "Bazaar app created: category امور مالی + APK 1.0.0.0 uploaded in پیشخان (user action)",
-   "metric": "user confirms 'ساخته شد'",
+   "text": "AndroidManifest: zero relative android:name=\". remain (all components FQCN)",
+   "metric": "grep count = 0",
    "status": "unverified"
   },
   {
-   "text": "Bazaar listing completed: fa title/texts, icon 512, 7 screenshots, support email, privacy URL, price = رایگان (user panel actions, guided)",
-   "metric": "user confirmations per stage",
+   "text": "No quoted \"com.ashkanrafiee.balance\" literals remain in java/res; shortcuts targetPackage=ir.jeyb.app",
+   "metric": "grep quoted = 0; shortcuts grep",
    "status": "unverified"
   },
   {
-   "text": "ESRA age questionnaire submitted (all-No per doc/AGE_RATING.md) and app submitted for review on Bazaar",
-   "metric": "user confirmation + status in panel",
+   "text": "CI debug+release green; signed APK aapt2 package ir.jeyb.app versionCode 1 versionName 1.0.0.0, permanent cert",
+   "metric": "CI run + apksigner/aapt2",
    "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline; CI green on push",
-   "metric": "git diff no D; CI run",
+   "text": "Zero deletions vs baseline",
+   "metric": "git diff --diff-filter=D empty",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device: new-ID app installs alongside old 1.31.9 (separate data) and runs (expected UNVERIFIED)",
+   "metric": "user check after install",
    "status": "unverified"
   }
  ]

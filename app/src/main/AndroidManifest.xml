@@ -8,31 +8,31 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
-    <application android:name=".BalanceApp" android:theme="@style/AppTheme" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
+    <application android:name="com.ashkanrafiee.balance.BalanceApp" android:theme="@style/AppTheme" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true">
-        <activity android:name=".MainActivity" android:theme="@style/BalanceLaunchTheme" android:exported="true">
+        <activity android:name="com.ashkanrafiee.balance.MainActivity" android:theme="@style/BalanceLaunchTheme" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
-        <activity android:name=".AboutActivity" android:exported="false" />
-        <activity android:name=".OnboardingActivity" android:exported="false" />
-        <activity android:name=".ScanDiagnosticsActivity" android:exported="false" />
-        <activity android:name=".SenderShareActivity" android:exported="false" />
-        <activity android:name=".HistoryActivity" android:exported="false" />
-        <activity android:name=".CommitmentsActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".PlanningActivity" android:exported="false" android:label="@string/planning_title" />
-        <activity android:name=".CategoriesActivity" android:exported="false" android:label="@string/planning_categories_title" />
-        <activity android:name=".AlertsActivity" android:exported="false" android:label="@string/planning_alerts_title" />
-        <activity android:name=".GoalsActivity" android:exported="false" android:label="@string/planning_goals_title" />
-        <activity android:name=".ChequesActivity" android:exported="false" android:label="@string/planning_cheques_title" />
-        <activity android:name=".RecurringActivity" android:exported="false" android:label="@string/planning_recurring_title" />
-        <activity android:name=".CalculatorActivity" android:exported="false" android:label="@string/planning_calculator_title" />
-        <activity android:name=".ReportActivity" android:exported="false" android:label="@string/planning_report_title" />
-        <receiver android:name=".BalanceWidgetProvider" android:exported="false">
+        <activity android:name="com.ashkanrafiee.balance.AboutActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.OnboardingActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.ScanDiagnosticsActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.SenderShareActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.HistoryActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.CommitmentsActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.SettingsActivity" android:exported="false" />
+        <activity android:name="com.ashkanrafiee.balance.PlanningActivity" android:exported="false" android:label="@string/planning_title" />
+        <activity android:name="com.ashkanrafiee.balance.CategoriesActivity" android:exported="false" android:label="@string/planning_categories_title" />
+        <activity android:name="com.ashkanrafiee.balance.AlertsActivity" android:exported="false" android:label="@string/planning_alerts_title" />
+        <activity android:name="com.ashkanrafiee.balance.GoalsActivity" android:exported="false" android:label="@string/planning_goals_title" />
+        <activity android:name="com.ashkanrafiee.balance.ChequesActivity" android:exported="false" android:label="@string/planning_cheques_title" />
+        <activity android:name="com.ashkanrafiee.balance.RecurringActivity" android:exported="false" android:label="@string/planning_recurring_title" />
+        <activity android:name="com.ashkanrafiee.balance.CalculatorActivity" android:exported="false" android:label="@string/planning_calculator_title" />
+        <activity android:name="com.ashkanrafiee.balance.ReportActivity" android:exported="false" android:label="@string/planning_report_title" />
+        <receiver android:name="com.ashkanrafiee.balance.BalanceWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -42,15 +42,15 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/balance_widget_info" />
         </receiver>
-        <receiver android:name=".NextDueWidgetProvider" android:exported="false">
+        <receiver android:name="com.ashkanrafiee.balance.NextDueWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/next_due_widget_info" />
         </receiver>
-        <receiver android:name=".ChequeAlarmReceiver" android:exported="false" />
-        <receiver android:name=".ChequeBootReceiver" android:exported="false">
+        <receiver android:name="com.ashkanrafiee.balance.ChequeAlarmReceiver" android:exported="false" />
+        <receiver android:name="com.ashkanrafiee.balance.ChequeBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -58,14 +58,14 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <service android:name=".BalanceWidgetService"
+        <service android:name="com.ashkanrafiee.balance.BalanceWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="false" />
-        <receiver android:name=".CommitmentAlarmReceiver" android:exported="false" />
-        <service android:name=".CommitmentReminderJobService"
+        <receiver android:name="com.ashkanrafiee.balance.CommitmentAlarmReceiver" android:exported="false" />
+        <service android:name="com.ashkanrafiee.balance.CommitmentReminderJobService"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />
-        <receiver android:name=".CommitmentBootReceiver" android:exported="false">
+        <receiver android:name="com.ashkanrafiee.balance.CommitmentBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />

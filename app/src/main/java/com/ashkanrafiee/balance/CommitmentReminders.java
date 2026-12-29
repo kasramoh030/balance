@@ -48,7 +48,7 @@ final class CommitmentReminders {
     private static final Object STATE_LOCK = new Object();
     /** Prevents a stale definition snapshot from cancelling alarms armed by a newer pass. */
     private static final Object SCHEDULE_LOCK = new Object();
-    static final String ACTION_REMIND = "com.ashkanrafiee.balance.COMMITMENT_REMIND";
+    static final String ACTION_REMIND = "ir.jeyb.app.COMMITMENT_REMIND";
     static final String EXTRA_ID = "commitment_id";
     static final String EXTRA_DUE = "commitment_due";
 

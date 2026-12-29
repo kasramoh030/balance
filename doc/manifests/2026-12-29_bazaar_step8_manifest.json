@@ -1,0 +1,51 @@
+{
+ "task": "User chose option A: launch 1.0.0.0 fully FREE on both stores (no ads/paywalls); Jeyb Pro one-time unlock (Planning + Commitments) planned for update 1.1.0 with grandfathering of early installers. Research confirmed both stores' billing works via IPC through the store app (no INTERNET permission needed in Jeyb: Myket ir.mservices.market.BILLING, Bazaar PAY_THROUGH_BAZAAR) — recorded for 1.1.0 implementation. Now step 8: guided Bazaar upload (user clicks in panel, agent guides stage by stage). Stage 1 = create app (category امور مالی + upload balance-1.0.0.0-store-signed.apk).",
+ "created_before_coding": true,
+ "baseline_commit": "fc018b68",
+ "files_read": [
+  "doc/STORE_LISTING.md",
+  "delivery_manifest.json"
+ ],
+ "files_edited": [
+  "doc/STORE_LISTING.md",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "store-upload-bazaar"
+ ],
+ "build_pass": false,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_version_reset_manifest.json. Upload APK: /home/user/balance-1.0.0.0-store-signed.apk (versionCode 1). Support phone still not provided (Bazaar: email suffices; collect before Myket step 9 if panel requires).",
+ "criteria": [
+  {
+   "text": "Pricing decision recorded in STORE_LISTING.md: FREE launch both stores; Pro unlock planned 1.1.0",
+   "metric": "grep DECIDED in doc",
+   "status": "unverified"
+  },
+  {
+   "text": "Bazaar app created: category امور مالی + APK 1.0.0.0 uploaded in پیشخان (user action)",
+   "metric": "user confirms 'ساخته شد'",
+   "status": "unverified"
+  },
+  {
+   "text": "Bazaar listing completed: fa title/texts, icon 512, 7 screenshots, support email, privacy URL, price = رایگان (user panel actions, guided)",
+   "metric": "user confirmations per stage",
+   "status": "unverified"
+  },
+  {
+   "text": "ESRA age questionnaire submitted (all-No per doc/AGE_RATING.md) and app submitted for review on Bazaar",
+   "metric": "user confirmation + status in panel",
+   "status": "unverified"
+  },
+  {
+   "text": "Zero deletions vs baseline; CI green on push",
+   "metric": "git diff no D; CI run",
+   "status": "unverified"
+  }
+ ]
+}
