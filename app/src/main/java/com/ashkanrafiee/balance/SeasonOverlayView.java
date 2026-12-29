@@ -181,37 +181,9 @@ final class SeasonOverlayView extends View {
     private void initParticles(int w, int h) {
         particles.clear();
         gustLeaves.clear();
-        // Falling particles for every season now live app-wide in SeasonalScreenView;
-        // this hero overlay paints only what settles on the hero itself.
-        return;
-        float wDp = w / density;
-        int count;
-        int kind;
-        switch (season) {
-            case WINTER:
-                count = 0; kind = SNOW; break; // falling snow is full-screen now (SeasonalScreenView)
-            case AUTUMN:
-                count = clampCount(wDp / 12f, 16, 34); kind = LEAF; break;
-            case SPRING:
-                count = clampCount(wDp / 10f, 18, 40); kind = PETAL; break;
-            default:
-                count = clampCount(wDp / 9f, 22, 44); kind = SPARK; break;
-        }
-        for (int i = 0; i < count; i++) {
-            Particle p = new Particle();
-            p.kind = kind;
-            resetParticle(p, w, h, true);
-            particles.add(p);
-        }
-        if (season == SeasonMode.Season.SPRING) {
-            for (int i = 0; i < 5; i++) {
-                Particle p = new Particle();
-                p.kind = LEAF;
-                p.color = Color.rgb(124, 179, 66);
-                resetParticle(p, w, h, true);
-                particles.add(p);
-            }
-        }
+        // Falling particles for every season now live app-wide in
+        // SeasonalScreenView; this hero overlay paints only what settles
+        // on the hero itself (cap, piles, dusting, glow).
     }
 
     private int clampCount(float v, int min, int max) {

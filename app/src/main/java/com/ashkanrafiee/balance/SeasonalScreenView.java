@@ -65,7 +65,7 @@ final class SeasonalScreenView extends View {
     private final List<Particle> particles = new ArrayList<>();
     private final Random random = new Random(2311);
     private final float density;
-    private final boolean effectsEnabled;
+    private boolean effectsEnabled; // set in initCommon (called from both constructors)
 
     private SeasonMode.Season season = SeasonMode.Season.WINTER;
     private long lastFrameMs;
