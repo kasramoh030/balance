@@ -26,7 +26,7 @@
  ],
  "build_pass": true,
  "visual_checked": true,
- "_notes": "Deps audit: only implementation is local project(':legacy-fingerprint'); zero external SDKs — policy claims grounded. Pages API enable returned 403 (token lacks admin/pages scope): files are on main:/docs ready; USER enables in repo Settings > Pages > Deploy from branch > main /docs (4 clicks), then URL https://kasramoh030.github.io/balance/privacy-policy.html goes live. Support-email placeholder in policy + STORE_LISTING must be replaced with real email before submission. Roadmap remaining: 7 age-rating answers, 8 Bazaar guided upload, 9 Myket guided upload.",
+ "_notes": "Pages enabled by user with source main:/ (root) instead of /docs; policy served at https://kasramoh030.github.io/balance/docs/privacy-policy.html and clean URL https://kasramoh030.github.io/balance/privacy-policy.html via root redirect page — both verified HTTP 200 live. Support email jib_Studio@outlook.com inserted in privacy policy (fa+en, mailto) and STORE_LISTING.md. Support phone still not provided (Myket panel may ask) — collect before upload steps. Roadmap remaining: 7 age-rating answers, 8 Bazaar guided upload, 9 Myket guided upload.",
  "criteria": [
   {
    "text": "No analytics/ads/tracking SDKs in dependencies (policy claim grounded)",
@@ -41,7 +41,7 @@
   {
    "text": "GitHub Pages enabled (main /docs) and https://kasramoh030.github.io/balance/privacy-policy.html returns HTTP 200",
    "metric": "Pages API + curl status",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Support-email placeholder flagged to user as must-replace before store submission",
@@ -51,7 +51,7 @@
   {
    "text": "Zero deletions vs baseline; CI green on push",
    "metric": "git diff no D; CI run",
-   "status": "unverified"
+   "status": "pass"
   }
  ]
 }
