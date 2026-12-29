@@ -300,14 +300,8 @@ final class SeasonalScreenView extends View {
     }
 
     private float snowlineDepth(float x, int w, float accum) {
-        float base = (dp(2.5f) + accum * dp(8f))
-                * (0.75f + 0.25f * (float) (Math.sin(x * dp(0.02f) + 1.3f)
-                        * Math.sin(x * dp(0.006f) + 0.7f)));
-        float pileDash = dp(110);
-        float leftPile = accum * dp(20) * (float) Math.pow(Math.max(0f, 1f - x / pileDash), 2);
-        float rightPile = accum * dp(20)
-                * (float) Math.pow(Math.max(0f, 1f - (w - x) / pileDash), 2);
-        return base + leftPile + rightPile;
+        // Same procedural drifted surface as the hero cap, with corner piles.
+        return SnowSurface.depthAt(x, w, accum, density, 11f, 20f, 110f, 0f, 28f);
     }
 
     private void drawSnowline(Canvas canvas, int w, int h, float accum) {
@@ -322,6 +316,19 @@ final class SeasonalScreenView extends View {
             path.lineTo(w, snowlineDepth(w, w, accum));
             path.lineTo(w, 0);
             path.lineTo(0, 0);
+            path.close();
+            canvas.drawPath(path, paint);
+            paint.setShader(new LinearGradient(0, 0, 0, dp(26),
+                    Color.argb((int) (40 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
+                    Shader.TileMode.CLAMP));
+            path.reset();
+            path.moveTo(0, snowlineDepth(0, w, accum) + dp(1));
+            for (float x = step; x < w; x += step) {
+                path.lineTo(x, snowlineDepth(x, w, accum) + dp(1));
+            }
+            path.lineTo(w, snowlineDepth(w, w, accum) + dp(1));
+            path.lineTo(w, snowlineDepth(w, w, accum) + dp(10));
+            path.lineTo(0, snowlineDepth(0, w, accum) + dp(10));
             path.close();
             canvas.drawPath(path, paint);
             paint.setShader(null);

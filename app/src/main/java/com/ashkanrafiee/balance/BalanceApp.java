@@ -15,7 +15,7 @@ import android.widget.FrameLayout;
  *  activity attach, so it switches automatically as the Jalali season turns
  *  (or follows the manual override in Settings). Registration is guarded by
  *  a view tag so re-created activities never stack two overlays. */
-final class BalanceApp extends Application {
+public final class BalanceApp extends Application {
     private static final String OVERLAY_TAG = "seasonal_screen_overlay";
 
     @Override
@@ -42,12 +42,16 @@ final class BalanceApp extends Application {
     }
 
     private static void attach(Activity activity) {
-        ViewGroup content = activity.findViewById(android.R.id.content);
-        if (content == null) return;
-        if (content.findViewWithTag(OVERLAY_TAG) != null) return;
-        SeasonalScreenView overlay = new SeasonalScreenView(activity);
-        overlay.setTag(OVERLAY_TAG);
-        content.addView(overlay, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // Seasonal decoration must never break startup (a crashing build once shipped
+        // from a non-public Application class): any failure here is swallowed.
+        try {
+            ViewGroup content = activity.findViewById(android.R.id.content);
+            if (content == null) return;
+            if (content.findViewWithTag(OVERLAY_TAG) != null) return;
+            SeasonalScreenView overlay = new SeasonalScreenView(activity);
+            overlay.setTag(OVERLAY_TAG);
+            content.addView(overlay, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } catch (Throwable ignored) { }
     }
 }

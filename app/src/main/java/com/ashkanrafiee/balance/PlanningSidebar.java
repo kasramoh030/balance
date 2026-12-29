@@ -430,9 +430,19 @@ final class PlanningSidebar extends FrameLayout {
         applyFraction(f);
     }
 
+    private void markHintSeen() {
+        try {
+            activity.getSharedPreferences("ui_hints", Context.MODE_PRIVATE).edit()
+                    .putBoolean("sidebar_hint_seen", true).apply();
+        } catch (Exception ignored) { }
+    }
+
     void snapTo(float target) {
         openTarget = target > 0.5f;
-        if (openTarget) refreshSummary();
+        if (openTarget) {
+            refreshSummary();
+            markHintSeen();
+        }
         animateTo(target);
     }
 

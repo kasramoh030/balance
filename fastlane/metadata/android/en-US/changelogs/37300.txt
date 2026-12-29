@@ -1,0 +1,1 @@
+Fixes a startup crash from the previous build. Snow accumulation is now generated procedurally (drifted mounds that grow unevenly) on the hero and across every screen, and a pulsing edge indicator now points to the planning sidebar until it is opened once.

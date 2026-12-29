@@ -1,0 +1,92 @@
+{
+ "task": "User-reported: (1) Snowman mostly invisible because he stands on the hero top edge and his body is clipped outside the overlay bounds; hero snow cap assumed square corners while hero corners are circular (RADIUS_HERO 36dp). Fix: overlay extends 64dp above the card (negative top margin + clipChildren off up the chain), cap drawn clipped to the card's rounded-rect shape, snowman spheres get a defining outline. (2) Seasonal effects must cover ALL pages (not only dashboard), snow accumulates on other parts too, seasons auto-switch (existing Jalali SeasonMode), and sidebar must show snow too: new app-wide SeasonalScreenView installed into every activity via a BalanceApp Application lifecycle callback at decor level (covers sidebar + lock), with winter top snowline accumulation on every page, autumn bottom litter, spring bottom dusting; hero-local falling particles removed for all seasons to avoid duplicates. (3) Remove the source-code row from Settings completely (code + both locale strings) per user screenshot request.",
+ "created_before_coding": true,
+ "baseline_commit": "49140342",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
+  "app/src/main/res/values/strings.xml",
+  "app/src/main/res/values-fa/strings.xml",
+  "app/src/main/AndroidManifest.xml",
+  "delivery_manifest.json"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java",
+  "app/src/main/res/values/strings.xml",
+  "app/src/main/res/values-fa/strings.xml",
+  "app/src/main/AndroidManifest.xml",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [
+  "app/src/main/java/com/ashkanrafiee/balance/ScreenSnowView.java"
+ ],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "season-winter-hero",
+  "seasonal-app-wide",
+  "settings"
+ ],
+ "_notes": "ScreenSnowView.java deleted because SeasonalScreenView supersedes it (all seasons, app-wide); recorded here. Capture root cause: SeasonOverlayView canvas clips to its own bounds, snowman baseline sat at hero top so ~48dp of his ~56dp body lay above y=0 and was clipped away. Layout shift avoided: negative top margin on the overlay LayoutParams + setClipChildren(false) on heroWrap and scrolling content; ScrollView viewport remains the only clip. Signed-release blocker (BALANCE_* secrets) unchanged from previous task. CI run 52423839032 SUCCESS on ae97aeed; APK sha256 in report. Compile fixes: SeasonalScreenView blank-final via helper, SeasonOverlayView unreachable return replaced by stub.",
+ "criteria": [
+  {
+   "text": "Snowman fully visible: hero overlay extends 64dp above the card (topMargin=-64dp, clipChildren off on wrap+content) so the whole snowman standing on the cap renders inside the overlay bounds",
+   "metric": "MainActivity heroWrap patch + SeasonOverlayView topPad=64dp baseline offsets in code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "Snow cap respects circular hero corners: accumulation band drawn clipped to roundRect(0,topPad,w,h,36dp) matching RADIUS_HERO; no square snow corners overhanging the card",
+   "metric": "drawSnowAccumulation clipPath block with dp(36) radius in code",
+   "status": "pass"
+  },
+  {
+   "text": "Snowman readable on light hero: each shaded sphere gets a soft blue-grey outline stroke",
+   "metric": "drawSnowball outline stroke in code",
+   "status": "pass"
+  },
+  {
+   "text": "Seasonal effects on ALL pages incl. sidebar: BalanceApp Application lifecycle installs SeasonalScreenView into android.R.id.content of every activity (tag-guarded); MainActivity-specific ScreenSnowView removed",
+   "metric": "BalanceApp.attach + manifest android:name + onActivityCreated code; CI compile",
+   "status": "pass"
+  },
+  {
+   "text": "All four seasons app-wide with auto Jalali switching (SeasonMode read per activity attach): winter slow tiered snow + top snowline accumulation with corner piles and sparkles and bottom drifts; autumn falling leaves + bottom litter pile with periodic melt; spring petals + bottom dusting breeze cycle; summer rising sparkles. Accumulation statics survive activity switches",
+   "metric": "SeasonalScreenView season branches + static accumulator fields in code",
+   "status": "pass"
+  },
+  {
+   "text": "No duplicate falling particles on dashboard: SeasonOverlayView.initParticles returns early (settled effects only: cap/snowman, autumn pile+gust, spring dusting, summer glow)",
+   "metric": "initParticles early-return in code",
+   "status": "pass"
+  },
+  {
+   "text": "Settings source-code row completely removed: actionRow block deleted from SettingsActivity and settings_source_code string deleted from values/ and values-fa/ (parity kept)",
+   "metric": "grep settings_source_code app/src = 0; EN/FA key parity",
+   "status": "pass"
+  },
+  {
+   "text": "Zero other deletions vs baseline (only ScreenSnowView.java superseded, recorded above); bank logos untouched; CI green; APK hash recorded",
+   "metric": "git diff --name-status baseline; APK bank count=40",
+   "status": "pass"
+  },
+  {
+   "text": "On-device visual check: snowman fully visible on cap with rounded-corner snow, snow + accumulation on History/Commitments/Settings/planning pages and inside sidebar, seasons auto by month (expected UNVERIFIED: no emulator/KVM)",
+   "metric": "device screenshots/video",
+   "status": "unverified"
+  }
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "evidence": []
+}

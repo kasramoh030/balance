@@ -112,6 +112,7 @@ public class MainActivity extends Activity {
     }
 
     private PlanningSidebar planningSidebar;
+    private SidebarHintView sidebarHint;
     private VelocityTracker sidebarTracker;
     private float sidebarDownX;
     private float sidebarDownY;
@@ -149,6 +150,11 @@ public class MainActivity extends Activity {
         dashboard = new DashboardScreen(this);
         host.addView(dashboard, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        sidebarHint = new SidebarHintView(this);
+        sidebarHint.setOnOpenSidebar(() -> planningSidebar.openAnimated());
+        host.addView(sidebarHint, new FrameLayout.LayoutParams(
+            ExpressiveUi.dp(this, 26), ExpressiveUi.dp(this, 76),
+            android.view.Gravity.RIGHT | android.view.Gravity.CENTER_VERTICAL));
         planningSidebar = new PlanningSidebar(this);
         host.addView(planningSidebar, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -347,6 +353,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (sidebarHint != null) sidebarHint.refresh();
         LockManager.cancelPendingLock();
         if (onboardingPending) return;
         mainResumed = true;

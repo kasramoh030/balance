@@ -268,18 +268,9 @@ final class SeasonOverlayView extends View {
     /** Snow depth on the hero's top edge at x: gentle undulation plus a drape that
      *  spills down both rounded corners as the pile grows. */
     private float capDepthAt(float x, int w, float accum) {
-        float cx = Math.max(0f, Math.min((float) w, x));
-        float base = dp(2.5f) + accum * dp(8.5f);
-        float corner = dp(4f) + accum * dp(10f);
-        float d = base * (0.78f + 0.22f * (float) (Math.sin(cx * dp(0.02f) + 1.3f)
-                * Math.sin(cx * dp(0.005f) + 0.7f)));
-        float rad = dp(28f);
-        float edge = Math.min(cx, w - cx);
-        if (edge < rad) {
-            float k = 1f - edge / rad;
-            d += corner * k * k;
-        }
-        return Math.max(dp(1.5f), d);
+        // Procedural drifted surface (seeded anchor mounds growing at staggered
+        // thresholds) with a drape spilling over the card's rounded corners.
+        return SnowSurface.depthAt(x, w, accum, density, 12f, 0f, 40f, 14f, 28f);
     }
 
     private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {
@@ -303,6 +294,20 @@ final class SeasonOverlayView extends View {
         path.lineTo(w, topPad + capDepthAt(w, w, accum));
         path.lineTo(w, topPad);
         path.lineTo(0, topPad);
+        path.close();
+        canvas.drawPath(path, paint);
+        // Soft shadow the cap casts on the card just below its edge (grounds the snow).
+        paint.setShader(new LinearGradient(0, topPad, 0, topPad + dp(20),
+                Color.argb((int) (52 * accum), 86, 122, 150), Color.argb(0, 86, 122, 150),
+                Shader.TileMode.CLAMP));
+        path.reset();
+        path.moveTo(0, topPad + capDepthAt(0, w, accum) + dp(1));
+        for (float x = step; x < w; x += step) {
+            path.lineTo(x, topPad + capDepthAt(x, w, accum) + dp(1));
+        }
+        path.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(1));
+        path.lineTo(w, topPad + capDepthAt(w, w, accum) + dp(9));
+        path.lineTo(0, topPad + capDepthAt(0, w, accum) + dp(9));
         path.close();
         canvas.drawPath(path, paint);
         paint.setShader(null);
