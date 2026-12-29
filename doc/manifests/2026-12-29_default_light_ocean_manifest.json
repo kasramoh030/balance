@@ -1,0 +1,64 @@
+{
+ "task": "User (FA): 'تم پیش فرض روشن اقیانوسی باشه' — the default theme should be Light + Ocean. Audit: ThemeHelper.theme() already defaults to THEME_LIGHT (changed in 3d99fedd from THEME_SYSTEM; its Javadoc still stale-says 'Defaults to following the system'). ThemeColorHelper.themeColor() defaults to COLOR_ROSE (also 3d99fedd) — must become COLOR_OCEAN. setThemeColor already falls back to OCEAN. Plan: change themeColor() getString default AND invalid-value fallback ROSE->OCEAN; fix ThemeHelper Javadoc to say defaults to light. No pref migration: stored explicit choices stay (same semantics as 3d99fedd). Bump 37904/1.31.8, deliver permanent-key signed (installs over 1.31.7).",
+ "created_before_coding": true,
+ "baseline_commit": "56aa49eb",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/ThemeColorHelper.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ThemeHelper.java",
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37904.txt",
+  "fastlane/metadata/android/fa/changelogs/37904.txt"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/ThemeColorHelper.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ThemeHelper.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37904.txt",
+  "fastlane/metadata/android/fa/changelogs/37904.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "theme-defaults"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_nav_shadow_netbox_manifest.json. CI run 52503066536 success on 25c3f4b1. Base APK re-signed locally with permanent key: cert SHA-256 9712d40f...8301 matches; aapt2 com.ashkanrafiee.balance 37904/1.31.8; v2+v3 verified. Stored prefs deliberately NOT migrated (explicit user choices preserved). No emulator in sandbox: on-device fresh-install check UNVERIFIED pending user.",
+ "criteria": [
+  {
+   "text": "Fresh-install accent default is ocean: ThemeColorHelper.themeColor() getString default and fallback both COLOR_OCEAN (no COLOR_ROSE default remains)",
+   "metric": "grep of themeColor() body",
+   "status": "pass"
+  },
+  {
+   "text": "Fresh-install mode default is light: ThemeHelper.theme() defaults to THEME_LIGHT and stale 'Defaults to following the system' Javadoc corrected",
+   "metric": "grep of theme() body + Javadoc",
+   "status": "pass"
+  },
+  {
+   "text": "Stored explicit choices preserved: setTheme/setThemeColor unchanged, no pref-migration writes added",
+   "metric": "git diff touches only the two default lines + Javadoc",
+   "status": "pass"
+  },
+  {
+   "text": "Delivered signed in place: versionCode 37904/1.31.8 (> 37903), apksigner cert = permanent release key, same applicationId",
+   "metric": "aapt2 badging + apksigner verify",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; changelogs 37904 en/fa; CI base green; no signing files tracked",
+   "metric": "git diff no D; git ls-files grep jks empty; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator): cleared data/fresh install opens in light mode with ocean accent; previously stored choice unchanged",
+   "metric": "user check after install",
+   "status": "unverified"
+  }
+ ]
+}

@@ -26,34 +26,34 @@
  "surfaces_changed": [
   "theme-defaults"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_nav_shadow_netbox_manifest.json. No emulator in sandbox: on-device fresh-install check UNVERIFIED pending user. Stored prefs deliberately NOT migrated (explicit user choices preserved).",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_nav_shadow_netbox_manifest.json. CI run 52503066536 success on 25c3f4b1. Base APK re-signed locally with permanent key: cert SHA-256 9712d40f...8301 matches; aapt2 com.ashkanrafiee.balance 37904/1.31.8; v2+v3 verified. Stored prefs deliberately NOT migrated (explicit user choices preserved). No emulator in sandbox: on-device fresh-install check UNVERIFIED pending user.",
  "criteria": [
   {
    "text": "Fresh-install accent default is ocean: ThemeColorHelper.themeColor() getString default and fallback both COLOR_OCEAN (no COLOR_ROSE default remains)",
    "metric": "grep of themeColor() body",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Fresh-install mode default is light: ThemeHelper.theme() defaults to THEME_LIGHT and stale 'Defaults to following the system' Javadoc corrected",
    "metric": "grep of theme() body + Javadoc",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Stored explicit choices preserved: setTheme/setThemeColor unchanged, no pref-migration writes added",
    "metric": "git diff touches only the two default lines + Javadoc",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Delivered signed in place: versionCode 37904/1.31.8 (> 37903), apksigner cert = permanent release key, same applicationId",
    "metric": "aapt2 badging + apksigner verify",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; changelogs 37904 en/fa; CI base green; no signing files tracked",
    "metric": "git diff no D; git ls-files grep jks empty; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check (expected UNVERIFIED: no emulator): cleared data/fresh install opens in light mode with ocean accent; previously stored choice unchanged",
