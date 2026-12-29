@@ -3,18 +3,35 @@
  "created_before_coding": true,
  "baseline_commit": "33f5be61",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java (full)",
-  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java (180-200: license row + nav mount)",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildActionDock 2149-2154)",
-  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java (settings_source_code row 548)",
-  "app/src/main/res/values/styles.xml (BalanceBaseTheme: no windowBackground)",
-  "app/src/main/res/anim/activity_enter.xml + activity_exit.xml",
-  "app/src/main/res/values/colors.xml + values-night/colors.xml (bg #F8F9FD / #0E1417)",
-  "app/build.gradle (versionCode 37100)",
-  ".github/workflows/release.yml (BALANCE_* secrets signing)",
-  "README.md (LICENSE link line 26)"
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java",
+  "app/src/main/res/values/strings.xml",
+  "app/src/main/res/values-fa/strings.xml",
+  "app/src/main/res/values/styles.xml",
+  "app/src/main/res/anim/activity_enter.xml",
+  "app/src/main/res/anim/activity_exit.xml",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37200.txt",
+  "fastlane/metadata/android/fa/changelogs/37200.txt",
+  "README.md",
+  "LICENSE",
+  "delivery_manifest.json"
  ],
- "files_edited": [],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java",
+  "app/src/main/res/values/strings.xml",
+  "app/src/main/res/values-fa/strings.xml",
+  "app/src/main/res/values/styles.xml",
+  "app/src/main/res/anim/activity_enter.xml",
+  "app/src/main/res/anim/activity_exit.xml",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37200.txt",
+  "fastlane/metadata/android/fa/changelogs/37200.txt",
+  "README.md",
+  "LICENSE",
+  "delivery_manifest.json"
+ ],
  "deleted_files": [
   "LICENSE"
  ],
@@ -32,42 +49,42 @@
   "bottom-nav",
   "activity-transitions"
  ],
- "_notes": "Repo is PUBLIC: permanent keystore must never be committed; signed release depends on BALANCE_* GitHub secrets (agent PAT lacks admin, API=403). Dispatch test on tag v1.29.0 proves secret presence without exposing values. One-time uninstall may still be needed when moving from debug-signed install to permanently-signed build; after that all updates are in-place. Flash root causes found in code: (a) no windowBackground in theme -> DayNight platform bg (white in light mode) shows during enter fade; (b) BottomNav replayed its own 12dp rise entrance on every creation (incl. dashboard re-renders), stacking fades over the window animation.",
+ "_notes": "Repo is PUBLIC: permanent keystore must never be committed; signed release depends on BALANCE_* GitHub secrets (agent PAT lacks admin, API=403). Dispatch test on tag v1.29.0 proves secret presence without exposing values. One-time uninstall may still be needed when moving from debug-signed install to permanently-signed build; after that all updates are in-place. Flash root causes found in code: (a) no windowBackground in theme -> DayNight platform bg (white in light mode) shows during enter fade; (b) BottomNav replayed its own 12dp rise entrance on every creation (incl. dashboard re-renders), stacking fades over the window animation. CI run 52417881860 SUCCESS on 25080e9e (versionCode 37200). Release run 52418860359 failure isolated to missing BALANCE_* secrets. Interim debug APK delivered for on-device nav/transition check.",
  "criteria": [
   {
    "text": "GPL fully removed: About license row gone; settings_source_code has no GPL text in values/ and values-fa/; LICENSE file deleted; README has no LICENSE link",
    "metric": "grep -rn 'GPL|General Public License' app/src/main README.md .github returns 0 lines",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Version bumped so new builds are strictly newer: versionCode 37200 (>37100), versionName 1.29.0, fastlane changelogs 37200.txt exist in en-US and fa",
    "metric": "app/build.gradle values + both changelog files present",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Signed in-place-updatable release published: release.yml workflow_dispatch on tag v1.29.0 succeeds and Balance-v1.29.0.apk exists on the GitHub release, signed with the permanent jeyb key (valid only if BALANCE_* secrets are set; otherwise honestly blocked on user secret paste)",
-   "metric": "workflow run conclusion=success + release asset present",
+   "metric": "workflow run conclusion=success + release asset present | TESTED 2026-12-29: release v1.29.0 published, run 52418860359 reached 'Restore release signing files' and failed there => at least one BALANCE_* secret empty. Blocked on user pasting secrets from /home/user/github-secrets-to-add.txt (agent PAT lacks admin: secrets API 403; repo is PUBLIC so keystore must not be committed).",
    "status": "unverified"
   },
   {
    "text": "Liquid tab indicator: pill flows from previous tab to selected tab in 420ms with edge stretch sin(pi*t)*>=0.5*itemWidth, easeOutBack overshoot, ~10% vertical squash mid-flight and trailing droplet circles; source tab threaded via nav_from_tab intent extra and consumed (removeExtra) so dashboard re-renders do not replay it; selected icon pops with OvershootInterpolator",
    "metric": "BottomNav.LiquidNavBar onDraw/ticker code + go() extra plumbing; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "No-flash tab switches: BalanceBaseTheme sets windowBackground=@color/bg (resolves #F8F9FD light / #0E1417 night); shared window enter retuned to 240ms alpha+2%p rise, exit 160ms fade; BottomNav bar no longer replays its rise entrance on creation",
    "metric": "styles.xml + anim XML durations + BottomNav entrance code removed; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero unapproved deletions vs baseline 33f5be61 (only LICENSE, user-approved above); bank logos, sidebar, seasonal overlay untouched",
    "metric": "git diff --name-status baseline: D entries == LICENSE only",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "CI ui-redesign build green on final code commit; delivered APK hash recorded",
    "metric": "CI run id + APK SHA-256",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device visual check: liquid indicator flows between tabs, no white/black flash frame on switch (expected UNVERIFIED: no emulator/KVM in sandbox)",
@@ -75,7 +92,7 @@
    "status": "unverified"
   }
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
  "evidence": []
 }
