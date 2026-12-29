@@ -3,13 +3,27 @@
  "created_before_coding": true,
  "baseline_commit": "cc82e3b4",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java (full audit)",
-  "app/src/main/java/com/ashkanrafiee/balance/CommitmentStore.java (access(): synchronized(BalanceData.class) + getWritableDatabase + beginTransaction)",
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java (refreshSummary call sites: constructor + snapTo)",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (onDraw/ticker, per-frame cap rebuild)",
-  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java (ticker/onDraw)"
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37400.txt",
+  "fastlane/metadata/android/fa/changelogs/37400.txt",
+  "delivery_manifest.json"
  ],
- "files_edited": [],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37400.txt",
+  "fastlane/metadata/android/fa/changelogs/37400.txt",
+  "delivery_manifest.json"
+ ],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
@@ -20,32 +34,32 @@
   "seasonal-overlay-perf",
   "app-stability"
  ],
- "_notes": "No device/emulator available to capture a stack trace; diagnosis is from code audit of every path added since the last known-good build (settings screenshot build). Intermittent nature explained by monitor contention timing. If crash persists after this build, next step needs the device logcat from the user (adb logcat | grep -i AndroidRuntime or Android Studio Logcat) - stated in report, criterion stays unverified until user confirms clean launch. Signed-release BALANCE_* blocker unchanged.",
+ "_notes": "No device/emulator available to capture a stack trace; diagnosis is from code audit of every path added since the last known-good build (settings screenshot build). Intermittent nature explained by monitor contention timing. If crash persists after this build, next step needs the device logcat from the user (adb logcat | grep -i AndroidRuntime or Android Studio Logcat) - stated in report, criterion stays unverified until user confirms clean launch. Signed-release BALANCE_* blocker unchanged. CI run 52426340027 SUCCESS on faeca022; APK sha256 in report. Diagnosis from full static audit (no device logcat available in sandbox).",
  "criteria": [
   {
    "text": "Hang root cause removed: PlanningSidebar summary no longer touches CommitmentStore on the main thread (background single-thread executor does read+nextDue+formatting, result posted to views, generation counter drops stale results); MainActivity.onCreate no longer blocks on DB open",
    "metric": "refreshSummary async code (SUMMARY_EXECUTOR.execute + panelBody.post) in PlanningSidebar.java; no CommitmentStore.read call on caller thread",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Decorative views fail-silent: SeasonalScreenView, SeasonOverlayView and SidebarHintView onDraw bodies wrapped in try/catch(Throwable) that stops their ticker - seasonal drawing can never crash a host screen",
    "metric": "try/catch guards present in all three onDraw methods",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Seasonal draw cost cut: snowline and hero-cap paths+gradients cached by accumulation bucket (accum*160) and size (rebuilt only on bucket/size change, not per frame); SeasonalScreenView ticker 50ms and skips invalidate while window visibility != VISIBLE; BalanceApp attaches via decor.post",
    "metric": "cache fields/rebuild guards + ticker changes in code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Version supersedes crashing build: versionCode 37400 (>37300), versionName 1.30.1, fastlane changelogs 37400.txt en+fa",
    "metric": "build.gradle + both changelog files",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; bank logos untouched; CI green; APK hash recorded",
    "metric": "git diff --name-status baseline has no D; APK bank count=40",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device confirmation: app launches without crash and without freeze during launch, tab switches, sidebar open, pull-refresh (expected UNVERIFIED until user confirms on device; if crash persists, user logcat required for stack trace)",
@@ -53,7 +67,7 @@
    "status": "unverified"
   }
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
  "evidence": []
 }
