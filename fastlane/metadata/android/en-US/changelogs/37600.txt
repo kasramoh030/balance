@@ -1,0 +1,1 @@
+Hero fix: the banknote rain now sits in the hero background layer itself (very faint, behind all hero content instead of over the balance), the snowman and snow cap are slightly smaller and softer on the hero corners.

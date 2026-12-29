@@ -2199,7 +2199,7 @@ public class MainActivity extends Activity {
 View overviewLabel = buildOverviewLabel();
             content.addView(overviewLabel, ExpressiveUi.widthMatch(this, 4, 12));
             if (!entranceDone) ExpressiveUi.animateIn(overviewLabel, ExpressiveUi.ANIM_FADE_SCALE, 0);
-LinearLayout heroCard = buildHeroCard();
+FrameLayout heroCard = buildHeroCard();
             FrameLayout heroWrap = new FrameLayout(MainActivity.this);
             heroWrap.setClipChildren(false);
             heroWrap.addView(heroCard, new FrameLayout.LayoutParams(-1, -1));
@@ -2208,7 +2208,7 @@ LinearLayout heroCard = buildHeroCard();
             // Extend the overlay 64dp above the card (negative margin, no layout shift)
             // so the snowman standing on the cap at the card's top edge is fully drawn
             // instead of being clipped to the card's bounds.
-            seasonLp.topMargin = -ExpressiveUi.dp(MainActivity.this, 64);
+            seasonLp.topMargin = -ExpressiveUi.dp(MainActivity.this, 56);
             seasonOverlay.setLayoutParams(seasonLp);
             heroWrap.addView(seasonOverlay);
             content.setClipChildren(false);
@@ -2293,10 +2293,15 @@ LinearLayout heroCard = buildHeroCard();
             return label;
         }
 
-        private LinearLayout buildHeroCard() {
-            LinearLayout hero = ExpressiveUi.card(this,
+        private FrameLayout buildHeroCard() {
+            // Layered hero shell: background/outline/shadow on the shell, money-rain
+            // background layer first (behind every content layer), previous content
+            // column on top with a transparent background at the same 24dp padding.
+            LinearLayout inner = ExpressiveUi.card(this,
                 ExpressiveUi.color(this, R.color.expressive_primary_container),
                 ExpressiveUi.RADIUS_HERO, 24);
+            inner.setBackground(null);
+            FrameLayout hero = new FrameLayout(MainActivity.this);
             hero.setBackground(ExpressiveUi.ripple(this, ExpressiveUi.heroBackground(this)));
             hero.setId(R.id.dashboard_total_card);
             // The dashboard hero is the prototype's one shadowed card (.hero-card shadow).
@@ -2308,12 +2313,15 @@ LinearLayout heroCard = buildHeroCard();
                         ExpressiveUi.dp(MainActivity.this, ExpressiveUi.RADIUS_HERO));
                 }
             });
+            hero.addView(new HeroMoneyRainView(MainActivity.this),
+                new FrameLayout.LayoutParams(-1, -1));
+            hero.addView(inner, new FrameLayout.LayoutParams(-1, -1));
             int onContainer = ExpressiveUi.color(this,
                 R.color.expressive_on_primary_container);
             TextView label = ExpressiveUi.label(this, getString(R.string.total_balance_label), 13,
                 onContainer);
             label.setLetterSpacing(.08f);
-            hero.addView(label);
+            inner.addView(label);
             boolean veryLargeText = getResources().getConfiguration().fontScale >= 2.5f;
             LinearLayout amountRow = veryLargeText ? ExpressiveUi.column(this) : ExpressiveUi.row(this);
             if (veryLargeText) amountRow.setGravity(Gravity.END);
@@ -2367,13 +2375,13 @@ LinearLayout heroCard = buildHeroCard();
             if (veryLargeText) unitLp.topMargin = ExpressiveUi.dp(this, 4);
             else unitLp.setMarginStart(ExpressiveUi.dp(this, 10));
             amountRow.addView(unit, unitLp);
-            hero.addView(amountRow, new LinearLayout.LayoutParams(-1, -2));
+            inner.addView(amountRow, new LinearLayout.LayoutParams(-1, -2));
             heroStatus = ExpressiveUi.label(this, view.totalStatus(), 12, onContainer);
             heroStatus.setAlpha(.82f);
             heroStatus.setMaxLines(2);
             boolean showTrend = !view.hidden && !view.banks.isEmpty()
                 && view.trendLoaded && view.trendSeries != null;
-            hero.addView(heroStatus, ExpressiveUi.widthMatch(this, 4, showTrend ? 8 : 16));
+            inner.addView(heroStatus, ExpressiveUi.widthMatch(this, 4, showTrend ? 8 : 16));
             if (showTrend) {
                 SparklineView spark = new SparklineView(MainActivity.this);
                 spark.setAnimateOnAttach(!entranceDone);
@@ -2384,7 +2392,7 @@ LinearLayout heroCard = buildHeroCard();
                         + CurrencyHelper.amount(MainActivity.this, delta.abs());
                 spark.setContentDescription(
                     getString(R.string.dashboard_trend_description, deltaText));
-                hero.addView(spark, ExpressiveUi.widthMatch(this, 2, 2));
+                inner.addView(spark, ExpressiveUi.widthMatch(this, 2, 2));
                 LinearLayout trendRow = ExpressiveUi.row(this);
                 TextView trendLabel = ExpressiveUi.label(this,
                     getString(R.string.dashboard_trend_last_30_days), 12, onContainer);
@@ -2393,7 +2401,7 @@ LinearLayout heroCard = buildHeroCard();
                 TextView deltaView = ExpressiveUi.label(this, deltaText, 12, onContainer);
                 deltaView.setTypeface(Fonts.medium(MainActivity.this));
                 trendRow.addView(deltaView, new LinearLayout.LayoutParams(-2, -2));
-                hero.addView(trendRow, ExpressiveUi.widthMatch(this, 0, 14));
+                inner.addView(trendRow, ExpressiveUi.widthMatch(this, 0, 14));
             }
             TextView history = ExpressiveUi.button(this,
                 getString(R.string.dashboard_open_history), true);
@@ -2410,7 +2418,7 @@ LinearLayout heroCard = buildHeroCard();
             history.setContentDescription(getString(R.string.dashboard_open_history));
             history.setOnClickListener(v -> startActivity(new Intent(MainActivity.this,
                 HistoryActivity.class)));
-            hero.addView(history, new LinearLayout.LayoutParams(-1, -2));
+            inner.addView(history, new LinearLayout.LayoutParams(-1, -2));
             hero.setClickable(true);
             hero.setFocusable(true);
             hero.setContentDescription(getString(R.string.dashboard_open_history));
