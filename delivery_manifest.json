@@ -3,12 +3,23 @@
  "created_before_coding": true,
  "baseline_commit": "45d8370e",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (onCreate host structure, onResume)",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
   "app/build.gradle",
   "app/src/main/AndroidManifest.xml",
-  "app/src/main/res/drawable/bank_melli.xml (head)",
-  "tools/svg_to_bank_vector.py (header/usage)",
-  "tools/render_bank_logos.py (render_drawable API)"
+  "app/src/main/res/drawable/bank_melli.xml",
+  "tools/svg_to_bank_vector.py",
+  "tools/render_bank_logos.py",
+  "doc/evidence/melli_compare.png",
+  "doc/manifests/2026-12-28_planning_features_manifest.json",
+  "app/src/main/java/com/ashkanrafiee/balance/Commitment.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java",
+  "app/src/main/java/com/ashkanrafiee/balance/ProtoIcons.java",
+  "app/src/main/java/com/ashkanrafiee/balance/LockManager.java",
+  "app/src/main/java/com/ashkanrafiee/balance/LockOverlay.java",
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java",
+  "app/src/main/res/values/planning_strings.xml",
+  "app/src/main/res/values-fa/planning_strings.xml"
  ],
  "files_edited": [
   "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
