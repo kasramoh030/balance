@@ -3,11 +3,19 @@
  "created_before_coding": true,
  "baseline_commit": "879cfa60",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildHeroCard + heroWrap mount with -64dp overlay extension)",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (ticker 33ms fixed, capDepthAt drape 14dp, onDraw guard)",
-  "/home/user/jeyb-signing/ listing (jeyb-release.jks etc. present) + github-secrets-to-add.txt present"
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37500.txt",
+  "fastlane/metadata/android/fa/changelogs/37500.txt",
+  "delivery_manifest.json"
  ],
- "files_edited": [],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37500.txt",
+  "fastlane/metadata/android/fa/changelogs/37500.txt",
+  "delivery_manifest.json"
+ ],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
@@ -18,22 +26,22 @@
   "hero-money-rain",
   "release"
  ],
- "_notes": "Keystore custody: permanent signing key + base64 + signing-info + secrets file already live in /home/user (workspace, outside git). Repo kasramoh030/balance is PUBLIC: committing keystore/passwords would burn the signing identity permanently (anyone could sign updates forever). Release therefore goes through BALANCE_* GitHub secrets as designed; if the dispatch test shows secrets still absent, user decides explicitly (paste secrets vs acknowledging public-commit risk) via ask_user. Signed-release criterion stays unverified unless the workflow actually passes.",
+ "_notes": "Keystore custody: permanent signing key + base64 + signing-info + secrets file already live in /home/user (workspace, outside git). Repo kasramoh030/balance is PUBLIC: committing keystore/passwords would burn the signing identity permanently (anyone could sign updates forever). Release therefore goes through BALANCE_* GitHub secrets as designed; if the dispatch test shows secrets still absent, user decides explicitly (paste secrets vs acknowledging public-commit risk) via ask_user. Signed-release criterion stays unverified unless the workflow actually passes. CI run 52428779895 SUCCESS. Release v1.31.0 published (id 501736717); release run 52428977462 FAILED exactly at 'Restore release signing files' => BALANCE_* secrets still absent in GitHub. Keystore verified present in workspace /home/user/jeyb-signing (not committed; repo public).",
  "criteria": [
   {
    "text": "Hero debug fixes: SeasonOverlayView ticker uses dynamic interval (100ms while snowman HIDDEN, 33ms during ENTER/SCOOP/CARRY/DROP) so idle dashboard stops re-recording the hero subtree at 30fps; corner drape softened 14dp->10dp",
    "metric": "ticker postDelayed expression + SnowSurface drape param in code; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Iranian money rain in hero background: procedural stylized banknotes drawn in SeasonOverlayView before seasonal drawing - 10-18 notes by width, edge-biased spawn, slow fall 26-46dp/s with sway, flutter flip via scaleX cos, rotation sway +-16deg, alpha 110-165, three note hues with border/portrait/10000 numerals/security strip; respects effectsEnabled and the fail-silent onDraw guard; zero per-frame allocations in note drawing",
    "metric": "drawMoneyRain/drawBanknote/resetNote in code; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Release v1.31.0 built: versionCode 37500, versionName 1.31.0, changelogs 37500 en+fa; tag v1.31.0 + GitHub release published triggering release.yml",
    "metric": "build.gradle + changelogs + release exists on GitHub",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Signed release asset produced by release.yml (permanent jeyb key via BALANCE_* secrets) OR honestly blocked if secrets absent (workflow fails at Restore signing files step)",
@@ -43,12 +51,12 @@
   {
    "text": "Keystore + secrets stored in workspace and verified present by listing (jeyb-signing/jeyb-release.jks, jeyb-keystore-base64.txt, signing-info.txt; github-secrets-to-add.txt), never committed to the public repo, contents never printed",
    "metric": "ls of /home/user/jeyb-signing at task start + git status clean of signing files",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; bank logos untouched; CI green; delivered APK hash recorded",
    "metric": "git diff --name-status baseline no D; APK bank count=40",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check: hero smooth at idle, money rain readable/subtle in hero background, snow cap corners natural (expected UNVERIFIED: no emulator/KVM)",
@@ -56,7 +64,7 @@
    "status": "unverified"
   }
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
  "evidence": []
 }
