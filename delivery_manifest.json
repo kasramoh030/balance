@@ -1,73 +1,62 @@
 {
- "task": "Debug crash/hang reported on device. Precise static audit findings: (1) HANG root cause: PlanningSidebar.refreshSummary() calls CommitmentStore.read() on the MAIN thread - in the constructor (i.e. during MainActivity.onCreate) and on every sidebar open. CommitmentStore.access() synchronizes on BalanceData.class, opens a WRITABLE SQLite database and begins a transaction before querying/decrypting rows; background reminder evaluation uses the same monitor, so the UI thread can block behind it (intermittent freeze/ANR). Fix: summary read moves to a background executor, results posted back to views, generation-guarded. (2) CRASH surface: all three decorative views (SeasonalScreenView installed on EVERY activity, SeasonOverlayView, SidebarHintView) had unguarded onDraw - any exception in seasonal drawing crashes the host screen. Fix: onDraw wrapped in try/catch(Throwable) that stops the ticker (fail-silent decoration). (3) PERF: SeasonalScreenView invalidated every 33ms and rebuilt snowline paths + allocated 2 LinearGradients per frame in every window; hero cap likewise. Fix: paths/gradients cached by accumulation bucket (accum*160) and size, ticker 50ms, invalidate skipped while window not visible, BalanceApp attach posted to decor instead of mutating hierarchy during creation callback. Version 37400/1.30.1.",
+ "task": "1) Debug the home hero (audit found: hero overlay ticker invalidated the hero subtree every 33ms even when idle - snowman hidden and accumulation creeping - wasting redraws on the most-seen screen; corner drape at full accumulation hung ~21dp down the card sides reading as blobs). Fixes: dynamic ticker interval (100ms while snowman hidden, 33ms during his cycle), drape softened 14dp->10dp. 2) Iranian money rain in the hero background: procedural stylized banknotes (drawn in code - green/blue/violet notes with border, portrait oval, corner numerals, security strip) falling slowly with flutter flip (scaleX cos), edge-biased spawn so the amount stays readable, 10-18 notes, alpha 110-165, always-on hero signature layer drawn beneath cap/snowman inside the fail-silent guarded onDraw. 3) Build release v1.31.0: bump 37500/1.31.0, tag + publish GitHub release to trigger release.yml signed build; keystore+secrets verified stored in workspace (/home/user/jeyb-signing/, /home/user/github-secrets-to-add.txt) and NOT committed (repo is public).",
  "created_before_coding": true,
- "baseline_commit": "cc82e3b4",
+ "baseline_commit": "879cfa60",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37400.txt",
-  "fastlane/metadata/android/fa/changelogs/37400.txt",
-  "delivery_manifest.json"
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildHeroCard + heroWrap mount with -64dp overlay extension)",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (ticker 33ms fixed, capDepthAt drape 14dp, onDraw guard)",
+  "/home/user/jeyb-signing/ listing (jeyb-release.jks etc. present) + github-secrets-to-add.txt present"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/PlanningSidebar.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SidebarHintView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/BalanceApp.java",
-  "app/build.gradle",
-  "fastlane/metadata/android/en-US/changelogs/37400.txt",
-  "fastlane/metadata/android/fa/changelogs/37400.txt",
-  "delivery_manifest.json"
- ],
+ "files_edited": [],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
-  "planning-sidebar-summary",
-  "seasonal-overlay-perf",
-  "app-stability"
+  "dashboard-hero",
+  "hero-money-rain",
+  "release"
  ],
- "_notes": "No device/emulator available to capture a stack trace; diagnosis is from code audit of every path added since the last known-good build (settings screenshot build). Intermittent nature explained by monitor contention timing. If crash persists after this build, next step needs the device logcat from the user (adb logcat | grep -i AndroidRuntime or Android Studio Logcat) - stated in report, criterion stays unverified until user confirms clean launch. Signed-release BALANCE_* blocker unchanged. CI run 52426340027 SUCCESS on faeca022; APK sha256 in report. Diagnosis from full static audit (no device logcat available in sandbox).",
+ "_notes": "Keystore custody: permanent signing key + base64 + signing-info + secrets file already live in /home/user (workspace, outside git). Repo kasramoh030/balance is PUBLIC: committing keystore/passwords would burn the signing identity permanently (anyone could sign updates forever). Release therefore goes through BALANCE_* GitHub secrets as designed; if the dispatch test shows secrets still absent, user decides explicitly (paste secrets vs acknowledging public-commit risk) via ask_user. Signed-release criterion stays unverified unless the workflow actually passes.",
  "criteria": [
   {
-   "text": "Hang root cause removed: PlanningSidebar summary no longer touches CommitmentStore on the main thread (background single-thread executor does read+nextDue+formatting, result posted to views, generation counter drops stale results); MainActivity.onCreate no longer blocks on DB open",
-   "metric": "refreshSummary async code (SUMMARY_EXECUTOR.execute + panelBody.post) in PlanningSidebar.java; no CommitmentStore.read call on caller thread",
-   "status": "pass"
+   "text": "Hero debug fixes: SeasonOverlayView ticker uses dynamic interval (100ms while snowman HIDDEN, 33ms during ENTER/SCOOP/CARRY/DROP) so idle dashboard stops re-recording the hero subtree at 30fps; corner drape softened 14dp->10dp",
+   "metric": "ticker postDelayed expression + SnowSurface drape param in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Decorative views fail-silent: SeasonalScreenView, SeasonOverlayView and SidebarHintView onDraw bodies wrapped in try/catch(Throwable) that stops their ticker - seasonal drawing can never crash a host screen",
-   "metric": "try/catch guards present in all three onDraw methods",
-   "status": "pass"
+   "text": "Iranian money rain in hero background: procedural stylized banknotes drawn in SeasonOverlayView before seasonal drawing - 10-18 notes by width, edge-biased spawn, slow fall 26-46dp/s with sway, flutter flip via scaleX cos, rotation sway +-16deg, alpha 110-165, three note hues with border/portrait/10000 numerals/security strip; respects effectsEnabled and the fail-silent onDraw guard; zero per-frame allocations in note drawing",
+   "metric": "drawMoneyRain/drawBanknote/resetNote in code; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Seasonal draw cost cut: snowline and hero-cap paths+gradients cached by accumulation bucket (accum*160) and size (rebuilt only on bucket/size change, not per frame); SeasonalScreenView ticker 50ms and skips invalidate while window visibility != VISIBLE; BalanceApp attaches via decor.post",
-   "metric": "cache fields/rebuild guards + ticker changes in code",
-   "status": "pass"
+   "text": "Release v1.31.0 built: versionCode 37500, versionName 1.31.0, changelogs 37500 en+fa; tag v1.31.0 + GitHub release published triggering release.yml",
+   "metric": "build.gradle + changelogs + release exists on GitHub",
+   "status": "unverified"
   },
   {
-   "text": "Version supersedes crashing build: versionCode 37400 (>37300), versionName 1.30.1, fastlane changelogs 37400.txt en+fa",
-   "metric": "build.gradle + both changelog files",
-   "status": "pass"
+   "text": "Signed release asset produced by release.yml (permanent jeyb key via BALANCE_* secrets) OR honestly blocked if secrets absent (workflow fails at Restore signing files step)",
+   "metric": "workflow conclusion + Balance-v1.31.0.apk asset on release",
+   "status": "unverified"
   },
   {
-   "text": "Zero deletions vs baseline; bank logos untouched; CI green; APK hash recorded",
-   "metric": "git diff --name-status baseline has no D; APK bank count=40",
-   "status": "pass"
+   "text": "Keystore + secrets stored in workspace and verified present by listing (jeyb-signing/jeyb-release.jks, jeyb-keystore-base64.txt, signing-info.txt; github-secrets-to-add.txt), never committed to the public repo, contents never printed",
+   "metric": "ls of /home/user/jeyb-signing at task start + git status clean of signing files",
+   "status": "unverified"
   },
   {
-   "text": "On-device confirmation: app launches without crash and without freeze during launch, tab switches, sidebar open, pull-refresh (expected UNVERIFIED until user confirms on device; if crash persists, user logcat required for stack trace)",
-   "metric": "user device test report",
+   "text": "Zero deletions vs baseline; bank logos untouched; CI green; delivered APK hash recorded",
+   "metric": "git diff --name-status baseline no D; APK bank count=40",
+   "status": "unverified"
+  },
+  {
+   "text": "On-device check: hero smooth at idle, money rain readable/subtle in hero background, snow cap corners natural (expected UNVERIFIED: no emulator/KVM)",
+   "metric": "user device check",
    "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": []
 }

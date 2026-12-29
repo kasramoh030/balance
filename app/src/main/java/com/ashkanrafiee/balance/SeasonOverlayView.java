@@ -94,6 +94,15 @@ final class SeasonOverlayView extends View {
     private final java.util.List<Puff> puffs = new java.util.ArrayList<>();
     private final float[] sparkleFractions = new float[16];
 
+    private static final class BankNote {
+        float x, y, vy, phase, swayFreq, flipSpeed, flipPhase, halfW;
+        int alpha;
+        int scheme;
+    }
+
+    private final java.util.List<BankNote> bankNotes = new java.util.ArrayList<>();
+    private final Paint noteTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
     // autumn/spring gust state
     private boolean gusting;
     private float gustT;
@@ -113,7 +122,7 @@ final class SeasonOverlayView extends View {
                 return;
             }
             invalidate();
-            postDelayed(this, 33);
+            postDelayed(this, snowmanState == SnowmanState.HIDDEN ? 100 : 33);
         }
     };
 
@@ -130,6 +139,9 @@ final class SeasonOverlayView extends View {
     private void init(Context context) {
         density = getResources().getDisplayMetrics().density;
         topPad = dp(64);
+        noteTextPaint.setColor(Color.rgb(23, 77, 58));
+        noteTextPaint.setFakeBoldText(true);
+        noteTextPaint.setTextAlign(Paint.Align.LEFT);
         setClickable(false);
         setFocusable(false);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -249,6 +261,7 @@ final class SeasonOverlayView extends View {
             float dt = Math.min(0.05f, (now - lastFrameMs) / 1000f);
             lastFrameMs = now;
             elapsed += dt;
+            drawMoneyRain(canvas, w, h, dt);
             switch (season) {
                 case WINTER: drawWinter(canvas, w, h, dt); break;
                 case AUTUMN: drawAutumn(canvas, w, h, dt); break;
@@ -263,6 +276,111 @@ final class SeasonOverlayView extends View {
     }
 
     // --- Winter --------------------------------------------------------------
+
+    // --- Hero money rain: procedural stylized Iranian banknotes drifting down
+    // the hero background, drawn first (beneath cap and snowman) with edge-biased
+    // spawn so the balance figure stays readable. Flutter flip via scaleX cos.
+
+    private void initBankNotes(int w, int h) {
+        bankNotes.clear();
+        int count = Math.max(10, Math.min(18, (int) (w / density / 26f)));
+        for (int i = 0; i < count; i++) {
+            BankNote n = new BankNote();
+            resetBankNote(n, w, h, true);
+            bankNotes.add(n);
+        }
+    }
+
+    private void resetBankNote(BankNote n, int w, int h, boolean anywhere) {
+        float u = random.nextFloat();
+        if (u < 0.62f) {
+            float edge = (float) Math.pow(random.nextFloat(), 2f) * 0.22f;
+            u = random.nextFloat() < 0.5f ? edge : 1f - edge;
+        } else {
+            u = 0.22f + random.nextFloat() * 0.56f;
+        }
+        n.x = u * w;
+        n.y = anywhere ? random.nextFloat() * h : -dp(24);
+        n.vy = dp(26f) + random.nextFloat() * dp(20f);
+        n.phase = random.nextFloat() * (float) (Math.PI * 2);
+        n.swayFreq = 0.7f + random.nextFloat() * 0.7f;
+        n.flipSpeed = 0.9f + random.nextFloat() * 1.3f;
+        n.flipPhase = random.nextFloat() * (float) (Math.PI * 2);
+        n.halfW = dp(13f) + random.nextFloat() * dp(7f);
+        n.alpha = 110 + random.nextInt(56);
+        n.scheme = random.nextInt(3);
+    }
+
+    private void drawMoneyRain(Canvas canvas, int w, int h, float dt) {
+        if (bankNotes.isEmpty()) initBankNotes(w, h);
+        for (BankNote n : bankNotes) {
+            n.y += n.vy * dt;
+            n.x += (float) Math.sin(elapsed * n.swayFreq + n.phase) * dp(9f) * dt;
+            if (n.y > h + dp(26)) resetBankNote(n, w, h, false);
+            if (n.x < -dp(30)) n.x = -dp(30);
+            else if (n.x > w + dp(30)) n.x = w + dp(30);
+            float flip = Math.abs((float) Math.cos(elapsed * n.flipSpeed + n.flipPhase));
+            float sx = 0.25f + 0.75f * flip;
+            canvas.save();
+            canvas.translate(n.x, n.y);
+            canvas.rotate((float) Math.sin(elapsed * n.flipSpeed * 0.7f + n.flipPhase) * 16f);
+            canvas.scale(sx, 1f);
+            drawBanknote(canvas, n);
+            canvas.restore();
+        }
+    }
+
+    private void drawBanknote(Canvas canvas, BankNote n) {
+        float hw = n.halfW;
+        float hh = hw * 0.5f;
+        int base;
+        int dark;
+        if (n.scheme == 1) {
+            base = Color.rgb(169, 198, 232);
+            dark = Color.rgb(62, 111, 163);
+        } else if (n.scheme == 2) {
+            base = Color.rgb(195, 188, 224);
+            dark = Color.rgb(106, 95, 163);
+        } else {
+            base = Color.rgb(159, 216, 192);
+            dark = Color.rgb(46, 125, 99);
+        }
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(base);
+        paint.setAlpha(n.alpha);
+        canvas.drawRoundRect(-hw, -hh, hw, hh, dp(2), dp(2), paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(dp(0.8f));
+        paint.setColor(dark);
+        paint.setAlpha((int) (n.alpha * 0.9f));
+        canvas.drawRoundRect(-hw + dp(1.2f), -hh + dp(1.2f), hw - dp(1.2f), hh - dp(1.2f),
+                dp(1.5f), dp(1.5f), paint);
+        paint.setStrokeWidth(dp(0.6f));
+        paint.setAlpha((int) (n.alpha * 0.55f));
+        canvas.drawRoundRect(-hw + dp(3), -hh + dp(3), hw - dp(3), hh - dp(3),
+                dp(1.2f), dp(1.2f), paint);
+        // portrait silhouette in a central oval
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(dark);
+        paint.setAlpha((int) (n.alpha * 0.75f));
+        canvas.drawOval(-hw * 0.30f, -hh * 0.62f, hw * 0.30f, hh * 0.62f, paint);
+        paint.setAlpha((int) (n.alpha * 0.9f));
+        canvas.drawCircle(0, -hh * 0.18f, hw * 0.15f, paint);
+        canvas.drawOval(-hw * 0.20f, hh * 0.05f, hw * 0.20f, hh * 0.58f, paint);
+        // security strip
+        paint.setAlpha((int) (n.alpha * 0.8f));
+        canvas.drawRect(hw * 0.52f, -hh, hw * 0.60f, hh, paint);
+        // corner numerals
+        noteTextPaint.setTextSize(dp(4.4f));
+        noteTextPaint.setAlpha((int) (n.alpha * 0.95f));
+        noteTextPaint.setColor(dark);
+        canvas.drawText("10000", -hw + dp(3.6f), hh - dp(2.2f), noteTextPaint);
+        canvas.save();
+        canvas.rotate(180f);
+        canvas.drawText("10000", -hw + dp(3.6f), hh - dp(2.2f), noteTextPaint);
+        canvas.restore();
+        paint.setAlpha(255);
+    }
 
     private void drawWinter(Canvas canvas, int w, int h, float dt) {
         // Falling snow is painted full-screen by SeasonalScreenView; this overlay only
@@ -283,7 +401,7 @@ final class SeasonOverlayView extends View {
     private float capDepthAt(float x, int w, float accum) {
         // Procedural drifted surface (seeded anchor mounds growing at staggered
         // thresholds) with a drape spilling over the card's rounded corners.
-        return SnowSurface.depthAt(x, w, accum, density, 12f, 0f, 40f, 14f, 28f);
+        return SnowSurface.depthAt(x, w, accum, density, 12f, 0f, 40f, 10f, 28f);
     }
 
     private void drawSnowAccumulation(Canvas canvas, int w, int h, float accum) {

@@ -1,0 +1,1 @@
+Hero polish and stability: idle dashboard redraws far less often, softer snow drape on the hero corners, and Iranian banknotes now drift down the hero background. Signed release build-juice: this is the first release-track build sequence.
