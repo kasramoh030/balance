@@ -24,34 +24,34 @@
  "surfaces_changed": [
   "application-id"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_bazaar_step8_manifest.json. Fallback ID if ir.jeyb.app also taken on Bazaar: ir.jeyb.balance.",
+ "_notes": "CI run 52552312660 success; artifact balance-store-release 18158450487 signed locally: aapt2 package ir.jeyb.app versionCode 1 versionName 1.0.0.0 targetSdk 36, launchable-activity com.ashkanrafiee.balance.MainActivity (FQCN ok), cert 9712d40f...8301 v2+v3. Retry Bazaar stage 1 with this APK + package ir.jeyb.app; fallback ir.jeyb.balance if also taken. On-device side-by-side install check UNVERIFIED.",
  "criteria": [
   {
    "text": "applicationId ir.jeyb.app in build.gradle; namespace unchanged com.ashkanrafiee.balance",
    "metric": "grep lines 38/41",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "AndroidManifest: zero relative android:name=\". remain (all components FQCN)",
    "metric": "grep count = 0",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "No quoted \"com.ashkanrafiee.balance\" literals remain in java/res; shortcuts targetPackage=ir.jeyb.app",
    "metric": "grep quoted = 0; shortcuts grep",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "CI debug+release green; signed APK aapt2 package ir.jeyb.app versionCode 1 versionName 1.0.0.0, permanent cert",
    "metric": "CI run + apksigner/aapt2",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline",
    "metric": "git diff --diff-filter=D empty",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device: new-ID app installs alongside old 1.31.9 (separate data) and runs (expected UNVERIFIED)",
