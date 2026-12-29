@@ -1,0 +1,1 @@
+Duplicate SMS fix: when one bank sends the same message from two numbers, the second copy is now recognized as the same movement and counted once in history; a second number that repeatedly sends texts identical to the bank's recognized number is learned automatically as that bank.

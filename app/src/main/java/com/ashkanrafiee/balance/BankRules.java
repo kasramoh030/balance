@@ -415,6 +415,22 @@ final class BankRules {
         return aliases;
     }
 
+    /** Every sender alias registered for a canonical bank. Pasargad also claims Wepod's aliases
+     *  because resolve() folds Wepod onto Pasargad, so one bank's two sender numbers can straddle
+     *  the two tables. Used to recognize the same dated message re-sent from a second number. */
+    static Set<String> aliasesFor(String bank) {
+        Set<String> aliases = new HashSet<>();
+        if (bank == null) return aliases;
+        for (String[][] table : new String[][][]{RULES, OFFICIAL_EXTRA_RULES}) {
+            for (String[] row : table) {
+                if (bank.equals(row[0]) || ("Pasargad".equals(bank) && "Wepod".equals(row[0])))
+                    java.util.Collections.addAll(aliases, row[1].split("\\|"));
+            }
+        }
+        if ("Pasargad".equals(bank)) aliases.add("B.Pasargad");
+        return aliases;
+    }
+
     /** Original alias owner, for validating historical evidence and separating unknown accounts. */
     static String senderBank(String sender) {
         if (sender == null || sender.indexOf('*') >= 0 || sender.indexOf('#') >= 0) return null;

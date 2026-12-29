@@ -42,7 +42,8 @@ final class RecentBankSms {
                 new String[]{Long.toString(from), end, end, Long.toString(id)}, null)) {
             if (rows == null) throw new IllegalStateException("Recent SMS query failed");
             while (rows.moveToNext()) {
-                if (BankRules.resolve(rows.getString(2)) == null) continue;
+                if (BankRules.resolve(rows.getString(2)) == null
+                        && LearnedSenders.bankFor(context, rows.getString(2)) == null) continue;
                 long rowId = rows.getLong(0);
                 if (!known.contains(Long.toString(rowId))) {
                     ids.clear();

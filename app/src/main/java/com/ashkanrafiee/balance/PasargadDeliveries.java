@@ -6,8 +6,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Match copies across the sender transition without changing stored fingerprints. Only
- * explicitly dated movements with the same full message (including references) qualify. */
+/** Matches duplicate deliveries of the same movement across the sender numbers
+ *  of one bank, without changing stored fingerprints.
+ *
+ *  <p>A bank that re-sends every SMS from a second number delivers the same
+ *  movement twice; the second copy parses under a different, sender-bound
+ *  fingerprint and would otherwise be stored and counted as a second
+ *  transaction. Only explicitly dated movements with the same full message
+ *  (including references) qualify: an identical dated body — same stated
+ *  time, amount, resulting balance and account text — arriving under another
+ *  of the bank's sender numbers is the same event, never a second one.
+ *  Clockless copies keep the existing short-window family rules elsewhere.
+ *  (Originally built for Pasargad's sender transition, hence the name; the
+ *  same duplicate-delivery pattern applies to every bank.) */
 final class PasargadDeliveries {
     private final Map<Long, List<Transaction>> byDate = new HashMap<>();
     private final Map<String, Transaction> byMessage = new HashMap<>();
@@ -29,13 +40,12 @@ final class PasargadDeliveries {
     }
 
     static boolean eligible(Transaction t) {
-        return "Pasargad".equals(t.bank) && t.account != null && t.balance != null
+        return t.bank != null && t.balance != null
             && t.content != null && t.sig != null && t.sig.startsWith("e2:") && t.sig.contains(":d:");
     }
 
     void remember(String sender, String body) {
-        if (body == null || !"Pasargad".equals(BankRules.resolve(sender))
-                || BankRules.extractAccount("Pasargad", body) == null) return;
+        if (body == null || sender == null || BankRules.resolve(sender) == null) return;
         sourceDigests.put(BalanceData.contentHash(sender, body), BalanceData.contentHash("", body));
     }
 
@@ -63,7 +73,8 @@ final class PasargadDeliveries {
     Transaction match(Transaction incoming, String sender, String body,
             Map<Transaction, Transaction> replacements) {
         if (!eligible(incoming)) return null;
-        String identity = incoming.date + "|" + BalanceData.contentHash("", body);
+        String identity = incoming.bank + "|" + incoming.date + "|"
+            + BalanceData.contentHash("", body);
         Transaction previous = byMessage.putIfAbsent(identity, incoming);
         if (previous != null && !sameAmounts(previous, incoming)) return null;
         List<Transaction> candidates = byDate.get(incoming.date);
@@ -77,7 +88,7 @@ final class PasargadDeliveries {
                 continue;
             }
             boolean matched = false;
-            for (String alias : BankRules.otherPasargadSenders(sender)) {
+            for (String alias : BankRules.aliasesFor(incoming.bank)) {
                 if (old.content.equals(BalanceData.contentHash(alias, body))) {
                     matched = true;
                     break;
@@ -99,6 +110,8 @@ final class PasargadDeliveries {
     }
 
     private static boolean sameAmounts(Transaction a, Transaction b) {
-        return a.account.equals(b.account) && a.amount == b.amount && a.balance.equals(b.balance);
+        return java.util.Objects.equals(a.bank, b.bank)
+            && java.util.Objects.equals(a.account, b.account)
+            && a.amount == b.amount && java.util.Objects.equals(a.balance, b.balance);
     }
 }

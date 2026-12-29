@@ -1880,6 +1880,8 @@ final class BalanceData {
         // never proves another account's balance is current.
         Map<String, List<Object[]>> rowsByKey = new LinkedHashMap<>();
         List<SourceEvidence> sourceRows = new ArrayList<>();
+        Map<String, String> knownSenderlessBank = new HashMap<>();
+        Map<String, List<String>> unknownSenderlessHashes = new HashMap<>();
         boolean scanSucceeded = true;
         attempt.stage(Stage.READING_INBOX);
         ScanFailure.at(Operation.BALANCE_QUERY_INBOX);
@@ -1910,10 +1912,15 @@ final class BalanceData {
                     String sender = cursor.getString(0);
                     ScanFailure.at(Operation.BALANCE_RESOLVE_SENDER);
                     String bank = BankRules.resolve(sender);
-                    if (bank == null) continue;
-                    recent.record(rawArrival, rowId);
+                    if (bank == null) bank = LearnedSenders.bankFor(context, sender);
                     ScanFailure.at(Operation.BALANCE_READ_BODY);
                     String body = cursor.getString(1);
+                    if (bank == null) {
+                        noteUnknownSenderEvidence(sender, body, unknownSenderlessHashes);
+                        continue;
+                    }
+                    noteKnownSenderEvidence(body, bank, knownSenderlessBank);
+                    recent.record(rawArrival, rowId);
                     bank = BankIdentity.messageBank(bank, sender, body);
                     // Keep the provider's stable timestamp for evidence identity. The clamped
                     // value above remains the scan watermark/event-time input, so a future-dated
@@ -1947,6 +1954,8 @@ final class BalanceData {
             scanSucceeded = false;
             Log.w(TAG, "scan failed", e);
         }
+        if (scanSucceeded)
+            learnSendersFromDuplicateCopies(context, knownSenderlessBank, unknownSenderlessHashes);
         if (!scanSucceeded) return new ScanOutcome(ScanOutcome.Status.PROVIDER_ERROR, 0);
         attempt.stage(Stage.VERIFYING_SOURCE);
         Bank previousBlu = current.get("Blu");
@@ -3378,6 +3387,8 @@ final class BalanceData {
                 }
                 List<Object[]> rows = new ArrayList<>();
                 List<SourceEvidence> sourceRows = new ArrayList<>();
+                Map<String, String> knownSenderlessBank = new HashMap<>();
+                Map<String, List<String>> unknownSenderlessHashes = new HashMap<>();
                 boolean hasUsableInboxBalance = false;
                 while (true) {
                     ScanFailure.at(Operation.INBOX_MOVE_CURSOR);
@@ -3402,10 +3413,15 @@ final class BalanceData {
                     String sender = cursor.getString(0);
                     ScanFailure.at(Operation.HISTORY_RESOLVE_SENDER);
                     String bank = BankRules.resolve(sender);
-                    if (bank == null) continue;
-                    recent.record(rawArrival, rowId);
+                    if (bank == null) bank = LearnedSenders.bankFor(context, sender);
                     ScanFailure.at(Operation.HISTORY_READ_BODY);
                     String body = cursor.getString(1);
+                    if (bank == null) {
+                        noteUnknownSenderEvidence(sender, body, unknownSenderlessHashes);
+                        continue;
+                    }
+                    noteKnownSenderEvidence(body, bank, knownSenderlessBank);
+                    recent.record(rawArrival, rowId);
                     bank = BankIdentity.messageBank(bank, sender, body);
                     ScanFailure.at(Operation.HISTORY_STAGE_BODY);
                     SourceEvidence evidence = new SourceEvidence(sender, bodies.stage(body), rawArrival);
@@ -3420,6 +3436,7 @@ final class BalanceData {
                     rows.add(new Object[]{bank, sender, evidence.bodyRef,
                         MessageDate.eventTime(body, arrival, BankRules.calendar(bank)), evidence});
                 }
+                learnSendersFromDuplicateCopies(context, knownSenderlessBank, unknownSenderlessHashes);
                 BluHistoryRepair bluRepair = new BluHistoryRepair();
                 attempt.stage(Stage.READING_DATA);
                 if (full) {
@@ -5219,6 +5236,47 @@ final class BalanceData {
         return family.endsWith(bodySuffix) ? family.substring(0, family.length() - bodySuffix.length()) : family;
     }
 
+    /** Records one recognized message's senderless digest for second-number learning. The
+     *  digest is {@link #contentHash(String, String)} with an empty sender, so the same text
+     *  delivered by a recognized number and by an unrecognized one hashes identically. */
+    private static void noteKnownSenderEvidence(String body, String bank,
+            Map<String, String> knownSenderlessBank) {
+        if (body == null || bank == null) return;
+        String hash = contentHash("", body);
+        if (hash != null) knownSenderlessBank.putIfAbsent(hash, bank);
+    }
+
+    private static void noteUnknownSenderEvidence(String sender, String body,
+            Map<String, List<String>> unknownSenderlessHashes) {
+        if (sender == null || body == null) return;
+        String hash = contentHash("", body);
+        if (hash != null)
+            unknownSenderlessHashes.computeIfAbsent(sender, ignored -> new ArrayList<>()).add(hash);
+    }
+
+    /** Learns an unrecognized sender as a second number of a known bank when at least two of its
+     *  messages in this scan are identical to messages from that bank's recognized sender(s) —
+     *  the duplicate-delivery pattern of a bank that re-sends every SMS from a second number.
+     *  One identical copy could be a forward; two independent copies are treated as the bank's
+     *  own second stream. Learning takes effect from the next scan; the copies themselves are
+     *  deduped by {@link PasargadDeliveries} once both numbers resolve to the bank. */
+    private static void learnSendersFromDuplicateCopies(Context context,
+            Map<String, String> knownSenderlessBank,
+            Map<String, List<String>> unknownSenderlessHashes) {
+        if (context == null || knownSenderlessBank.isEmpty() || unknownSenderlessHashes.isEmpty())
+            return;
+        for (Map.Entry<String, List<String>> entry : unknownSenderlessHashes.entrySet()) {
+            Map<String, Integer> counts = new HashMap<>();
+            for (String hash : entry.getValue()) {
+                String bank = hash == null ? null : knownSenderlessBank.get(hash);
+                if (bank != null) counts.merge(bank, 1, Integer::sum);
+            }
+            for (Map.Entry<String, Integer> count : counts.entrySet())
+                if (count.getValue() >= 2)
+                    LearnedSenders.learn(context, entry.getKey(), count.getKey());
+        }
+    }
+
     /** A parse-independent digest of the message text itself (sender + normalized body), unlike
      *  {@link #messageSig} which folds the parsed amount and resulting balance. The same physical
      *  message therefore hashes identically no matter how the parsing rules evolve, which is what lets
@@ -5597,12 +5655,12 @@ final class BalanceData {
             List<Object[]> rows, Map<String, String> sigSender, String bank) {
         List<Reconcile.Entry> merged = new ArrayList<>();
         MovementWindowIndex index = new MovementWindowIndex();
-        Set<String> datedPasargad = new HashSet<>();
+        Set<String> datedDeliveries = new HashSet<>();
         if (window != null) {
             merged.addAll(window);
             for (Reconcile.Entry entry : window) {
                 index.add(entry);
-                if (entry.delivery != null) datedPasargad.add(entry.delivery);
+                if (entry.delivery != null) datedDeliveries.add(entry.delivery);
             }
         }
         for (Object[] row : rows) {
@@ -5620,9 +5678,11 @@ final class BalanceData {
             String sig = qualifyMovementSig(bank, body, account, date, content,
                 settledMessageSig(sender, account, txn, bal));
             if (sig == null || index.contains(sig, date)) continue;
-            String delivery = "Pasargad".equals(bank) && account != null && sig.contains(":d:")
+            // A dated movement re-sent from a second number of the same bank carries the same
+            // full text; the senderless key drops the second copy whatever number delivered it.
+            String delivery = sig.contains(":d:")
                 ? date + "|" + contentHash("", body) : null;
-            if (delivery != null && !datedPasargad.add(delivery)) continue;
+            if (delivery != null && !datedDeliveries.add(delivery)) continue;
             if (sigSender != null) sigSender.put(sig, sender);
             Reconcile.Entry entry = new Reconcile.Entry(date, txn, bal, sig, delivery);
             merged.add(entry);
@@ -5698,7 +5758,7 @@ final class BalanceData {
         if (body == null || extractTransaction(body) == null) return false;
         String sig = movementSig(bank, sender, body, BankRules.extractAccount(bank, body), date);
         if (sig == null) return false;
-        String delivery = "Pasargad".equals(bank) && sig.contains(":d:")
+        String delivery = sig.contains(":d:")
             ? date + "|" + contentHash("", body) : null;
         for (Reconcile.Entry en : chain)
             if (sameMovementSig(sig, date, en.sig, en.date)

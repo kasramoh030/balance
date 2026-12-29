@@ -34,7 +34,8 @@ import javax.crypto.spec.SecretKeySpec;
  * record more than one interpretation, while an exact duplicate interpretation is ignored. A
  * newer revision never replaces an older one.</p>
  *
- * <p>Only sender values resolved by {@link BankRules#resolve(String)} enter this store. This keeps
+ * <p>Only sender values resolved by {@link BankRules#resolve(String)} (or learned by
+ *  {@link LearnedSenders} from duplicate-delivery evidence) enter this store. This keeps
  * the retention boundary explicit: a known bank's unparsed messages are retained, but unknown
  * senders are not. Raw values and parser evidence are encrypted with an independent session data
  * key. The SQLite indexes contain only HMACs and local relational IDs.</p>
@@ -596,6 +597,7 @@ final class SourceStore {
             if (arrival < 0) throw new IllegalArgumentException("negative SMS arrival");
             if (ruleVersion < 0) throw new IllegalArgumentException("negative rule version");
             String bank = BankRules.resolve(sender);
+            if (bank == null) bank = LearnedSenders.bankFor(session.context, sender);
             if (bank == null) return null;
 
             String physical = session.lookup.physical(sender, body, arrival);
@@ -712,7 +714,7 @@ final class SourceStore {
                 db.beginTransactionNonExclusive();
                 Session session = null;
                 try {
-                    session = new Session(db);
+                    session = new Session(db, context);
                     result = work.run(new Editor(session));
                     if (session.changed) session.touch();
                     db.setTransactionSuccessful();
@@ -742,7 +744,7 @@ final class SourceStore {
                     db.beginTransactionNonExclusive();
                     Session session = null;
                     try {
-                        session = new Session(db);
+                        session = new Session(db, context);
                         result = work.run(session);
                         db.setTransactionSuccessful();
                     } finally {
@@ -1018,13 +1020,15 @@ final class SourceStore {
 
     private static final class Session {
         final SQLiteDatabase db;
+        final Context context;
         final Lookup lookup;
         final EncryptedRowCodec rows;
         String revision;
         boolean changed;
 
-        Session(SQLiteDatabase db) throws Exception {
+        Session(SQLiteDatabase db, Context context) throws Exception {
             this.db = db;
+            this.context = context;
             if (!"1".equals(meta(db, READY))) throw new Exception("incomplete source store");
             String encodedIndex = meta(db, INDEX_KEY);
             String encodedRows = meta(db, ROW_KEY);
