@@ -6,7 +6,12 @@
   "app/build.gradle",
   "delivery_manifest.json"
  ],
- "files_edited": [],
+ "files_edited": [
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37901.txt",
+  "fastlane/metadata/android/fa/changelogs/37901.txt",
+  "delivery_manifest.json"
+ ],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
@@ -15,29 +20,29 @@
  "surfaces_changed": [
   "signing-identity"
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
- "_notes": "Previous manifest archived at doc/manifests/2026-12-29_seasonal_envelope_manifest.json. Its device-visual criterion (seasonal fade timing) remains UNVERIFIED on-device; this task does not change UI behavior, only signing identity + version bump.",
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_seasonal_envelope_manifest.json. Its device-visual criterion (seasonal fade timing) remains UNVERIFIED on-device; this task does not change UI behavior, only signing identity + version bump. CI base run 52500281020 SUCCESS on 9287846d; locally stripped debug signature, zipaligned, signed with permanent release keystore via apksigner (v2+v3 verified); cert SHA-256 normalized match 9712d40f...8301; aapt2: com.ashkanrafiee.balance 37901/1.31.5; signed APK /home/user/balance-1.31.5-signed.apk. Device in-place install UNVERIFIED (one uninstall may be required for this transition if current install is debug-signed).",
  "criteria": [
   {
    "text": "Final APK signed with the permanent release keystore: apksigner verify --print-certs signer SHA-256 equals the jeyb-release.jks certificate fingerprint (97:12:D4:...:83:01)",
    "metric": "apksigner verify output + keytool -list fingerprint match",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Same applicationId com.ashkanrafiee.balance and versionCode 37901 > installed 37900 (versionName 1.31.5), verified from the signed APK itself",
    "metric": "aapt2 dump badging package/versionCode",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Keystore and passwords never enter git: no .jks tracked, signing-info values never printed/committed; base build from CI then locally re-signed",
    "metric": "git ls-files | grep -i jks = empty; git status clean of secrets",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Zero deletions vs baseline; changelogs 37901 en/fa present",
    "metric": "git diff --name-status vs baseline; changelog files",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device in-place install (expected UNVERIFIED here): after this first release-signed install, future signed updates install over without uninstall; if current install is debug-signed, Android forces one uninstall for this transition (user to confirm, and to export an in-app backup first if they want notes/tags preserved)",
