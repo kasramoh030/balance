@@ -1,0 +1,1 @@
+The bottom navigation bar is now flat — the shadow halo around it is gone. The net-changes summary box in Transactions was polished: a soft floating card, the transaction count in a pill, a gentle settle entrance, staggered deposit/withdrawal pills, and a smoother proportion-track animation.

@@ -201,7 +201,6 @@ final class BottomNav {
         bar.setBackground(ExpressiveUi.outline(activity,
             ExpressiveUi.color(activity, R.color.ui_panel2),
             ExpressiveUi.RADIUS_PILL, ExpressiveUi.color(activity, R.color.divider)));
-        bar.setElevation(ExpressiveUi.dp(activity, 6));
 
         ImageView[] iconViews = new ImageView[labels.length];
         for (int i = 0; i < labels.length; i++) {

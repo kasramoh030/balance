@@ -1,0 +1,66 @@
+{
+ "task": "User: the seasonal-effect buttons (Settings season segmented control: auto/spring/summer/autumn/winter, written via SeasonMode.setMode) act late on the hero. Root cause: SeasonalScreenView and SeasonOverlayView read SeasonMode.current() ONLY in onAttachedToWindow. The hero overlay stays attached across a Settings visit because DashboardController.render() early-returns when contentState() is unchanged (hero subtree not rebuilt), and the app-wide SeasonalScreenView stays attached to the existing MainActivity decor — so a season change applies only after some later rebuild/recreate, if ever. Fix: both views re-read the mode in their tickers, throttled to once per second (avoids Jalali conversion per tick), and switch in place via applySeason() (clear particles; hero also resets snowman/gust/puffs/sharedAccumulation/cap cache). No activity recreation, no dashboard rebuild needed. Bump 37902/1.31.6 and deliver release-signed with the permanent key (same local apksigner pipeline as 1.31.5) so it installs over 1.31.5 in place.",
+ "created_before_coding": true,
+ "baseline_commit": "621fe45b",
+ "files_read": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonMode.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "delivery_manifest.json",
+  "fastlane/metadata/android/en-US/changelogs/37902.txt",
+  "fastlane/metadata/android/fa/changelogs/37902.txt"
+ ],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonalScreenView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37902.txt",
+  "fastlane/metadata/android/fa/changelogs/37902.txt",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": true,
+ "surfaces_changed": [
+  "seasonal-effects"
+ ],
+ "build_pass": true,
+ "visual_checked": false,
+ "_notes": "Previous manifest archived at doc/manifests/2026-12-29_signing_manifest.json; its device-install criterion remains the user's to confirm. No emulator in sandbox: live-switch timing UNVERIFIED on device. CI base run 52501548291 SUCCESS on a10fc91f; locally re-signed with permanent key (apksigner v2/v3, cert normalized match); aapt2 37902/1.31.6 com.ashkanrafiee.balance; signed APK /home/user/balance-1.31.6-signed.apk sha256 7a474fd47008a7103569c4842b1e74b5403549e31af07ef98242b7a7700754d3; zero deletions vs baseline 621fe45b. Live-switch timing UNVERIFIED on device.",
+ "criteria": [
+  {
+   "text": "SeasonalScreenView switches season live: ticker re-reads SeasonMode.current() at most once per second and applySeason() clears particles + snow bucket cache on change, without activity recreation",
+   "metric": "SeasonalScreenView ticker throttle + applySeason code",
+   "status": "pass"
+  },
+  {
+   "text": "Hero SeasonOverlayView switches season live the same way: applySeason() resets snowman state, gust state, puffs, particles, sharedAccumulation and cap cache on change",
+   "metric": "SeasonOverlayView ticker throttle + applySeason code",
+   "status": "pass"
+  },
+  {
+   "text": "Attach-time behavior unchanged (onAttachedToWindow still reads current season and resets frame state); re-read throttled to 1000ms so auto/Jalali conversion does not run per tick",
+   "metric": "onAttached code + 1000L throttle constant in both tickers",
+   "status": "pass"
+  },
+  {
+   "text": "Delivered signed in place: versionCode 37902/1.31.6 (> installed 37901), apksigner verify cert = permanent release key fingerprint, same applicationId",
+   "metric": "aapt2 badging + apksigner verify output",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; changelogs 37902 en/fa; CI base build green; no signing files tracked in git",
+   "metric": "git diff no D; git ls-files grep jks empty; CI run id",
+   "status": "pass"
+  },
+  {
+   "text": "On-device check (expected UNVERIFIED: no emulator): change season in Settings, return to home — hero/app effects switch within ~1s; in Settings itself the background effect also switches live",
+   "metric": "user device check after install",
+   "status": "unverified"
+  }
+ ]
+}

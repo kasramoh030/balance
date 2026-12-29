@@ -3065,7 +3065,8 @@ public final class HistoryActivity extends Activity {
                     // The swap the user sees is the same single frame as before.
                     body.setVisibility(View.GONE);
                     body.removeAllViews();
-                    if (!lists.years.isEmpty()) body.addView(heroCard(lists), margin(0, 0, 0, 12));
+                    View hero = lists.years.isEmpty() ? null : heroCard(lists);
+                    if (hero != null) body.addView(hero, margin(0, 0, 0, 12));
                     if (!savedZaminNotes.isEmpty())
                         body.addView(savedZaminNotesCard(savedZaminNotes), margin(0, 0, 0, 6));
                     if (lists.years.isEmpty()) {
@@ -3084,8 +3085,12 @@ public final class HistoryActivity extends Activity {
                     }
                     if (!historyEntranceDone) {
                         historyEntranceDone = true;
-                        for (int i = 0; i < body.getChildCount(); i++)
-                            ExpressiveUi.animateIn(body.getChildAt(i), ExpressiveUi.ANIM_RISE, i);
+                        for (int i = 0; i < body.getChildCount(); i++) {
+                            View child = body.getChildAt(i);
+                            // The summary hero settles softly; the rows below rise as before.
+                            ExpressiveUi.animateIn(child,
+                                child == hero ? ExpressiveUi.ANIM_SETTLE : ExpressiveUi.ANIM_RISE, i);
+                        }
                     }
                     body.setVisibility(View.VISIBLE);
                     if (resetScrollForScope) {
@@ -3424,8 +3429,18 @@ public final class HistoryActivity extends Activity {
     private LinearLayout heroCard(Lists lists) {
         int onPrimary = ExpressiveUi.color(this, R.color.expressive_on_primary);
         LinearLayout hero = ExpressiveUi.column(this);
-        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
+        hero.setPadding(dp(22), dp(20), dp(22), dp(20));
         hero.setBackground(ExpressiveUi.heroBackground(this, 30));
+        // Soft floating card: modest elevation with a rounded outline, so the shadow
+        // follows the 30dp corners instead of the view rectangle.
+        hero.setElevation(ExpressiveUi.dp(this, 3));
+        hero.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(),
+                    ExpressiveUi.dp(HistoryActivity.this, 30));
+            }
+        });
 
         boolean filtered = filter.direction != DIR_ALL || !searchQuery.trim().isEmpty()
             || filter.from != null || filter.to != null
@@ -3439,7 +3454,11 @@ public final class HistoryActivity extends Activity {
         for (YearGroup y : lists.years) totalN += y.n;
         TextView count = text(getResources().getQuantityString(
             R.plurals.history_n_tx, quantity(totalN), totalN), 12.5f, onPrimary);
-        count.setAlpha(0.85f);
+        // The transaction count rides in a soft translucent pill, so the header reads as
+        // a label + chip instead of two loose text fragments.
+        count.setBackground(ExpressiveUi.shape(this,
+            android.graphics.Color.argb(30, 255, 255, 255), ExpressiveUi.RADIUS_PILL));
+        count.setPadding(dp(10), dp(3), dp(10), dp(4));
         topRow.addView(count);
         hero.addView(topRow, new LinearLayout.LayoutParams(-1, -2));
 
@@ -3456,7 +3475,7 @@ public final class HistoryActivity extends Activity {
 
         View track = depWitTrack(lists.totalDep, lists.totalWit, !historyEntranceDone);
         if (track != null) {
-            LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(-1, dp(10));
+            LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(-1, dp(12));
             trackLp.topMargin = dp(16);
             hero.addView(track, trackLp);
         }
@@ -3469,6 +3488,8 @@ public final class HistoryActivity extends Activity {
             LinearLayout.LayoutParams pillsLp = new LinearLayout.LayoutParams(-1, -2);
             pillsLp.topMargin = dp(14);
             hero.addView(pills, pillsLp);
+            if (!historyEntranceDone)
+                ExpressiveUi.animateIn(pills, ExpressiveUi.ANIM_RISE, 3);
         }
         return hero;
     }
@@ -5312,15 +5333,20 @@ public final class HistoryActivity extends Activity {
         float w = (float) (-withdrawals.doubleValue() / total);
         LinearLayout track = new LinearLayout(this);
         track.setOrientation(LinearLayout.HORIZONTAL);
-        track.setBackground(rounded(android.graphics.Color.argb(26, 0, 0, 0), 10));
+        track.setBackground(rounded(android.graphics.Color.argb(42, 255, 255, 255), 50));
         if (d > 0) {
             View seg = new View(this);
             seg.setBackground(rounded(depFg, 10));
             seg.setPivotX(0f);
             if (animateSegments) {
                 seg.setScaleX(0f);
-                seg.animate().scaleX(1f).setDuration(900).setStartDelay(180)
-                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+                // Grow from the start edge in the layout direction, once measured.
+                seg.post(() -> {
+                    seg.setPivotX(seg.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                        ? seg.getWidth() : 0f);
+                    seg.animate().scaleX(1f).setDuration(900).setStartDelay(260)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f)).start();
+                });
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, d);
             lp.setMarginEnd(dp(2));
@@ -5332,8 +5358,13 @@ public final class HistoryActivity extends Activity {
             seg.setPivotX(0f);
             if (animateSegments) {
                 seg.setScaleX(0f);
-                seg.animate().scaleX(1f).setDuration(900).setStartDelay(180)
-                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
+                // Grow from the start edge in the layout direction, once measured.
+                seg.post(() -> {
+                    seg.setPivotX(seg.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                        ? seg.getWidth() : 0f);
+                    seg.animate().scaleX(1f).setDuration(900).setStartDelay(260)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f)).start();
+                });
             }
             track.addView(seg, new LinearLayout.LayoutParams(0, -1, w));
         }
