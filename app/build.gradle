@@ -63,9 +63,11 @@ android { namespace 'com.ashkanrafiee.balance'; compileSdk 37
     buildTypes {
         release {
             if (signingValues['storeFile']) signingConfig signingConfigs.release
-            minifyEnabled true
+            // No R8 for store builds: there is no app-level proguard-rules.pro and code paths
+            // such as ScanDiagnostics use reflection, so obfuscation could break runtime
+            // behaviour silently. The APK is ~2MB either way; safety beats a few hundred KB.
+            minifyEnabled false
             shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
             // Drop source.properties/META-INF version-control info so the tagged build is byte-for-byte
             // reproducible by F-Droid and third parties (AGP 8.3+ bundles VCS info by default).
             vcsInfo { include false }
