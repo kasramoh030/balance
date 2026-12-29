@@ -34,8 +34,8 @@ final class ThemeColorHelper {
 
     static String themeColor(Context context) {
         String stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_COLOR, COLOR_ROSE);
-        return isChoice(stored) ? stored : COLOR_ROSE;
+            .getString(KEY_COLOR, COLOR_OCEAN);
+        return isChoice(stored) ? stored : COLOR_OCEAN;
     }
 
     static void setThemeColor(Context context, String value) {
