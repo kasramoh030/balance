@@ -23,7 +23,7 @@ Balance turns the bank SMS already on your Android phone into an overview of you
 
 ## Private by design, not just by promise
 
-Balance has **no internet permission**. Your messages are processed on your phone, not uploaded to a server. There are no ads, analytics or tracking, and the app is [free and open source](LICENSE).
+Balance has **no internet permission**. Your messages are processed on your phone, not uploaded to a server. There are no ads, analytics or tracking, and the app is free and open source.
 
 - **Protect what you keep.** Saved financial records are encrypted. Set a PIN or password and optionally enable biometric unlock. Android Keystore requires fresh biometric approval for each unlock.
 - **Choose what others see.** Hide balances on demand, with optional automatic hiding. Balance hiding is off by default.

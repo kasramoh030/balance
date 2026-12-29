@@ -1,77 +1,81 @@
 {
- "task": "Seasonal animated effects over the dashboard hero (native Canvas; app is framework Java, no React runtime): Winter snow falls and accumulates on the hero; at full accumulation a snowman enters from the right, scoops the snow, carries it left and drops it off the hero. Autumn leaves accumulate and a wind gust sweeps them away. Spring petals drift and breeze clears them. Summer rising sparkles + pulsing sun glow. Season auto by Jalali month with manual override in Settings.",
+ "task": "1) Fix in-place update path: bump versionCode 37100->37200 / versionName 1.29.0 with fastlane changelogs;dispatch signed release v1.29.0 via release.yml (permanent key from BALANCE_* secrets). Remove GPL completely per explicit user request (About license row, settings source text in both locales, LICENSE file, README link). 2) Liquid bottom-nav tab animation: Canvas pill flows from previous tab to selected tab (stretch/squash/droplets, 420ms) threaded via intent extra across the four tab activities; selected icon pops. Remove page/nav flash on tab switch: theme windowBackground=@color/bg, retuned shared enter/exit window animations, and removal of the nav bar's own replayed rise entrance.",
  "created_before_coding": true,
- "baseline_commit": "45d8370e+sidebar/melli commits (45d8370e is planning manifest baseline parent)",
+ "baseline_commit": "33f5be61",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonMode.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
-  "app/src/main/res/values/planning_strings.xml",
-  "app/src/main/res/values-fa/planning_strings.xml",
-  "delivery_manifest.json"
+  "app/src/main/java/com/ashkanrafiee/balance/BottomNav.java (full)",
+  "app/src/main/java/com/ashkanrafiee/balance/AboutActivity.java (180-200: license row + nav mount)",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildActionDock 2149-2154)",
+  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java (settings_source_code row 548)",
+  "app/src/main/res/values/styles.xml (BalanceBaseTheme: no windowBackground)",
+  "app/src/main/res/anim/activity_enter.xml + activity_exit.xml",
+  "app/src/main/res/values/colors.xml + values-night/colors.xml (bg #F8F9FD / #0E1417)",
+  "app/build.gradle (versionCode 37100)",
+  ".github/workflows/release.yml (BALANCE_* secrets signing)",
+  "README.md (LICENSE link line 26)"
  ],
- "files_edited": [
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonMode.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
-  "app/src/main/java/com/ashkanrafiee/balance/SettingsActivity.java",
-  "app/src/main/res/values/planning_strings.xml",
-  "app/src/main/res/values-fa/planning_strings.xml",
-  "delivery_manifest.json"
+ "files_edited": [],
+ "deleted_files": [
+  "LICENSE"
  ],
- "deleted_files": [],
- "asset_removals": [],
+ "asset_removals": [
+  {
+   "path": "LICENSE",
+   "approved_by_user": true,
+   "reason": "User explicitly requested complete GPL removal from settings and code on 2026-12-29"
+  }
+ ],
  "prototype_required": false,
  "prototype_reference": "",
  "ui_change": true,
  "surfaces_changed": [
-  "dashboard-season-overlay"
+  "bottom-nav",
+  "activity-transitions"
  ],
- "_notes": "React cannot run in this native framework-only Java app (no androidx, no WebView stack); user-visible equivalent implemented as a native Canvas overlay view (SeasonOverlayView) wrapped over the hero card in DashboardScreen.render, elevation above hero (6dp) so it draws on top, non-clickable so hero tap/scroll/pull-refresh are untouched, ACTION_CANCEL-free. Snow/leaf accumulation is a static shared value so it survives dashboard re-renders. Update-signing explanation is a report item (no code change possible agent-side: secrets API 403; user-held keystore in /home/user/jeyb-signing). CI run 52416474037 SUCCESS on ddc00b6c; APK sha256 recorded in report. Season visuals pending on-device check (criterion 8 unverified).",
+ "_notes": "Repo is PUBLIC: permanent keystore must never be committed; signed release depends on BALANCE_* GitHub secrets (agent PAT lacks admin, API=403). Dispatch test on tag v1.29.0 proves secret presence without exposing values. One-time uninstall may still be needed when moving from debug-signed install to permanently-signed build; after that all updates are in-place. Flash root causes found in code: (a) no windowBackground in theme -> DayNight platform bg (white in light mode) shows during enter fade; (b) BottomNav replayed its own 12dp rise entrance on every creation (incl. dashboard re-renders), stacking fades over the window animation.",
  "criteria": [
   {
-   "text": "Winter: snowflakes fall continuously over hero; snow accumulation (top edge + corner drifts) grows over time; at >=0.9 a snowman enters from the right, scoops (accumulation->0, snowball grows), carries it to the left edge and drops it falling off the hero bottom; cycle repeats",
-   "metric": "SeasonOverlayView winter branch + snowman state machine ENTER/SCOOP/CARRY/DROP in code; CI compile",
-   "status": "pass"
+   "text": "GPL fully removed: About license row gone; settings_source_code has no GPL text in values/ and values-fa/; LICENSE file deleted; README has no LICENSE link",
+   "metric": "grep -rn 'GPL|General Public License' app/src/main README.md .github returns 0 lines",
+   "status": "unverified"
   },
   {
-   "text": "Autumn: leaves fall/rotate in autumn palette (+few green), pile accumulates on hero at full level, periodic wind gust (streaks + velocity boost) sweeps pile and falling leaves away, accumulation resets",
-   "metric": "SeasonOverlayView autumn branch + gust state in code; CI compile",
-   "status": "pass"
+   "text": "Version bumped so new builds are strictly newer: versionCode 37200 (>37100), versionName 1.29.0, fastlane changelogs 37200.txt exist in en-US and fa",
+   "metric": "app/build.gradle values + both changelog files present",
+   "status": "unverified"
   },
   {
-   "text": "Spring: petals drift with sway/breeze, light petal dusting accumulates then soft breeze clears it, looping",
-   "metric": "SeasonOverlayView spring branch in code; CI compile",
-   "status": "pass"
+   "text": "Signed in-place-updatable release published: release.yml workflow_dispatch on tag v1.29.0 succeeds and Balance-v1.29.0.apk exists on the GitHub release, signed with the permanent jeyb key (valid only if BALANCE_* secrets are set; otherwise honestly blocked on user secret paste)",
+   "metric": "workflow run conclusion=success + release asset present",
+   "status": "unverified"
   },
   {
-   "text": "Summer: gold sparkles rise and twinkle, pulsing radial sun glow at hero corner, no accumulation",
-   "metric": "SeasonOverlayView summer branch in code; CI compile",
-   "status": "pass"
+   "text": "Liquid tab indicator: pill flows from previous tab to selected tab in 420ms with edge stretch sin(pi*t)*>=0.5*itemWidth, easeOutBack overshoot, ~10% vertical squash mid-flight and trailing droplet circles; source tab threaded via nav_from_tab intent extra and consumed (removeExtra) so dashboard re-renders do not replay it; selected icon pops with OvershootInterpolator",
+   "metric": "BottomNav.LiquidNavBar onDraw/ticker code + go() extra plumbing; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Season selection: auto = Jalali month of today (1-3 spring, 4-6 summer, 7-9 autumn, 10-12 winter); manual override segmented control in Settings Display persisted in season_overlay prefs; overlay touch-transparent (hero click + scroll + pull-refresh intact), particle counts capped by width, loop stops on detach, disabled when animator duration scale is 0",
-   "metric": "SeasonMode + Settings segmented + overlay lifecycle code; CI compile",
-   "status": "pass"
+   "text": "No-flash tab switches: BalanceBaseTheme sets windowBackground=@color/bg (resolves #F8F9FD light / #0E1417 night); shared window enter retuned to 240ms alpha+2%p rise, exit 160ms fade; BottomNav bar no longer replays its rise entrance on creation",
+   "metric": "styles.xml + anim XML durations + BottomNav entrance code removed; CI compile",
+   "status": "unverified"
   },
   {
-   "text": "Zero file deletions vs baseline; 40 bank logos untouched; app_name and bottom-nav contracts untouched",
-   "metric": "git diff --name-status shows no D entries",
-   "status": "pass"
+   "text": "Zero unapproved deletions vs baseline 33f5be61 (only LICENSE, user-approved above); bank logos, sidebar, seasonal overlay untouched",
+   "metric": "git diff --name-status baseline: D entries == LICENSE only",
+   "status": "unverified"
   },
   {
-   "text": "CI ui-redesign build green on final code commit; APK hash recorded (interim debug-signed, versionCode 37100 unchanged - signed release still pending user BALANCE_* secrets, explained in report)",
+   "text": "CI ui-redesign build green on final code commit; delivered APK hash recorded",
    "metric": "CI run id + APK SHA-256",
-   "status": "pass"
+   "status": "unverified"
   },
   {
-   "text": "On-device visual check of all four seasons on the dashboard hero (expected UNVERIFIED: no emulator/KVM in sandbox)",
-   "metric": "device screenshots/video per season",
+   "text": "On-device visual check: liquid indicator flows between tabs, no white/black flash frame on switch (expected UNVERIFIED: no emulator/KVM in sandbox)",
+   "metric": "device recording of tab switches in light and dark mode",
    "status": "unverified"
   }
  ],
- "build_pass": true,
+ "build_pass": false,
  "visual_checked": false,
  "evidence": []
 }

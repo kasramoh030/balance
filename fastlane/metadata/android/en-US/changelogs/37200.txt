@@ -1,0 +1,1 @@
+Liquid bottom-navigation animation between tabs and smoother page transitions with no flash when switching. Seasonal effects on the dashboard hero, financial-planning sidebar, and the official Bank Melli logo are included; this build uses a higher version code so it installs over the previous release.
