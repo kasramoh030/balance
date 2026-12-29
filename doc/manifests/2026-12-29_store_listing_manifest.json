@@ -1,0 +1,46 @@
+{
+ "task": "Roadmap steps 4-show + 5: (a) show user the 7 processed store screenshots (montage preview); (b) step 5 listing texts fa/en: titles, short descriptions (<=80 chars), full descriptions (<=4000), category (Bazaar امور مالی / Myket مالی), keywords, reviewer note for READ_SMS (local-only processing, no INTERNET permission), support-email placeholders. Deliverable: doc/STORE_LISTING.md. Screenshots already committed last turn.",
+ "created_before_coding": true,
+ "baseline_commit": "d75a9c7a",
+ "files_read": [
+  "delivery_manifest.json",
+  "doc/STORE_LISTING.md"
+ ],
+ "files_edited": [
+  "doc/STORE_LISTING.md",
+  "delivery_manifest.json"
+ ],
+ "deleted_files": [],
+ "asset_removals": [],
+ "prototype_required": false,
+ "prototype_reference": "",
+ "ui_change": false,
+ "surfaces_changed": [
+  "store-listing-texts"
+ ],
+ "build_pass": true,
+ "visual_checked": true,
+ "_notes": "Montage preview at /home/user/store-screenshots-preview.jpg visually verified (7 shots in order, banks blurred). Listing texts counts asserted in generation script (shorts <=80, fulls <=4000). Roadmap remaining: 6 privacy policy page + hosted URL, 7 age-rating answers, 8 Bazaar guided upload, 9 Myket guided upload.",
+ "criteria": [
+  {
+   "text": "Montage preview of all 7 screenshots built and shown to user",
+   "metric": "preview jpg exists + visually read",
+   "status": "pass"
+  },
+  {
+   "text": "STORE_LISTING.md: fa/en titles + short descriptions <=80 chars + full descriptions <=4000 chars (counts asserted in script)",
+   "metric": "python len asserts printed",
+   "status": "pass"
+  },
+  {
+   "text": "Category, keywords and READ_SMS reviewer note (fa/en) included; support contacts marked as panel placeholders",
+   "metric": "grep sections in doc",
+   "status": "pass"
+  },
+  {
+   "text": "Zero deletions vs baseline; CI green on push",
+   "metric": "git diff no D; CI run",
+   "status": "pass"
+  }
+ ]
+}
