@@ -3,11 +3,23 @@
  "created_before_coding": true,
  "baseline_commit": "c4a01eb5",
  "files_read": [
-  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java (buildHeroCard full + heroWrap mount + heroCard usages)",
-  "app/src/main/java/com/ashkanrafiee/balance/ExpressiveUi.java (card() impl: padding + shape bg)",
-  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java (money rain to be removed/moved)"
+  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37600.txt",
+  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "delivery_manifest.json"
  ],
- "files_edited": [],
+ "files_edited": [
+  "app/src/main/java/com/ashkanrafiee/balance/HeroMoneyRainView.java",
+  "app/src/main/java/com/ashkanrafiee/balance/MainActivity.java",
+  "app/src/main/java/com/ashkanrafiee/balance/SeasonOverlayView.java",
+  "app/build.gradle",
+  "fastlane/metadata/android/en-US/changelogs/37600.txt",
+  "fastlane/metadata/android/fa/changelogs/37600.txt",
+  "delivery_manifest.json"
+ ],
  "deleted_files": [],
  "asset_removals": [],
  "prototype_required": false,
@@ -17,32 +29,32 @@
   "dashboard-hero",
   "hero-money-rain"
  ],
- "_notes": "Money under all hero content layers is only achievable inside the card: the card background drawable is opaque, so the rain layer sits directly above that drawable and below every content view (first child of the shell). Previously it was in the sibling overlay above the card (elevation 10dp) hence over text. No release/secrets work this turn per user instruction.",
+ "_notes": "Money under all hero content layers is only achievable inside the card: the card background drawable is opaque, so the rain layer sits directly above that drawable and below every content view (first child of the shell). Previously it was in the sibling overlay above the card (elevation 10dp) hence over text. No release/secrets work this turn per user instruction. CI run 52489945096 SUCCESS on 2e9bb1a0; APK sha256 in report. User cancelled GitHub-secrets release path this turn (keystore remains workspace-only in /home/user/jeyb-release-files).",
  "criteria": [
   {
    "text": "Hero restructured as layered shell: FrameLayout outer keeps ripple heroBackground, id dashboard_total_card, elevation 6dp, 36dp outline, clickable; children = HeroMoneyRainView (match parent) then previous content LinearLayout (padding 24dp, transparent bg) with label/amountRow/status/spark/trend/history in original order",
    "metric": "buildHeroCard returns FrameLayout; shell adds in code; caller type updated; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Money rain behind all hero content, very faint: HeroMoneyRainView alpha 50-95, 10-14 notes by width, fall 20-36dp/s with sway + flutter flip, edge-biased spawn (78% edge zones), stylized banknote drawing (border/portrait/10000/security strip); removed from SeasonOverlayView (no duplicate layer)",
    "metric": "HeroMoneyRainView.java + grep drawMoneyRain in SeasonOverlayView = 0",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "Hero visual defects fixed: sky band 64->56dp (MainActivity seasonLp topMargin and SeasonOverlayView topPad), snowman drawn at 0.88 scale, cap max depth 12->10dp and drape 10->8dp, bottom corner drifts alpha 70 and radius <=11dp",
    "metric": "changed constants in MainActivity/SeasonOverlayView code",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "HeroMoneyRainView fail-silent: onDraw try/catch stops ticker on error, 50ms ticker, invalidate skipped when window not visible, respects animator-off, touch-transparent",
    "metric": "guard/ticker code in HeroMoneyRainView; CI compile",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "No release/secrets action this turn (user cancelled GitHub-secrets path); version bumped 37600/1.30.1->1.31.1 with changelogs; zero deletions vs baseline; CI green; APK hash recorded",
    "metric": "build.gradle + changelogs; git diff no D; CI run id",
-   "status": "unverified"
+   "status": "pass"
   },
   {
    "text": "On-device check: money faint behind hero content (amount readable), snowman/cap proportions natural, hero layout unchanged otherwise (expected UNVERIFIED: no emulator/KVM)",
@@ -50,7 +62,7 @@
    "status": "unverified"
   }
  ],
- "build_pass": false,
+ "build_pass": true,
  "visual_checked": false,
  "evidence": []
 }
